@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KHO = os.path.join(HERE, 'assets', 'kho')
 
 META = {'tieu de': 'title', 'nguon': 'source', 'giong': 'voice', 'truong': 'school'}
-ITEM_RX = re.compile(r'^\s*(?:[-•✓✔+]|\u2013)\s+')                # dòng liệt kê trong ô so sánh / các bước / danh sách
+ITEM_RX = re.compile(r'^\s*(?:[-•✓✔+*●▪◦·]|\u2013)\s+')                # dòng liệt kê trong ô so sánh / các bước / danh sách
 KIND = {'sosanh': 'sosanh', 'so_sanh': 'sosanh', 'cacbuoc': 'cacbuoc', 'cac_buoc': 'cacbuoc', 'timeline': 'cacbuoc',
         'danhsach': 'danhsach', 'danh_sach': 'danhsach', 'checklist': 'danhsach'}
 
@@ -31,10 +31,18 @@ def khong_dau(s):
     return ''.join(c for c in s if unicodedata.category(c) != 'Mn')
 
 
+def don_dep(text):
+    """ChatGPT hay đổi "- " thành "* ", chèn dòng trống sau dòng @sosanh, bọc ``` và **đậm**: đưa về dạng chuẩn. (giống donDep trong page.html)"""
+    text = re.sub(r'(?m)^[ \t]*```.*$', '', text).replace('**', '')
+    text = re.sub(r'(?m)^[ \t]*[*●▪◦·][ \t]+', '- ', text)
+    text = re.sub(r'(?im)^([^\n]*\|[^\n]*@(?:sosanh|so_sanh|cacbuoc|cac_buoc|timeline|danhsach|danh_sach|checklist)[ \t]*)\n(?:[ \t]*\n)+(?=[ \t]*[-•✓✔+–][ \t])', r'\1\n', text)
+    return re.sub(r'(?m)^([ \t]*[-•✓✔+–][ \t][^\n]*)\n(?:[ \t]*\n)+(?=[ \t]*[-•✓✔+–][ \t])', r'\1\n', text)
+
+
 def parse(text):
     """Trả về dict: title, source, voice, blocks[], warnings[]."""
     text = (text or '').replace('\r\n', '\n').replace('\r', '\n')
-    text = re.sub(r'[\u2060\ufffc\u200b\ufeff]', '', text)          # ký tự rác khi chép link từ ChatGPT
+    text = don_dep(re.sub(r'[\u2060\ufffc\u200b\ufeff]', '', text))          # ký tự rác khi chép link từ ChatGPT
     # "TIÊU ĐỀ: ... NGUỒN: ..." dính chung một dòng -> tách ra
     text = re.sub(r'(?im)^((?:TIÊU ĐỀ|TIEU DE|NGUỒN|NGUON|GIỌNG|GIONG|TRƯỜNG|TRUONG)\s*:[^\n|]*?)\s+((?:NGUỒN|NGUON|GIỌNG|GIONG|TRƯỜNG|TRUONG)\s*:)', r'\1\n\2', text)
     out = {'title': '', 'source': '', 'voice': '', 'school': '', 'blocks': [], 'warnings': []}

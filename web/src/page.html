@@ -137,8 +137,10 @@
         <label>Trường</label>
         <div class="row">
           <select id="school" onchange="pickSchool()" style="flex:1"></select>
-          <input type="text" id="schoolNew" placeholder="Mã trường mới (VD: tw_ming_chuan)" style="flex:1" class="hide">
+          <input type="text" id="schoolNew" placeholder="Tên trường, ví dụ: Sùng Hữu" oninput="tenChuDe()" style="flex:1" class="hide">
         </div>
+        <label>Giới thiệu hệ nào</label>
+        <select id="he" onchange="tenChuDe()"></select>
         <div id="schoolInfo" class="muted"></div>
         <div id="schoolPhotos" class="row" style="margin-top:6px"></div>
         <details style="margin-top:6px">
@@ -163,6 +165,7 @@
       <div class="row" id="lens">
         <button class="chip" data-len="30">30 giây</button>
         <button class="chip on" data-len="60">1 phút</button>
+        <button class="chip" data-len="120">2 phút</button>
         <button class="chip" data-len="180">3 phút</button>
         <button class="chip" data-len="0">Tự chọn</button>
       </div>
@@ -175,6 +178,7 @@
       <p class="row">
         <button class="btn" id="aiBtn" onclick="aiWrite()">Claude viết kịch bản <small style="opacity:.75;font-weight:400">(cần khoá API)</small></button>
         <button class="btn or" onclick="copyPrompt()">Chép câu lệnh</button>
+        <button class="btn ghost hide" id="suaTruong" onclick="copySuaTruong()">Chép lệnh sửa bài cho hay hơn</button>
         <a class="btn ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">Mở ChatGPT</a>
         <a class="btn ghost" href="https://gemini.google.com/" target="_blank" rel="noopener">Mở Gemini</a>
       </p>
@@ -372,29 +376,32 @@ document.querySelectorAll('#lens .chip').forEach(b => b.onclick = () => {
 let KIND = 'kienthuc';
 document.querySelectorAll('#kinds .chip').forEach(b => b.onclick = () => {
   KIND = b.dataset.kind; document.querySelectorAll('#kinds .chip').forEach(x => x.classList.toggle('on', x === b));
-  $('schoolBox').classList.toggle('hide', KIND !== 'truong');
+  $('schoolBox').classList.toggle('hide', KIND !== 'truong'); $('suaTruong').classList.toggle('hide', KIND !== 'truong');
   if (KIND === 'truong') fillSchools();
 });
-function schoolId() { return $('school').value === '_new' ? $('schoolNew').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_') : $('school').value; }
+function schoolId() { return $('school').value === '_new' ? khongDau($('schoolNew').value.trim()).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') : $('school').value; }
 function fillSchools() {
   const ids = Object.keys((KHO && KHO.truong) || {}).filter(x => x !== 'anh_cua_toi').sort();
   const cur = $('school').value;
-  $('school').innerHTML = ids.map(i => `<option value="${i}">${i}</option>`).join('') + '<option value="_new">+ Trường mới...</option>';
+  $('school').innerHTML = ids.map(i => `<option value="${i}">${TEN_TRUONG[i] || i.replace(/^(tw|kr)_/, '').replace(/_/g, ' ')}</option>`).join('') + '<option value="_new">+ Trường mới...</option>';
   if (cur) $('school').value = cur;
+  ids.filter(i => !TEN_TRUONG[i]).forEach(i => api('/api/truong/' + i).then(d => { if (!d.ten_vi) return; TEN_TRUONG[i] = d.ten_vi; const o = $('school').querySelector(`option[value="${i}"]`); if (o) o.textContent = d.ten_vi; }).catch(() => {}));
   pickSchool();
 }
 async function pickSchool() {
   const isNew = $('school').value === '_new';
+  if (FACTS_TU && $('facts').value === FACTS_TU) $('facts').value = ''; FACTS_TU = '';
   $('schoolNew').classList.toggle('hide', !isNew);
   const id = schoolId();
   const photos = (KHO.truong || {})[id] || [];
   $('schoolPhotos').innerHTML = photos.map(f => `<img src="/img/a/truong/${id}/${f}" title="${f}" style="width:70px;height:52px;object-fit:cover;border-radius:6px">`).join('') || '<span class="muted">Chưa có ảnh thật, máy sẽ dùng hình vẽ trong kho.</span>';
-  if (!id || isNew) { $('schoolInfo').textContent = 'Trường mới: chưa có dữ liệu nghiên cứu. Dán thông tin từ trang chính thức của trường vào ô bên dưới.'; return; }
+  tenChuDe();
+  if (!id || isNew) { $('schoolInfo').textContent = 'Trường mới: gõ tên trường, chọn hệ. Dán link trang chính thức vào ô thông tin bên dưới thì AI tìm chắc hơn, không có cũng được.'; return; }
   let d = {}; try { d = await api('/api/truong/' + id); } catch (e) { /* bỏ qua */ }
   if (d && d.muc) {
     const lines = Object.entries(d.muc).filter(([k, v]) => v && v.gia_tri).map(([k, v]) => `- ${k}: ${v.gia_tri}${v.nam_hoc ? ' (' + v.nam_hoc + ')' : ''}${v.nguon ? ' [nguồn: ' + v.nguon + ']' : ''}`);
-    $('facts').value = `${d.ten_vi || ''} (${d.ten_en || ''}${d.ten_bd ? ', ' + d.ten_bd : ''})\nDữ liệu nghiên cứu ngày ${d.ngay || '?'}:\n` + lines.join('\n');
-    if (!$('topic').value.trim()) $('topic').value = 'Giới thiệu trường ' + (d.ten_vi || id);
+    $('facts').value = `${d.ten_vi || ''} (${d.ten_en || ''}${d.ten_bd ? ', ' + d.ten_bd : ''})\nDữ liệu nghiên cứu ngày ${d.ngay || '?'}:\n` + lines.join('\n').replace(/<\/?cite[^>]*>/g, ''); FACTS_TU = $('facts').value;
+    TEN_TRUONG[id] = d.ten_vi || id; tenChuDe();
     $('schoolInfo').textContent = `Đã nạp ${lines.length} mục dữ liệu đã kiểm chứng (ngày ${d.ngay || '?'}) vào ô thông tin bên dưới. Nếu dữ liệu đã cũ, nhờ AI kiểm tra lại trên trang trường.`;
   } else {
     $('schoolInfo').textContent = 'Chưa có dữ liệu nghiên cứu cho trường này. Dán thông tin từ trang chính thức vào ô bên dưới.';
@@ -450,8 +457,117 @@ Quy tắc chữ trên bảng: chữ to tối đa 18 ký tự, đặt con số ho
 Quy tắc lời đọc: viết số bằng chữ khi đọc (bốn mươi nghìn Đài tệ, ngày bảy tháng mười); tên trường nước ngoài viết kèm tên tiếng Việt nếu có.
 
 Sau kịch bản, viết dòng "KIỂM TRA", rồi với MỖI con số/ngày tháng: ghi con số, link trang nguồn, và trích nguyên văn câu trong trang chứa con số đó (giữ nguyên tiếng Anh/Trung).
+TRẢ VỀ toàn bộ (kịch bản và phần KIỂM TRA) trong MỘT khối mã (```), để dấu "- " đầu dòng không bị đổi. Sau dòng @sosanh, @cacbuoc, @danhsach viết các dòng "- " ngay, không để dòng trống.
 Trước khi trả lời, tự soát: đúng định dạng chưa, số Ô và độ dài đúng yêu cầu chưa, mọi con số đã có câu trích chưa.`;
 
+// ---- câu lệnh riêng cho video giới thiệu trường, theo từng hệ
+const HE = {
+  ngonngu: { ten: 'Hệ ngôn ngữ (học tiếng)', chu: 'hệ ngôn ngữ', nguoi: 'người muốn học tiếng trước, chưa đủ điều kiện vào đại học, hoặc muốn thử sống ở nước ngoài', hoi: ['Lớp tiếng học ở cơ sở nào, có khác địa chỉ chính của trường không, đi lại bằng gì', 'Một năm mấy kỳ, mỗi kỳ mấy tuần, mỗi tuần mấy giờ, chia mấy trình độ', 'Học phí một kỳ của đúng lớp dành cho người xin visa du học tiếng, đã gồm những gì', 'Các khoản khác: bảo hiểm, giáo trình, phí đăng ký, đặt cọc', 'Ký túc xá: nằm ở đâu so với chỗ học, phòng mấy người, giá bao nhiêu, có chắc còn chỗ không', 'Ngày khai giảng và HẠN NỘP HỒ SƠ dành cho người cần xin visa', 'Điều kiện đầu vào và giấy tờ', 'Học bổng: tiền, số suất, và ĐIỀU KIỆN KÈM THEO (học mấy kỳ mới được xét, có được nhận hai loại cùng lúc không)', 'Quy định dễ bị đuổi hoặc mất học phí: vắng bao nhiêu giờ, làm thêm khi chưa có giấy phép', 'Học xong có thể đi tiếp hướng nào'] },
+  daihoc: { ten: 'Hệ đại học chính quy', chu: 'hệ đại học', nguoi: 'học sinh lớp 12 hoặc đã tốt nghiệp cấp 3', hoi: ['Ngành nào NHẬN sinh viên quốc tế ở đợt đang tuyển, dạy bằng tiếng gì', 'Yêu cầu tiếng (cấp độ TOCFL, TOPIK, IELTS), học bạ, tài chính', 'Học phí MỘT KỲ của ngành đó và các khoản phí khác, áp dụng năm học nào', 'Học bổng tân sinh viên: tiền, mấy kỳ, điều kiện GIỮ học bổng', 'Hạn nộp hồ sơ từng đợt và kỳ nhập học', 'Ký túc xá: vị trí, giá, có ưu tiên năm nhất không', 'Môn học hoặc thực hành khác biệt, thực tập ở đâu', 'Điều kiện ra trường (chứng chỉ, tín chỉ)', 'Tỷ lệ hoặc số sinh viên quốc tế nếu trường công bố'] },
+  hopTac: { ten: 'Hệ vừa học vừa làm / lớp chuyên ban', chu: 'hệ vừa học vừa làm', nguoi: 'học sinh muốn có chỗ thực hành, giảm gánh nặng tiền cho gia đình', hoi: ['TÊN CHÍNH THỨC của lớp, năm tuyển, và có trong danh sách được Bộ Giáo dục nước đó duyệt không', 'Lịch học và lịch thực tập từng năm, thực tập ở doanh nghiệp nào nếu trường công bố', 'Thực tập có hưởng lương không, trường viết nguyên văn thế nào', 'Học phí và hỗ trợ từng năm (năm nào miễn, giảm, năm nào đóng đủ)', 'Yêu cầu tiếng lúc nhập học và ở từng năm sau, không đạt thì sao', 'Ràng buộc: phải làm bao lâu, đổi ngành hoặc bỏ học thì sao', 'Ký túc xá, bảo hiểm, các khoản phí khác', 'Hạn nộp, vòng phỏng vấn, giấy tờ', 'Bằng nhận được khi tốt nghiệp'] },
+  thacsi: { ten: 'Hệ thạc sĩ', chu: 'hệ thạc sĩ', nguoi: 'người đã có bằng đại học, muốn học lên hoặc chuyển hướng nghề', hoi: ['Ngành nhận sinh viên quốc tế, dạy bằng tiếng gì, mấy năm', 'Yêu cầu bằng cấp, điểm, chứng chỉ, kế hoạch nghiên cứu', 'Học phí một kỳ, phí tín chỉ', 'Học bổng, trợ giảng: tiền, thời hạn, điều kiện giữ', 'Hạn nộp hồ sơ', 'Điều kiện tốt nghiệp', 'Phòng nghiên cứu, thế mạnh thật của khoa', 'Ký túc xá'] },
+  tongquan: { ten: 'Tổng quan cả trường', chu: '', nguoi: 'học sinh và phụ huynh lần đầu nghe tên trường', hoi: ['Trường công hay tư, mạnh về ngành gì, bằng chứng là gì', 'Vị trí, đi lại', 'Có những hệ nào cho sinh viên Việt Nam', 'Học phí một kỳ của vài ngành tiêu biểu, năm học nào', 'Học bổng và điều kiện giữ', 'Yêu cầu tiếng', 'Hạn nộp gần nhất', 'Ký túc xá'] },
+};
+const TEN_TRUONG = {}; let CHU_DE_TU = '', FACTS_TU = '';
+$('he').innerHTML = Object.entries(HE).map(([k, h]) => `<option value="${k}">${h.ten}</option>`).join('');
+const tenTruong = () => $('school').value === '_new' ? $('schoolNew').value.trim() : (TEN_TRUONG[$('school').value] || $('school').value);
+function tenChuDe() {   // tự điền chủ đề, không đè lên chủ đề người dùng tự gõ
+  if ($('topic').value.trim() && $('topic').value !== CHU_DE_TU) return;
+  const t = tenTruong(); CHU_DE_TU = t ? `Giới thiệu ${HE[$('he').value].chu ? HE[$('he').value].chu + ' ' : ''}${/^(trường|đại học|học viện|cao đẳng)/i.test(t) ? t : 'trường ' + t}` : ''; $('topic').value = CHU_DE_TU;
+}
+// hình trong kho hợp với bài giới thiệu trường (chỉ đưa tên nào đang có thật trong kho)
+const HINH_TRUONG = 'cong_truong_dai_hoc truong_dai_hoc truong_nao_phu_hop hoc_sinh_xem_gioi_thieu_truong hoc_sinh_ngac_nhien hoc_sinh_phan_van hoc_sinh_suy_nghi_chon_nganh hoc_sinh_tim_thong_tin_dien_thoai la_ban_dinh_huong nga_re_hai_con_duong thap_101 tau_cao_toc_dai_loan di_xe_buyt mua_the_giao_thong lac_duong giang_duong giao_su_giang_bai lop_hoc_tieng hoc_tieng_trung hoc_tieng_han nhom_hoc_tieng luyen_noi_cung_ban sach_giao_trinh_tieng the_tu_vung thi_tocfl_may_tinh chung_chi_tocfl chung_chi_topik hoc_nhu_the_nao hoc_thong_qua_du_an hoc_nghe_trong_xuong phong_thi_nghiem thuc_tap_cong_ty lam_viec_gi chuyen_nganh_hoc hoc_nganh_gi nganh_co_khi_ky_thuat nganh_cong_nghe_thong_tin nganh_dien_tu_ban_dan nganh_quan_tri_khach_san nganh_kinh_doanh_quoc_te nganh_lam_dep nganh_dau_bep nganh_logistics nganh_dieu_duong cau_lac_bo_am_nhac giao_luu_van_hoa_quoc_te quan_ly_thoi_gian ke_hoach_hoc_tap dong_hoc_phi phi_cho_truong bam_may_tinh_chi_phi chi_phi_du_hoc bo_me_lo_hoc_phi so_chi_tieu_hang_ngay the_bao_hiem_y_te hoc_bong nhan_tien_hoc_bong nhan_giay_khen diem_chuyen_can bang_diem ky_tuc_xa_dai_loan ky_tuc_xa_han_quoc phong_ky_tuc_xa_hai_nguoi phong_tro don_dang_ky_nhap_hoc ho_so_du_hoc nop_ho_so danh_sach_kiem_tra_ho_so lich_khoanh_han_chot tiec_nuoi_vi_tre_han phong_van_visa nhan_visa_vui_mung giay_phep_lam_them gioi_han_gio_lam_them lam_chui thu_canh_bao_nha_truong tu_van_vien_gio_ngon_tro_canh_bao giay_xac_nhan_so_du tuoi_18_den_22 gia_dinh_hop_ban_ke_hoach phu_huynh_lo_lang tu_van_phu_huynh bang_tot_nghiep le_tot_nghiep leo_bac_thang_muc_tieu may_bay_cat_canh chuan_bi_vali tro_ly_khoa hoc_sinh_co_don giao_vien_ban_ngu bi_om_nam_giuong'.split(' ');
+const DONG_TRUONG = `CẤM viết những câu sau, vì dán vào trường nào cũng đúng:
+- "Bạn muốn đi du học mà chưa biết chọn trường nào?", "Hôm nay Du Học Hải Dương sẽ giới thiệu...", "Đến đây chắc hẳn nhiều bạn...", "Thử tưởng tượng...", "Vậy trường có gì thú vị?"
+- "vô cùng thuận tiện", "môi trường năng động", "cơ sở vật chất hiện đại", "lợi thế đáng cân nhắc", "theo thông tin của trung tâm" lặp đi lặp lại.
+- Ô chỉ để chuyển ý hoặc chỉ khuyên "hãy hỏi kỹ". Muốn khuyên thì nói rõ hỏi câu gì và vì sao.
+
+MỖI Ô PHẢI ĐỦ HAI VẾ: một sự thật cụ thể, và điều đó nghĩa là gì với người học.
+DỞ: "Mỗi kỳ học kéo dài mười một tuần, với tổng thời lượng là một trăm sáu mươi lăm giờ học."
+HAY: "Mỗi tuần mười lăm giờ, tính ra ba giờ một ngày. Vừa đủ giờ để xin visa học tiếng."
+DỞ: "Học bổng chuyên cần trị giá một nghìn Đài tệ dành cho học viên đáp ứng điều kiện."
+HAY: "Có học bổng ba nghìn Đài tệ, nhưng phải học hết một kỳ và đăng ký học tiếp mới được xét. Đừng tính vào tiền kỳ đầu."
+DỞ: "Hãy hỏi kỹ địa điểm và chi phí ký túc xá."
+HAY: "Ký túc xá mười nghìn Đài tệ một học kỳ, phòng sáu người. Nhưng lớp ở Đài Bắc, trường chính lại ở Cơ Long, nên hỏi rõ ký túc nằm bên nào kẻo mỗi ngày đi tàu đi về."
+(Ví dụ trên của một trường khác, chỉ học cách viết, không lấy số liệu.)`;
+function lenhTruong() {
+  const sec = lenSeconds(), cells = Math.max(5, Math.round((sec - 4) / 5.6)), words = Math.round((sec - 4 - cells * 0.35) * 4.2 / 10) * 10;
+  const h = HE[$('he').value], id = schoolId(), photos = ((KHO && KHO.truong) || {})[id] || [], facts = $('facts').value.trim(), ph = x => Math.max(1, Math.round((cells - 3) * x));
+  const hinh = HINH_TRUONG.filter(n => KHO && KHO.names.includes(n)), nay = new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const luat = RULES.replace(/5\. Ô đầu là[^\n]*\n/, '').replace(/Không tự thêm @tên hình nào khác[^\n]*\n/, 'Lời đọc luôn nằm ở dòng riêng bên dưới dòng CHỮ TO | chữ nhỏ.\n');
+  return `Bạn là người tư vấn du học lâu năm của Du Học Hải Dương, nói thẳng, tính tiền kỹ cho phụ huynh, không quảng cáo hộ trường. Hãy viết kịch bản video vẽ tay dọc (TikTok/Reels) về: ${$('topic').value.trim() || 'giới thiệu ' + tenTruong()}.
+Hệ cần giới thiệu: ${h.ten}. Người xem chính: ${h.nguoi}, và bố mẹ của họ.
+Hôm nay là ${nay}.
+Độ dài: ${cells} Ô kể cả Ô kết, tổng lời đọc khoảng ${words} tiếng.
+
+BƯỚC 1. TÌM THÔNG TIN TRƯỚC, chưa viết vội
+Mở trang chính thức của trường, và mở cả các TRANG CON: chương trình học, học phí, quy chế, học bổng, ký túc xá, đời sống sinh viên, hỏi đáp, thông báo mới. Phần quan trọng nhất thường nằm ở quy chế và trang ký túc xá chứ không ở trang giới thiệu. Tìm cho đủ:
+${h.hoi.map((x, i) => `${i + 1}. ${x}`).join('\n')}
+- Đọc hết cả điều khoản, không chỉ lấy con số. Con số nào có điều kiện kèm theo thì phải nói điều kiện.
+- Không lẫn thông tin của hệ khác, cơ sở khác, năm khác. Trang tiếng Trung hoặc tiếng Hàn thường đủ hơn trang tiếng Anh.
+- Mục nào không tìm thấy thì không nói trong lời đọc, ghi vào phần CÒN THIẾU ở cuối.
+
+BƯỚC 2. CHỌN MỘT GÓC KỂ
+Tìm điều khác biệt nhất hoặc trái với suy nghĩ thường gặp về trường này: địa chỉ dễ nhầm, cách học lạ, khoản tiền ít ai nói, quy định dễ dính. Dùng nó làm Ô mở đầu, và nhắc lại ở gần cuối.
+
+BƯỚC 3. VIẾT, theo thứ tự câu hỏi trong đầu người xem
+- 1 Ô mở đầu: nói ngay điều khác biệt đó, có tên trường hoặc con số thật. Nghe 3 giây là biết video này về cái gì.
+- 1 Ô tên trường (tên Việt, chữ nhỏ ghi tên gốc) kèm hệ học và hợp với ai.
+- Khoảng ${ph(.18)} Ô: học ở đâu, ở chỗ nào, đi lại ra sao.
+- Khoảng ${ph(.22)} Ô: học cái gì, học thế nào, khác trường khác ở đâu.
+- Khoảng ${ph(.27)} Ô: tốn bao nhiêu. Cộng các khoản trường có công bố thành một con số dễ hình dung cho kỳ đầu, nói rõ gồm những khoản nào và chưa gồm khoản nào. Rồi tới học bổng kèm điều kiện.
+- Khoảng ${ph(.18)} Ô: điều kiện, hạn nộp, ngày khai giảng.
+- Khoảng ${ph(.15)} Ô: điều cần cân nhắc, nói thật, lấy từ quy định hoặc hoàn cảnh thực tế. Ai KHÔNG nên chọn trường này.
+- 1 Ô kết @logo: mời bình luận đúng MỘT từ khóa ngắn, nói rõ họ sẽ nhận được gì.
+Thiếu thông tin cho phần nào thì bỏ phần đó và rút ngắn bài, không kéo dài cho đủ Ô.
+
+${DONG_TRUONG}
+
+SỐ LIỆU CŨ VÀ NGÀY THÁNG
+- Số của năm trước: chữ nhỏ ghi "mức năm ...", lời đọc nói năm đúng một lần. Không gọi là học phí hiện tại.
+- Hạn hoặc ngày khai giảng đã qua so với hôm nay thì bỏ. Còn dưới 2 tháng mà cần xin visa thì phải nhắc là gấp, hỏi trường ngay còn kịp không.
+- Tự cộng, tự nhân thì ghi phép tính trong phần KIỂM TRA. Không tự đổi ra tiền Việt nếu không tra được tỷ giá hôm nay kèm link.
+
+${luat}
+${id ? `Dòng thứ 3 của kịch bản, ngay sau NGUỒN, ghi: TRƯỜNG: ${id}\n` : ''}
+HÌNH VẼ: cuối dòng "CHỮ TO | chữ nhỏ" của mỗi Ô thường, ghi một @tên_hình trong danh sách dưới, đúng với việc Ô đó nói, mỗi hình dùng một lần. Không có hình hợp thì để trống, đừng ghi hình sai ý và đừng tự nghĩ ra tên. Ô đã có @sosanh, @cacbuoc, @danhsach, @logo thì không thêm hình.
+${photos.length ? `Ảnh thật của trường, ưu tiên dùng: ${photos.map(f => '@' + f.replace(/\.[^.]+$/, '')).join(' ')}\n` : ''}${hinh.map(n => '@' + n).join(' ')}
+
+THÔNG TIN TÔI CÓ SẴN (vẫn phải mở trang gốc kiểm lại):
+${facts || '(chưa có, hãy tự tìm trang chính thức của trường)'}
+
+SAU PHẦN KIỂM TRA, vẫn trong khối mã, viết thêm:
+CÒN THIẾU: những mục ở Bước 1 không tìm thấy, viết thành câu hỏi để tôi gửi cho trường, kèm email hoặc điện thoại của phòng phụ trách nếu có.
+BÀI ĐĂNG FACEBOOK: 5 đến 7 dòng, mở bằng góc kể ở Bước 2, có tiền, có hạn, có điều cần lưu ý, cuối bài một từ khóa để bình luận.
+BÀI ĐĂNG TIKTOK: 1 câu kèm 5 hashtag.`;
+}
+async function copySuaTruong() {
+  const bai = $('script').value.trim(), h = HE[$('he').value], cells = Math.max(5, Math.round((lenSeconds() - 4) / 5.6));
+  if (bai.length < 200) return alert('Dán kịch bản vào bước 2 trước, rồi bấm lại nút này.');
+  const t = `Đóng vai một phụ huynh kỹ tính sắp bỏ tiền cho con đi học, tay đang lướt TikTok. Đọc kịch bản giới thiệu trường ở cuối tin nhắn này rồi làm ba bước. Hôm nay là ${new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}.
+
+BƯỚC 1. TÌM CHỖ HỎNG, trích đúng câu:
+- Ô nào dán vào trường khác vẫn đúng, Ô nào chỉ để chuyển ý.
+- Con số nào thiếu điều kiện kèm theo làm người nghe hiểu lầm. Mở lại trang nguồn, đọc cả điều khoản quanh con số đó.
+- Hạn nào đã qua, số nào của năm cũ mà nói như hiện tại.
+- Mở các trang con của trường và cho biết bài còn bỏ sót gì trong các mục sau (${h.ten}):
+${h.hoi.map(x => '  + ' + x).join('\n')}
+
+BƯỚC 2. Chọn điều khác biệt nhất về trường này làm câu mở đầu mới.
+
+BƯỚC 3. VIẾT LẠI TOÀN BỘ còn khoảng ${cells} Ô. Bỏ Ô thừa, gộp Ô trùng ý, thêm điều bỏ sót tìm được trên trang chính thức. Phần tiền nói sớm hơn, có một con số cộng gộp cho kỳ đầu và nói rõ chưa gồm gì. Có một đến hai Ô nói thật điều cần cân nhắc.
+
+${DONG_TRUONG}
+
+${RULES.replace(/5\. Ô đầu là[^\n]*\n/, '').replace('Không tự thêm @tên hình nào khác (phần mềm tự chọn hình)', 'Giữ @tên_hình đang có nếu vẫn đúng ý, không tự nghĩ ra tên hình mới')}
+
+Ghi ngắn các chỗ hỏng ở ngoài khối mã, tối đa 8 gạch đầu dòng. Kịch bản mới, KIỂM TRA và BÀI ĐĂNG đặt trong một khối mã.
+
+KỊCH BẢN HIỆN TẠI:
+${bai}`;
+  try { await navigator.clipboard.writeText(t); $('copyMsg').textContent = 'Đã chép lệnh sửa bài. Dán vào ChatGPT, rồi chép kịch bản mới về bước 2.'; }
+  catch (e) { prompt('Chép câu lệnh này:', t); }
+}
 function schoolPart() {
   if (KIND !== 'truong') return '';
   const id = schoolId();
@@ -465,6 +581,7 @@ Chỉ dùng thông tin từ website chính thức của trường hoặc dữ li
 Ảnh thật của trường có sẵn (gắn vào Ô phù hợp bằng cách ghi @tên ở cuối dòng chữ to | chữ nhỏ, mỗi ảnh một lần): ${photos.map(f => '@' + f.replace(/\.[^.]+$/, '')).join(', ')}` : '');
 }
 function promptText() {
+  if (KIND === 'truong') return lenhTruong();
   const sec = lenSeconds();
   const cells = Math.max(3, Math.round((sec - 4) / 5.6));
   const words = Math.round((sec - 4 - cells * 0.35) * 4.2 / 10) * 10;
@@ -524,6 +641,7 @@ ${$('script').value}`;
   catch (e) { prompt('Chép câu lệnh này:', t); }
 }
 async function copyPrompt() {
+  if (KIND === 'truong' && !tenTruong()) return alert('Gõ tên trường trước.');
   const t = promptText();
   try { await navigator.clipboard.writeText(t); $('copyMsg').textContent = 'Đã chép câu lệnh. Mở ChatGPT/Gemini, dán vào, rồi chép kịch bản trả về dán vào bước 2.'; }
   catch (e) { prompt('Chép câu lệnh này:', t); }
@@ -532,13 +650,17 @@ async function copyPrompt() {
 // ---------------- đọc kịch bản (giống engine/kichban.py) ----------------
 const META = { 'tieu de': 'title', 'nguon': 'source', 'giong': 'voice', 'truong': 'school' };
 const khongDau = s => s.toLowerCase().normalize('NFD').replace(/đ/g, 'd').replace(/[\u0300-\u036f]/g, '');
-const ITEM_RX = /^\s*(?:[-•✓✔+]|\u2013)\s+/;
+// ChatGPT hay đổi "- " thành "* ", chèn dòng trống sau dòng @sosanh, bọc ``` và **đậm**: đưa về dạng chuẩn (giống don_dep trong engine/kichban.py)
+const donDep = t => t.replace(/\r/g, '').replace(/^[ \t]*```.*$/gm, '').replace(/\*\*/g, '').replace(/^[ \t]*[*●▪◦·][ \t]+/gm, '- ')
+  .replace(/^([^\n]*\|[^\n]*@(?:sosanh|so_sanh|cacbuoc|cac_buoc|timeline|danhsach|danh_sach|checklist)[ \t]*)\n(?:[ \t]*\n)+(?=[ \t]*[-•✓✔+–][ \t])/gim, '$1\n')
+  .replace(/^([ \t]*[-•✓✔+–][ \t][^\n]*)\n(?:[ \t]*\n)+(?=[ \t]*[-•✓✔+–][ \t])/gm, '$1\n');
+const ITEM_RX = /^\s*(?:[-•✓✔+*●▪◦·]|\u2013)\s+/;
 const KINDS = { sosanh: 'sosanh', so_sanh: 'sosanh', cacbuoc: 'cacbuoc', cac_buoc: 'cacbuoc', timeline: 'cacbuoc', danhsach: 'danhsach', danh_sach: 'danhsach', checklist: 'danhsach' };
 const KIND_TEN = { sosanh: 'Ô so sánh 2 cột', cacbuoc: 'Ô các bước', danhsach: 'Ô danh sách tick' };
 function parse(text) {
   const out = { title: '', source: '', school: '', blocks: [], warnings: [] };
   const groups = []; let cur = []; let lastMeta = null;
-  text = text.replace(/\r/g, '').replace(/[\u2060\ufffc\u200b\ufeff]/g, '')
+  text = donDep(text).replace(/[\u2060\ufffc\u200b\ufeff]/g, '')
     .replace(/^((?:TIÊU ĐỀ|TIEU DE|NGUỒN|NGUON|GIỌNG|GIONG|TRƯỜNG|TRUONG)\s*:[^\n|]*?)\s+((?:NGUỒN|NGUON|GIỌNG|GIONG|TRƯỜNG|TRUONG)\s*:)/gim, '$1\n$2');
   for (const raw of text.split('\n')) {
     const line = raw.trim();
@@ -638,7 +760,8 @@ function missingWords(text) {
     const vn = /[\u00C0-\u1EF9\u0110\u0111]/;
     if (vn.test(next) || vn.test(before) || (!/[A-Z].*[A-Z]/.test(w) && (vn.test(prevW) && /^[A-ZĐ\u00C0-\u1EF9]/.test(prevW) || vn.test(nextW) && /^[A-ZĐ\u00C0-\u1EF9]/.test(nextW)))) { if (cur) { out.push(cur); cur = null; } continue; }
     const latin = /[A-Z].*[A-Z]/.test(w) || /[fjwz]/i.test(w) || (/^[A-Z]/.test(w) && !VN_OK.has(w));
-    if (!latin || cov[i]) { if (cur) { out.push(cur); cur = null; } continue; }
+    const amViet = !cur && !/[A-Z].*[A-Z]/.test(w) && /^(?:ngh?|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdghklmnpqrstvx])?[aeiouy]{1,3}(?:ch|nh|ng|[cmnpt])?$/i.test(w);   // "Khoa", "Trong"... là tiếng Việt không dấu
+    if (!latin || amViet || cov[i]) { if (cur) { out.push(cur); cur = null; } continue; }
     if (cur && i - lastEnd <= 1) cur += ' ' + w; else { if (cur) out.push(cur); cur = w; }
     lastEnd = i + w.length;
   }
@@ -703,7 +826,7 @@ function preview() {
 const escH = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // ---- sửa từng Ô: cắt kịch bản đúng như parse() ở trên
 function tachO(s) {
-  const dau = [], canh = [], L = s.replace(/\r/g, '').split('\n'); let cur = [], meta = false, i = 0;
+  const dau = [], canh = [], L = donDep(s).split('\n'); let cur = [], meta = false, i = 0;
   const xong = () => { if (cur.length) canh.push(cur.join('\n')); cur = []; };
   for (; i < L.length; i++) { const l = L[i].trim(); if (!l.includes('|') && /^(KIỂM TRA|KIEM TRA)\b/.test(l)) break; const m = l.match(/^([^:|@]{2,12}):\s*(.*)$/);
     if (m && META[khongDau(m[1]).trim()]) { meta = true; dau.push(l); continue; } if (l && meta && !cur.length && !l.includes('|')) { dau.push(l); continue; } meta = false;
@@ -722,7 +845,7 @@ window.CANH = { o: 'script', don: 'Ô', tach: tachO, doi: () => preview(), ten: 
 - Không bịa số liệu, ngày tháng, điều kiện. Chỉ dùng thông tin đã có trong bài hoặc nguồn chính thức, và nói rõ nếu bạn thêm số mới.` };
 function setImg(i, name) {
   if (!name) return;
-  const lines = $('script').value.replace(/\r/g, '').split('\n');
+  const lines = donDep($('script').value).split('\n');
   let gi = -1, inBlock = false, metaCont = false;
   for (let k = 0; k < lines.length; k++) {
     const l = lines[k].trim();
