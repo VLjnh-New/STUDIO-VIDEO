@@ -1079,7 +1079,8 @@ def make(job, outdir):
     want_cta = job.get('cta', True)
     last = blocks[-1]
     if want_cta or phone:                                          # ô kết luôn: Inbox Du Học Hải Dương + hotline
-        last['big'] = 'Inbox Du Học Hải Dương'
+        if not re.match(r'(?i)\s*(bình luận|comment)\s+\S', last['big']):    # "Bình luận SÙNG HỮU": giữ từ khóa trên bảng
+            last['big'] = 'Inbox Du Học Hải Dương'
         last['small'] = phone or last['small']
     if want_cta:                                                   # tự thêm lời nhắc thả tim / lưu / theo dõi nếu chưa có
         low = last['say'].lower()
