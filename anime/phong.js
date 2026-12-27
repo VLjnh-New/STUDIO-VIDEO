@@ -4,14 +4,16 @@ in vec3 a,n,c;in vec2 u;in float m;uniform vec3 CAM;uniform float F,HOR;uniform 
 void main(){P=a;N=n;K=c;U_=u;M=m;vec3 q=a-CAM;float z=q.z;gl_Position=vec4(2.*F*q.x/R.x,2.*F*q.y/R.y+z*(1.-2.*HOR/R.y),(z*30.05-3.)/29.95,z);}`;
 const PF=`#version 300 es
 precision highp float;precision highp int;layout(location=0) out vec4 oC;layout(location=1) out vec4 oN;in vec3 P,N,K;in vec2 U_;flat in float M;
-uniform vec3 CAM,LP;uniform float LS,NEO;uniform vec3 B0[30],B1[30];uniform int NB;uniform vec4 S[16];uniform int NS;uniform sampler2D AT;
+uniform vec3 CAM,LP,CW;uniform float LS,NEO,CS;uniform vec3 B0[30],B1[30];uniform int NB;uniform vec4 S[48];uniform int NS;uniform sampler2D AT;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float che(vec3 o,vec3 d,float L){vec3 id=1./d;for(int i=0;i<NB;i++){vec3 a=(B0[i]-o)*id,b=(B1[i]-o)*id,mn=min(a,b),mx=max(a,b);float n=max(max(mn.x,mn.y),mn.z),f=min(min(mx.x,mx.y),mx.z);if(n<f&&f>.0&&n<L&&n>-.0001)return 0.;}
  for(int i=0;i<NS;i++){vec3 q=o-S[i].xyz;float b=dot(q,d),c=dot(q,q)-S[i].w*S[i].w,h=b*b-c;if(h>0.&&-b>0.&&-b<L)return 0.;}return 1.;}
 void main(){vec3 n=normalize(N),V=normalize(CAM-P);if(dot(n,V)<0.)n=-n;vec3 al=K;vec2 q=abs(n.y)>.6?P.xz:abs(n.x)>.6?P.zy:P.xy;
  float br=vn(q*vec2(5.,16.)+3.)*.6+vn(q*vec2(17.,43.))*.4;
- if(M<1.5&&M>.5){al*=.93+.14*floor(br*4.)/3.;}
+ if(M>.2&&M<.4){vec2 c=q/.36,i=floor(c),f=abs(fract(c)-.5);al=mix(al,vec3(.74,.33,.24),mod(i.x+i.y,2.)*.8);al*=.94+.1*br;al*=1.-.45*smoothstep(.478,.488,max(f.x,f.y));}
+ else if(M>.4&&M<.6){vec2 c=q/vec2(.2,.1),i=floor(c);c.x+=mod(i.y,2.)*.5;i=floor(c);vec2 f=abs(fract(c)-.5)*vec2(.2,.1);al*=.94+.1*h2(i);al*=1.-.32*max(step(.0955,f.x),step(.0455,f.y));}
+ else if(M<1.5&&M>.9){al*=.93+.14*floor(br*4.)/3.;}
  else if(M<2.5&&M>1.5){float w=.23,i=floor(P.x/w),v=h2(vec2(i,floor((P.z+h2(vec2(i,3.))*2.)/1.3)));al*=.78+.34*v;al*=.93+.13*step(.5,vn(vec2(P.x*40.,P.z*3.+i*7.)));float e=abs(fract(P.x/w)-.5);al*=1.-.55*smoothstep(.475,.49,e);float zz=abs(fract((P.z+h2(vec2(i,3.))*2.)/1.3)-.5);al*=1.-.5*smoothstep(.492,.496,zz);}
  else if(M<3.5&&M>2.5){al*=.9+.2*step(.52,vn(vec2(q.x*4.,q.y*46.)));}
  else if(M<4.5&&M>3.5){float s=step(.5,fract(U_.x*7.)),t=step(.5,fract(U_.y*7.));al=mix(al,vec3(.94,.90,.84),(s+t)*.28);al*=.95+.1*br;}
@@ -22,7 +24,7 @@ void main(){vec3 n=normalize(N),V=normalize(CAM-P);if(dot(n,V)<0.)n=-n;vec3 al=K
  vec3 amb=mix(vec3(.235,.235,.47),vec3(.32,.33,.58),clamp(n.y*.5+.5,0.,1.));amb*=.82+.25*smoothstep(3.2,.2,P.y);
  vec3 c=al*(amb+vec3(.30,.17,.07)*b1+vec3(.36,.25,.10)*b2+vec3(.22,.20,.12)*b3);
  // ánh cửa sổ hắt vào
- vec3 w=vec3(0.,1.85,4.1)-P;float wd=length(w);float we=max(dot(n,w/wd),0.)/(.5+wd*wd*.5);c+=al*mix(vec3(.09,.22,.36),vec3(.24,.10,.27),NEO)*smoothstep(.12,.17,we)*(n.y<-.5?.25:abs(n.x)>.6?.55:1.);
+ vec3 w=CW-P;float wd=length(w);float we=max(dot(n,w/wd),0.)/(.5+wd*wd*.5);c+=al*mix(vec3(.09,.22,.36),vec3(.24,.10,.27),NEO)*CS*smoothstep(.12,.17,we)*(n.y<-.5?.25:abs(n.x)>.6?.55:1.);
  oC=vec4(c,1.);oN=vec4(n*.5+.5,distance(CAM,P));}`;
 const PE=`#version 300 es
 precision highp float;uniform sampler2D C,N;uniform vec2 R;uniform float W;out vec4 o;
@@ -44,8 +46,8 @@ class Phong{constructor(N,L,atlas,LP){const g=this.g=N.g;this.N=N;const w=N.c.wi
   this.tA=g.createTexture();N.anh(this.tA,atlas);this.vao=g.createVertexArray();g.bindVertexArray(this.vao);const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array(L.v),g.STATIC_DRAW);[[0,3,0],[1,3,12],[2,3,24],[3,2,36],[4,1,44]].forEach(q=>{g.enableVertexAttribArray(q[0]);g.vertexAttribPointer(q[0],q[1],g.FLOAT,false,48,q[2]);});g.bindVertexArray(null);}
  mk(v,f,at){const g=this.g,p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));g.attachShader(p,x);}at.forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));return p;}
  ve(cam,S=[],o={}){const g=this.g,w=this.N.c.width,h=this.N.c.height,U=n=>g.getUniformLocation(this.p,n);g.useProgram(this.p);g.bindFramebuffer(g.FRAMEBUFFER,this.fb);g.viewport(0,0,w,h);g.disable(g.SCISSOR_TEST);g.enable(g.DEPTH_TEST);g.clearBufferfv(g.COLOR,0,[0,0,0,0]);g.clearBufferfv(g.COLOR,1,[.5,.5,.5,60]);g.clearBufferfv(g.DEPTH,0,[1]);
-  g.uniform3f(U('CAM'),cam.x,cam.y,cam.z);g.uniform1f(U('F'),cam.f);g.uniform1f(U('HOR'),cam.hor);g.uniform2f(U('R'),w,h);g.uniform3fv(U('LP'),this.LP);g.uniform1f(U('LS'),o.den??1);g.uniform1f(U('NEO'),o.neo||0);const B=this.L.b;g.uniform1i(U('NB'),B.length);g.uniform3fv(U('B0'),B.flatMap(b=>b[0]));g.uniform3fv(U('B1'),B.flatMap(b=>b[1]));g.uniform1i(U('NS'),S.length);if(S.length)g.uniform4fv(U('S'),S.flat());g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.tA);g.uniform1i(U('AT'),0);
+  g.uniform3f(U('CAM'),cam.x,cam.y,cam.z);g.uniform1f(U('F'),cam.f);g.uniform1f(U('HOR'),cam.hor);g.uniform2f(U('R'),w,h);g.uniform3fv(U('LP'),this.LP);g.uniform1f(U('LS'),o.den??1);g.uniform1f(U('NEO'),o.neo||0);g.uniform3fv(U('CW'),o.cw||[0,1.85,4.1]);g.uniform1f(U('CS'),o.cs??1);const B=this.L.b;g.uniform1i(U('NB'),B.length);g.uniform3fv(U('B0'),B.flatMap(b=>b[0]));g.uniform3fv(U('B1'),B.flatMap(b=>b[1]));g.uniform1i(U('NS'),S.length);if(S.length)g.uniform4fv(U('S'),S.flat());g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.tA);g.uniform1i(U('AT'),0);
   g.bindVertexArray(this.vao);g.drawArrays(g.TRIANGLES,0,this.L.v.length/12);g.bindVertexArray(null);g.disable(g.DEPTH_TEST);
   g.useProgram(this.e);g.bindFramebuffer(g.FRAMEBUFFER,null);const V=n=>g.getUniformLocation(this.e,n);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.tC);g.uniform1i(V('C'),0);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,this.tN);g.uniform1i(V('N'),1);g.uniform2f(V('R'),w,h);g.uniform1f(V('W'),o.vien||2.2);g.drawArrays(g.TRIANGLES,0,3);g.finish();return this.N.c;}}
 // bóng người đổ lên đồ vật: xấp xỉ bằng các quả cầu theo khung xương
-function cauNguoi(d){const c=Math.cos(d.yaw),s=Math.sin(d.yaw),W=j=>[j[0]*c+j[2]*s+d.vt[0],j[1]+d.vt[1],-j[0]*s+j[2]*c+d.vt[2]],m=(a,b)=>a.map((x,i)=>(x+b[i])/2),J=d.J;return[[W(J[2]),.27],[W(J[1]),.17],[W(m(J[0],J[1])),.17],[W(J[0]),.16],[W(m(J[0],m(J[1],J[2]))),.12],[W(J[4]),.07],[W(m(J[4],J[5])),.055],[W(J[5]),.06],[W(J[7]),.07],[W(m(J[7],J[8])),.055],[W(J[10]),.10],[W(m(J[10],J[11])),.09],[W(J[13]),.10],[W(m(J[13],J[14])),.09],[W(J[11]),.08],[W(J[14]),.08]].map(q=>[...q[0],q[1]]);}
+function cauNguoi(d){const c=Math.cos(d.yaw),s=Math.sin(d.yaw),k=d.sc||1,W=j=>[(j[0]*c+j[2]*s)*k+d.vt[0],j[1]*k+d.vt[1],(-j[0]*s+j[2]*c)*k+d.vt[2]],m=(a,b)=>a.map((x,i)=>(x+b[i])/2),J=d.J;return[[W(J[2]),.27],[W(J[1]),.17],[W(m(J[0],J[1])),.17],[W(J[0]),.16],[W(m(J[0],m(J[1],J[2]))),.12],[W(J[4]),.07],[W(m(J[4],J[5])),.055],[W(J[5]),.06],[W(J[7]),.07],[W(m(J[7],J[8])),.055],[W(J[10]),.10],[W(m(J[10],J[11])),.09],[W(J[13]),.10],[W(m(J[13],J[14])),.09],[W(J[11]),.08],[W(J[14]),.08]].map(q=>[...q[0],q[1]]);}
