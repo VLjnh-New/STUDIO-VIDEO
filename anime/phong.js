@@ -19,7 +19,7 @@ void main(){vec3 n=normalize(N),V=normalize(CAM-P);if(dot(n,V)<0.)n=-n;vec3 al=K
  else if(M<4.5&&M>3.5){float s=step(.5,fract(U_.x*7.)),t=step(.5,fract(U_.y*7.));al=mix(al,vec3(.94,.90,.84),(s+t)*.28);al*=.95+.1*br;}
  else if(M<5.5&&M>4.5){vec4 t=texture(AT,U_);al=t.rgb;}
  else if(M>5.5){oC=vec4(K,1.);oN=vec4(n*.5+.5,distance(CAM,P));return;}
- vec3 l=LP-P;float d=length(l);l/=d;float nl=dot(n,l),sh=che(P+n*.012,l,d-.10);float e=max(nl,0.)*1.55/(.45+d*d*.55)*sh*LS+ (br-.5)*.035;
+ vec3 l=LP-P;float d=length(l);l/=d;float nl=dot(n,l),sh=nl>.01?che(P+n*.012,l,d-.10):0.;float e=max(nl,0.)*1.55/(.45+d*d*.55)*sh*LS+ (br-.5)*.035;
  float b1=smoothstep(.045,.075,e),b2=smoothstep(.27,.32,e),b3=smoothstep(.78,.86,e);
  vec3 amb=mix(vec3(.235,.235,.47),vec3(.32,.33,.58),clamp(n.y*.5+.5,0.,1.));amb*=.82+.25*smoothstep(3.2,.2,P.y);
  vec3 c=al*(amb+vec3(.30,.17,.07)*b1+vec3(.36,.25,.10)*b2+vec3(.22,.20,.12)*b3);

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 TIENG = {  # nhạc, độ to, tiếng nền [từ, đến, loại], tiếng động [giây, tên, to]
  'canh_dong': ('tuoi_sang', 58, [(0, 6.1, 'que'), (7, 11.5, 'que')], [(.22 + .436 * k, 'buoc', 1.1) for k in range(8)] + [(3.4, 'giay', 1.6), (4.65, 'dau', 1.1), (4.68, 'ting', 1.3), (6.0, 'vut', 1.3), (6.1, 'dau', 1.6), (6.1, 'tram', 1.4), (6.98, 'vut', 1.6), (7.0, 'dau', 1.5), (7.05, 'vo', .5), (7.3, 'ting', 1.5), (7.6, 'vut_nhe', 1.3), (8.4, 'vut_nhe', 1.2)]),
  'phong_tro': ('tram_lang', 56, [(0, 14.4, 'mua')], [(4.15, 'vut_nhe', .4), (8.0, 'dau', .35), (10.75, 'tach', .8), (11.0, 'tach', .6), (12.0, 'tram', .5)]),
- 'quan_mi': ('nhe_nhang', 56, [(0, 4.2, 'que'), (4.2, 12.4, 'bep'), (12.4, 16.2, 'mua')], [(4.15, 'vut_nhe', .7)] + [(4.4 + .425 * k, 'buoc', .9) for k in range(9)] + [(8.9, 'tach', .7), (12.4, 'vut_nhe', .4), (14.3, 'ting', .7)]),
+ 'quan_mi': ('nhe_nhang', 56, [(0, 4.6, 'que'), (4.6, 15.8, 'bep'), (15.8, 21.2, 'mua')], [(4.55, 'vut_nhe', .7)] + [(4.6 + .5 * k, 'buoc', .8) for k in range(5)] + [(8.1, 'tach', 1.0), (13.4, 'tach', .5), (15.8, 'vut_nhe', .4), (19.4, 'ting', .7)]),
 }
 def main():
     ten, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); FPS = 24
