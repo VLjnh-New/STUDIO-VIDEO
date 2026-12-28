@@ -38,9 +38,16 @@ jobs:
             ~/.cache/vieneu
             ~/.cache/ms-playwright
           key: kc-models-v1
-      - name: Cai ffmpeg, phong chu
-        run: |
-          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk mesa-vulkan-drivers libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri && break; sleep 10; done
+      - id: may
+        run: echo "ban=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Nho goi cai san
+        uses: actions/cache@v4
+        timeout-minutes: 3
+        with:
+          path: ~/deb
+          key: am-deb-${{ steps.may.outputs.ban }}-v1
+      - name: Cai ffmpeg, phong chu, bo ve
+        run: bash .github/cai_goi.sh
       - name: Cai thu vien
         if: steps.venv.outputs.cache-hit != 'true'
         run: |
@@ -74,7 +81,7 @@ jobs:
   hinh:
     needs: giong
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -86,14 +93,22 @@ jobs:
         with:
           name: goc
           path: tam
-      - name: Cai ffmpeg, phong chu
+      - id: may
+        run: echo "ban=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Nho goi cai san
+        uses: actions/cache@v4
+        timeout-minutes: 3
+        with:
+          path: ~/deb
+          key: am-deb-${{ steps.may.outputs.ban }}-v1
+      - name: Cai ffmpeg, phong chu, bo ve
         run: |
-          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-cjk mesa-vulkan-drivers libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri && break; sleep 10; done
-          pip install -q numpy playwright --break-system-packages
+          bash .github/cai_goi.sh
+          for i in 1 2 3; do timeout 90 pip install -q numpy playwright --break-system-packages && break; done
       - name: Ve hinh
         run: |
           # lỡ mất bộ vẽ hoặc bị treo thì vẽ lại khúc này bằng bộ vẽ kia
-          for v in egl vulkan egl; do BO_VE=$v timeout 900 python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }} && exit 0; echo "Vẽ lại"; done; exit 1
+          for v in egl vulkan egl; do BO_VE=$v timeout 600 python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }} && exit 0; echo "Vẽ lại"; done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: hinh-${{ matrix.k }}
@@ -111,10 +126,18 @@ jobs:
         with:
           path: tam
           merge-multiple: true
+      - id: may
+        run: echo "ban=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Nho goi cai san
+        uses: actions/cache@v4
+        timeout-minutes: 3
+        with:
+          path: ~/deb
+          key: am-deb-${{ steps.may.outputs.ban }}-v1
       - name: Ghep phim
         run: |
-          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg && break; sleep 10; done
-          pip install -q numpy playwright --break-system-packages
+          bash .github/cai_goi.sh
+          for i in 1 2 3; do timeout 90 pip install -q numpy playwright --break-system-packages && break; done
           mkdir -p out
           if [ -f tam/du_lieu.json ]; then python3 -u anime/lam_phim.py --ghep tam out; elif [ -f tam/info.json ]; then cp tam/info.json out/; fi
       - name: Dua phim len

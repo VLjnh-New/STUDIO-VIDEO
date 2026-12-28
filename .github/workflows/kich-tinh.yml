@@ -38,7 +38,7 @@ jobs:
           key: kc-models-v1
       - name: Cai ffmpeg
         run: |
-          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break; sleep 10; done
+          for i in 1 2 3; do sudo timeout -k 5 90 apt-get update -qq && sudo timeout -k 5 240 apt-get install -y -qq ffmpeg && break; sleep 10; done
       - name: Cai thu vien
         if: steps.venv.outputs.cache-hit != 'true'
         run: |
