@@ -1,0 +1,19 @@
+name: do toc do
+on:
+  push:
+    branches: [anime-do]
+jobs:
+  do:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        may: [1, 2, 3, 4, 5, 6]
+        kieu: [vulkan, egl]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-cjk mesa-vulkan-drivers libegl1 libgl1-mesa-dri libgles2 libegl-mesa0
+          pip install -q numpy playwright --break-system-packages
+          lscpu | grep "Model name"; BO_VE=${{ matrix.kieu }} python3 -u anime/do_toc_do.py
