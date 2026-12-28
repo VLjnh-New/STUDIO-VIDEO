@@ -40,7 +40,7 @@ jobs:
           key: kc-models-v1
       - name: Cai ffmpeg, phong chu
         run: |
-          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk mesa-vulkan-drivers && break; sleep 10; done
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk mesa-vulkan-drivers libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri && break; sleep 10; done
       - name: Cai thu vien
         if: steps.venv.outputs.cache-hit != 'true'
         run: |
@@ -51,6 +51,7 @@ jobs:
         env:
           JOB: ${{ inputs.job }}
           SO_LUOT: "2"
+          BO_VE: egl
         run: |
           printf '%s' "$JOB" > job.json
           ~/venv/bin/python -u anime/lam_phim.py --giong job.json tam
@@ -87,10 +88,12 @@ jobs:
           path: tam
       - name: Cai ffmpeg, phong chu
         run: |
-          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-cjk mesa-vulkan-drivers && break; sleep 10; done
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-cjk mesa-vulkan-drivers libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri && break; sleep 10; done
           pip install -q numpy playwright --break-system-packages
       - name: Ve hinh
-        run: python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }} || python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }}
+        run: |
+          # lỡ mất bộ vẽ hoặc bị treo thì vẽ lại khúc này bằng bộ vẽ kia
+          for v in egl vulkan egl; do BO_VE=$v timeout 900 python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }} && exit 0; echo "Vẽ lại"; done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: hinh-${{ matrix.k }}

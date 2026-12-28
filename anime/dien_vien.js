@@ -19,7 +19,7 @@ const S1=Math.sin,CUCHI={
  'run':u=>({than:[.10+.012*S1(u*41),0,.012*S1(u*37)],T:[-.12+.006*S1(u*43),.33,.27,-.9,-.5,-.1],P:[.12+.006*S1(u*39),.33,.27,.9,-.5,-.1],dau:[.08,.012*S1(u*45),0]}),
  'gọi điện':u=>({P:[...TAI_],hc:2,dau:[.02,0,.06]}),
  'xem điện thoại':u=>({P:[.10,.40,.335,.9,-.5,-.1],T:[-.03,.34,.33,-.9,-.5,-.1],hc:3,dau:[.22,.02,0],than:[.06,0,0]}),
- 'cầm hộ chiếu':u=>({P:[.20,.62+.015*S1(u*4),.36,.9,-.5,-.1],hc:1,dau:[-.02,.08,0]}),
+ 'cầm hộ chiếu':u=>({P:[.31,.47+.015*S1(u*4),.36,.9,-.5,-.1],hc:1,dau:[-.02,.08,0]}),
  'bê bát':u=>({T:[-.105,.33,.33,-.9,-.5,-.1],P:[.105,.33,.33,.9,-.5,-.1],hc:4,dau:[.10,0,0]}),
  'ăn':u=>{const k=.5-.5*Math.cos(Math.min(u,9)*2.1);return{T:[-.105,.33+.13*k,.33,-.9,-.5,-.1],P:[.105,.33+.13*k,.33,.9,-.5,-.1],hc:4,dau:[.20-.06*k,0,0],than:[.06+.05*k,0,0]};},
  'gật đầu':u=>({dau:[.10*S1(u*7)*Math.exp(-u*.6)+.03,0,0]}),
@@ -47,7 +47,7 @@ const TAY_NOI=[[NGHI_T,[.20,.33,.36,.9,-.6,-.1]],[[-.18,.30,.34,-.9,-.6,-.1],[.2
 function tayNoi(u,s){const K=[[0,[...NGHI_T,...NGHI_P]]];let t=.05;for(let i=0;t<u+.5&&i<40;i++){const R=sr(i*31+s*17+5),k=TAY_NOI[(R()*TAY_NOI.length)|0],n=.03;K.push([t,[...k[0],...k[1]].map((v,j)=>j%6<3?v+(R()-.5)*n:v)]);t+=.85+R()*1.1;}const r=lx(u,K,1.55,.66);return[r.slice(0,6),r.slice(6)];}
 // tư thế ở giây t. P={x,z,vai,s,ev:[{t,cu,cat}],yaw(t),noi(t)}
 const XEP=['T',6,'P',6,'than',3,'dau',3,'hong',0,'hz',0,'y',0,'bT',4,'bP',4,'quay',0];
-function tuThe(P,t){const g=dung(t,P.s),V0={T:NGHI_T,P:NGHI_P,than:[0,0,0],dau:[0,0,0],hong:.668,hz:0,y:0,bT:g.botT,bP:g.botP,quay:0};const phang=(c,u)=>{let v={...V0};for(const k of c){const f=CUCHI[k];if(!f)continue;const q=f(u,P.s);if(q.noi){const[a,b]=tayNoi(u,P.s);v.T=a;v.P=b;}for(const x in q)if(x in v)v[x]=x==='than'||x==='dau'?q[x].map((y,i)=>y+v[x][i]):q[x];}const r=[];for(let i=0;i<XEP.length;i+=2)XEP[i+1]?r.push(...v[XEP[i]]):r.push(v[XEP[i]]);return r;};
+function tuThe(P,t){const g=dung(t,P.s),V0={T:NGHI_T,P:NGHI_P,than:[0,0,0],dau:[0,0,0],hong:.668,hz:0,y:0,bT:g.botT,bP:g.botP,quay:0};const phang=(c,u)=>{let v={...V0};for(const k of c.includes('nói')?['nói',...c.filter(k=>k!=='nói')]:c){const f=CUCHI[k];if(!f)continue;const q=f(u,P.s);if(q.noi){const[a,b]=tayNoi(u,P.s);v.T=a;v.P=b;}for(const x in q)if(x in v)v[x]=x==='than'||x==='dau'?q[x].map((y,i)=>y+v[x][i]):q[x];}const r=[];for(let i=0;i<XEP.length;i+=2)XEP[i+1]?r.push(...v[XEP[i]]):r.push(v[XEP[i]]);return r;};
  let r=phang([],0),hc=0,gh=0,di_=0,phep=0,tu=0;for(const e of P.ev){if(e.t>t)break;const u=t-e.t,o=e.cu,f=e.cat&&o.some(k=>k==='ngồi'||k==='quỳ')?1:(()=>{const x=e.cat?u+.24:u,z=.74,w=6.2832*1.75,wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*x)*(Math.cos(wd*x)+z*w/wd*Math.sin(wd*x));})();const v=phang(o,u);r=r.map((x,i)=>x+(v[i]-x)*f);if(u>.16||e.cat){hc=0;gh=0;di_=0;phep=0;for(const k of o){const q=CUCHI[k]?CUCHI[k](u,P.s):{};hc=q.hc||hc;gh=q.gh||gh;di_=q.di||di_;phep=q.phep||phep;}tu=e.t;}}
  const o={};let i=0;for(let k=0;k<XEP.length;k+=2){const n=XEP[k+1];o[XEP[k]]=n?r.slice(i,i+n):r[i];i+=n||1;}
  const n=P.noi?P.noi(t):{mo:0,gat:0},V=P.van?P.van(t):null,gc=.6+.4*nhe(t*.6,P.s+2);
