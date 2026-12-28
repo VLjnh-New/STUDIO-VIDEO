@@ -81,6 +81,8 @@ Giữ đúng tên như danh sách cần dựng. Chỉ dùng tên món có trong 
 function nhanVe(tl,x){const D=String(tl||'').normalize('NFC').split(/\r?\n/).map(l=>l.trim().replace(/^(?:[-•*>]\s+|\d+[.)]\s+|\*\*)/,'').replace(/\*\*$/,'').trim());let dau=null;const ra=[];
  for(const l of D){const m=l.match(/^VẼ\s+(ĐỒ|CẢNH)\s*:\s*(.+)$/i);if(m)ra.push(dau=[/cảnh/i.test(m[1])?'canh':'do',m[2].split('|').map(s=>s.trim()),[]]);else if(dau&&LENH_KHUON.test(l))dau[2].push(l.slice(0,160));}
  const q=ra.find(r=>r[0]===x.loai&&r[1][0].toLowerCase()===x.ten)||ra.find(r=>r[0]===x.loai);if(!q)return null;const y=q[1].slice(1).join(' | ');
+ // AI hay chép cả buổi vào biển hiệu: "TIỆM TRÀ ĐÊM" -> "TIỆM TRÀ"
+ if(!/(đêm|tối|sáng|chiều)$/.test(x.ten))q[2]=q[2].map(l=>/^biển/i.test(l)?l.replace(/\s+(BUỔI\s+)?(ĐÊM|TỐI|SÁNG|CHIỀU)(?=\s*["”])/iu,''):l);
  if(x.loai==='do')return timKhuon(y.toLowerCase())?`VẼ ĐỒ: ${x.ten} | ${y}`:null;
  return xepPhong({ngoai:/ngoài/i.test(y),L:q[2]}).mon.length>=2?`VẼ CẢNH: ${x.ten} | ${y}\n${q[2].slice(0,8).join('\n')}`:null;}
 // AI bận thì máy tự ghép mẫu chung, lúc nào cũng có hình dùng được
