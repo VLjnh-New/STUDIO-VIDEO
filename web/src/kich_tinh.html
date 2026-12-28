@@ -37,7 +37,7 @@ main{display:block;padding:14px 14px 24px}.cot{display:contents}section{display:
 h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{height:44vh}canvas#c{max-height:54vh}.maytinh{display:none}}
 </style>
 <div id=login hidden><form id=lf><h2>Phim Kịch Tính</h2><p>Nhập mật khẩu, giống trang Vẽ Tay.</p><input id=pw type=password autocomplete=current-password aria-label="Mật khẩu"><button class="chinh rong to" style="margin-top:12px">Vào</button><p class=loi id=pwE></p></form></div>
-<header id=dau><div><span>PHIM KỊCH TÍNH</span><span><a href=/ke-chuyen>Kể chuyện</a><a href=/>Vẽ tay</a></span></div>
+<header id=dau><div><span>PHIM KỊCH TÍNH</span><span><a href=/anime>Anime</a><a href=/ke-chuyen>Kể chuyện</a><a href=/>Vẽ tay</a></span></div>
 <nav id=buoc aria-label="Các bước"><button data-b=1><b>1</b>Câu lệnh</button><button data-b=2><b>2</b>Kịch bản</button><button data-b=3><b>3</b>Xem thử</button><button data-b=4><b>4</b>Phim</button></nav></header>
 <main><div class=cot>
 <section data-b=1><h2>Lấy câu lệnh viết kịch bản</h2><p>Chép câu lệnh rồi dán vào Gemini, ChatGPT hoặc Claude.</p>
@@ -67,7 +67,7 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <input type=range id=thanh min=0 max=1000 value=0 aria-label="Tua phim"><div class=gio><span id=g1>0:00</span><span id=g2>0:00</span></div>
 <div id=chocanh></div>
 <div class=hai><label>Xuất khung<select id=khung><option value=ca>Dọc và ngang</option><option value=ngang>Ngang (YouTube)</option><option value=doc>Dọc (TikTok)</option></select></label><label>Nhạc nền<select id=nhac><option value=tram_lang>Trầm lắng</option><option value=nhe_nhang>Nhẹ nhàng</option><option value=tuoi_sang>Tươi sáng</option><option value=tat>Không nhạc</option></select></label></div>
-<button class="chinh rong to" id=go disabled>Dựng phim</button></section>
+<button class="chinh rong to" id=go disabled>Dựng phim</button><button class=rong id=sangam style="margin-top:10px">Dựng bằng kiểu Anime</button></section>
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
 <script src=/kt/nhan_vat.js></script><script src=/kt/kho.js></script><script src=/kt/do_vat.js></script><script src=/kt/may.js></script>
@@ -468,7 +468,7 @@ function dungchay(){cancelAnimationFrame(chayid);chayid=0;$('play').hidden=false
 $('khungxem').onclick=()=>{if(chayid)return dungchay();if(!kbo)return noi('Chưa có kịch bản để xem');if(t>TL.T-.3)t=0;$('play').hidden=true;let c=performance.now();const f=n=>{t+=Math.max(0,Math.min(.2,(n-c)/1000));c=n;if(t>=TL.T-.05){t=TL.T-.05;hinh();return dungchay()}hinh();chayid=requestAnimationFrame(f)};chayid=requestAnimationFrame(f)}
 $('thanh').oninput=()=>{if(!kbo)return;dungchay();t=$('thanh').value/1000*(TL.T-.05);hinh()}
 for(const x of $('chonk').children)x.onclick=()=>{ng=+x.dataset.n;for(const y of $('chonk').children)y.setAttribute('aria-pressed',String(y===x));hinh()}
-$('sang3').onclick=()=>sang(3)
+$('sang3').onclick=()=>sang(3);$('sangam').onclick=()=>{try{localStorage.setItem('amchuyen',JSON.stringify({kb:$('kb').value,che:DH||kieu==='ke'?'ke':'duhoc'}))}catch{}location.href='/anime'}
 $('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,600)};for(const i of['dong','ytuong','dai','tap','khung','nhac'])$(i).oninput=()=>{nhanTap();luu()}
 $('mau').onclick=async()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu?'))return;$('kb').value=await(await fetch(DH?'/kt/mau_du_hoc.txt':kieu==='ke'?'/kt/mau_ke.txt':'/kt/mau.txt')).text();t=0;doclai()}
 $('dan').onclick=async()=>{try{const s=await navigator.clipboard.readText();$('kb').value=($('kb').value.trimEnd()+'\n\n'+s).trimStart();doclai()}catch{noi('Máy không cho dán tự động. Bấm giữ trong ô rồi chọn Dán')}}

@@ -40,7 +40,7 @@ jobs:
           key: kc-models-v1
       - name: Cai ffmpeg, phong chu
         run: |
-          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk && break; sleep 10; done
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk mesa-vulkan-drivers && break; sleep 10; done
       - name: Cai thu vien
         if: steps.venv.outputs.cache-hit != 'true'
         run: |
@@ -87,7 +87,7 @@ jobs:
           path: tam
       - name: Cai ffmpeg, phong chu
         run: |
-          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-cjk && break; sleep 10; done
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-cjk mesa-vulkan-drivers && break; sleep 10; done
           pip install -q numpy playwright --break-system-packages
       - name: Ve hinh
         run: python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }} || python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }}
