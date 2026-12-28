@@ -169,6 +169,7 @@ anime/                phim anime
   cam_tay.js            đồ cầm tay, kính  ve_them.js            đọc bản vẽ VẼ ĐỒ, VẼ CẢNH
   khuon.js              nội thất dựng sẵn canh_khuon.js         cảnh ghép từ vài dòng chữ
   cam_tay2.js           thêm đồ, khuôn đồ lạ
+  ghep_vai.js           ghép người từ lời tả, mũ, nghề
   dien_vien.js          cử chỉ, nét mặt   may.js                đọc kịch bản, chọn góc máy
   nguoi3d.js            vẽ người          lam_phim.py           lồng tiếng, xuất video
 tong_tai/             phim kịch tính
