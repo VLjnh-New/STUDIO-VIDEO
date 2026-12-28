@@ -432,12 +432,28 @@ export default {
       if (p === '/api/am/tao' && req.method === 'POST') {
         const d = await req.json(), script = String(d.script || '');
         if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
-        if (script.length > 16000) return err('Kịch bản quá dài. Kiểu này dựng tối đa khoảng 8 phút, hãy chia thành nhiều phần.');
+        if (script.length > 40000 || script.split(/^VẼ (?:ĐỒ|CẢNH)/m)[0].length > 16000) return err('Kịch bản quá dài. Kiểu này dựng tối đa khoảng 8 phút, hãy chia thành nhiều phần.');
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, giong_ke: String(d.giong_ke || '').slice(0, 30) });
         const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         return json({ ok: true, id });
+      }
+      // máy tự vẽ thứ còn thiếu: AI chỉ trả về danh sách khối hình (dữ liệu), trang web kiểm tra rồi mới dùng
+      if (p === '/api/am/ve' && req.method === 'POST') {
+        const lenh = String((await req.json()).lenh || '');
+        if (lenh.length < 200 || lenh.length > 9000) return err('Câu lệnh vẽ không hợp lệ.');
+        if (!env.AI) return err('Chưa bật máy tự vẽ.', 503);
+        let loi = '';
+        for (const [m, o] of [['@cf/openai/gpt-oss-120b', { input: lenh, reasoning: { effort: 'medium' } }], ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'user', content: lenh }], max_tokens: 3000 }]]) {
+          try {
+            const r = await env.AI.run(m, o);
+            const t = typeof r === 'string' ? r : typeof r.response === 'string' ? r.response : r.output_text || r.choices?.[0]?.message?.content || (r.output || []).filter(x => x.type === 'message' || !x.type).flatMap(x => x.content || []).map(x => x.text || '').join('\n');
+            if (/VẼ\s+(ĐỒ|CẢNH)/i.test(String(t || '').normalize('NFC'))) return json({ ok: true, ve: t });
+            loi = 'AI trả lời sai dạng';
+          } catch (e) { loi = String(e && e.message || e).slice(0, 160); }
+        }
+        return err('Máy tự vẽ đang bận hoặc hết lượt miễn phí hôm nay (' + loi + ').', 503);
       }
       am = p.match(/^\/api\/am\/trangthai\/([a-z0-9]+)$/);
       if (am) return json(await status(env, am[1], 'am', AM_WF));

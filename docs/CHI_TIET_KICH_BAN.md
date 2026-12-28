@@ -78,3 +78,59 @@ Dán kịch bản kiểu `Mẹ (cười): Con ăn cơm chưa?`, chọn giọng V
 - `.github/workflows/phim-hay.yml` tải kho Phim-hay, dựng bằng `phim3/chay_web.py`, đưa video lên Releases với nhãn `ph-<mã>`.
 - Nhân vật thêm trên trang (ảnh lưới 3×3 + điểm miệng, mắt) lưu ở `phim_hay/nhan_vat/` của kho này; nền trắng được xóa lúc dựng.
 - Dùng chung mật khẩu, mã GitHub và Cloudflare với trang Vẽ Tay, không cần cài thêm gì.
+
+## Anime: đồ cầm tay, kính và bản vẽ thêm
+Viết trong ngoặc sau tên nhân vật: `Nam (cười, cầm bó hoa): ...`, `(đọc sách)`, `(kéo vali)`, `(đưa tiền)`, `(giơ cao bằng khen)`, `(đeo kính)`, `(bỏ kính)`, `(cất đồ)`. Trong một cảnh, đồ ở nguyên trên tay tới khi đổi món hoặc "cất đồ"; kính đeo tới hết phim hoặc tới khi "bỏ kính".
+`ĐẶT: xe đạp, máy giặt` đặt đồ xuống cảnh vừa mở. Danh sách đồ có sẵn nằm ở mục "Cảnh, nhân vật, cử chỉ đang có" trên trang Anime.
+
+Thứ chưa có trong kho thì trang tự nhờ AI vẽ và nối bản vẽ vào cuối kịch bản. Có thể tự viết hoặc sửa:
+
+```
+CÁCH VẼ (phần mềm đọc từng dòng, đơn vị là cm, nhân vật cao 190 cm):
+Trục: x sang phải người xem, y lên trên, z ra xa người xem. Mỗi dòng một khối:
+hộp x y z rộng cao sâu #màu            (x y z là TÂM khối)
+cầu x y z rx ry rz #màu                (quả cầu hoặc hình bầu dục, r là bán kính)
+trụ x y z bán_kính cao #màu            (trụ đứng, x y z là tâm ĐÁY)
+nón x y z bán_kính cao #màu            (chóp đứng, x y z là tâm ĐÁY)
+ống x1 y1 z1 x2 y2 z2 bán_kính #màu    (thanh nối hai điểm, dùng cho chân, quai, dây, cành)
+chữ x y z rộng cao "NỘI DUNG" #màu_chữ #màu_nền   (bảng chữ quay về người xem, x y z là tâm)
+
+VẼ ĐỒ: tên đồ | cách cầm
+  cách cầm là một trong: một tay, hai tay, dài (dựng đứng như gậy), xách (treo dưới tay), đặt đất
+  Gốc 0 0 0 là chỗ tay nắm. Đồ đặt đất thì gốc là giữa mặt đáy.
+  Cỡ thật nhưng hơi to cho dễ nhìn: đồ một tay cao 15 đến 30, hai tay rộng 30 đến 50, đồ xách nằm từ y -45 đến 0, đồ dài từ y -60 đến 60.
+VẼ CẢNH: tên cảnh | trong nhà hoặc ngoài trời | sáng, chiều hoặc đêm | tường #màu | sàn #màu gạch, gỗ, trơn, cỏ hoặc đất
+  Trong nhà: phòng rộng x -270 đến 270, cao 300, tường sau ở z 500. Ngoài trời: x -400 đến 400, z đến 1200.
+  Nhân vật đứng ở x -80 đến 80, z 220 đến 330: ĐỂ TRỐNG chỗ đó từ sàn lên. Đồ to đặt sát tường (z 400 đến 490) hoặc hai bên (x dưới -140 hoặc trên 140).
+  Khung hình dọc, chỉ thấy rõ x -170 đến 170: món quan trọng nhất đặt trong khoảng này, cao hơn mặt đất 100 trở lên để không bị người che.
+  Ngoài các khối trên còn dùng được:
+  cửa sổ x y rộng cao                  (trên tường sau, x y là tâm)
+  đồ "tên" x z xoay_độ                 (đặt một món có sẵn: cái bàn, cái ghế, chậu cây, cái giường, tủ lạnh, máy giặt, xe đạp, xe máy, đống thùng)
+  cây x z cao                          (cây xanh)
+  nhà x z rộng cao #màu_tường #màu_mái (nhà nhỏ có mái, chỉ ngoài trời)
+Mỗi đồ dùng 6 đến 25 khối, mỗi cảnh 15 đến 45 dòng. Màu tươi, sạch, mỗi món 2 đến 4 màu đậm nhạt khác nhau. Khối phải chạm nhau, không lơ lửng.
+```
+
+Ví dụ:
+
+```
+VẼ ĐỒ: cái quạt giấy | một tay
+ống 0 -8 0 0 6 0 1.6 #7a4a2c
+cầu 0 20 0 17 15 1.2 #e2483a
+cầu 0 20 -1 13 11 1 #ffd35a
+cầu 0 20 -2 5 4 1 #fff6e0
+
+VẼ CẢNH: tiệm bánh | trong nhà | sáng | tường #ffe9d0 | sàn #d8b48a gỗ
+chữ 0 235 494 260 46 "TIỆM BÁNH" #ffffff #c8483a
+hộp -60 50 440 200 100 60 #a8683a
+hộp -60 103 440 210 6 66 #f4e4c8
+cầu -120 112 430 12 7 10 #d89a4a
+cầu -90 112 430 12 7 10 #e0a850
+trụ -40 106 435 14 12 #ffe6ee
+hộp 110 170 485 120 4 26 #a8683a
+trụ 80 172 480 8 20 #e2a04a
+trụ 110 172 480 8 24 #c8803c
+cửa sổ -190 170 100 110
+đồ "chậu cây" 200 440 0
+đồ "cái ghế" 170 330 -30
+```

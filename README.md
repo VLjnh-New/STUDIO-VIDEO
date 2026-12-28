@@ -166,6 +166,7 @@ web/                  trang web
 .github/workflows/    lệnh cho máy dựng của GitHub, mỗi loại phim một tệp
 anime/                phim anime
   vai.js                nhân vật          kho.js, canh_*.js     các cảnh
+  cam_tay.js            đồ cầm tay, kính  ve_them.js            đọc bản vẽ VẼ ĐỒ, VẼ CẢNH
   dien_vien.js          cử chỉ, nét mặt   may.js                đọc kịch bản, chọn góc máy
   nguoi3d.js            vẽ người          lam_phim.py           lồng tiếng, xuất video
 tong_tai/             phim kịch tính
@@ -188,6 +189,8 @@ V('tai_xe', 'Tài xế', ['tài xế', 'bác tài'], {
 Lần lượt là mã, tên hiện ra, các cách gọi trong kịch bản, rồi kiểu tóc, màu áo, kiểu áo, màu quần và giọng đọc.
 
 **Thêm cử chỉ:** thêm một dòng vào `CUCHI` trong `anime/dien_vien.js`, ghi vị trí hai bàn tay và độ nghiêng của thân, đầu.
+
+**Không cần thêm bằng tay:** đồ vật hay bối cảnh kịch bản nhắc tới mà kho chưa có, trang Anime nhờ Workers AI (phần miễn phí của Cloudflare) vẽ bằng các khối đơn giản rồi nối vào cuối kịch bản. Cách viết khối: xem `docs/CHI_TIET_KICH_BAN.md`.
 
 **Thêm cảnh:** chép một cảnh gần giống trong `anime/canh_duhoc.js` rồi sửa đồ đạc và màu. Nhớ thêm tên gọi của cảnh vào `NOI_` trong `anime/may.js`.
 
