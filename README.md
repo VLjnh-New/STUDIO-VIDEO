@@ -167,6 +167,8 @@ web/                  trang web
 anime/                phim anime
   vai.js                nhân vật          kho.js, canh_*.js     các cảnh
   cam_tay.js            đồ cầm tay, kính  ve_them.js            đọc bản vẽ VẼ ĐỒ, VẼ CẢNH
+  khuon.js              nội thất dựng sẵn canh_khuon.js         cảnh ghép từ vài dòng chữ
+  cam_tay2.js           thêm đồ, khuôn đồ lạ
   dien_vien.js          cử chỉ, nét mặt   may.js                đọc kịch bản, chọn góc máy
   nguoi3d.js            vẽ người          lam_phim.py           lồng tiếng, xuất video
 tong_tai/             phim kịch tính
@@ -190,7 +192,7 @@ Lần lượt là mã, tên hiện ra, các cách gọi trong kịch bản, rồ
 
 **Thêm cử chỉ:** thêm một dòng vào `CUCHI` trong `anime/dien_vien.js`, ghi vị trí hai bàn tay và độ nghiêng của thân, đầu.
 
-**Không cần thêm bằng tay:** đồ vật hay bối cảnh kịch bản nhắc tới mà kho chưa có, trang Anime nhờ Workers AI (phần miễn phí của Cloudflare) vẽ bằng các khối đơn giản rồi nối vào cuối kịch bản. Cách viết khối: xem `docs/CHI_TIET_KICH_BAN.md`.
+**Không cần thêm bằng tay:** đồ vật hay bối cảnh kịch bản nhắc tới mà kho chưa có, trang Anime nhờ Workers AI (phần miễn phí của Cloudflare) chọn món và màu từ khuôn dựng sẵn rồi nối vào cuối kịch bản. Cách viết khối: xem `docs/CHI_TIET_KICH_BAN.md`.
 
 **Thêm cảnh:** chép một cảnh gần giống trong `anime/canh_duhoc.js` rồi sửa đồ đạc và màu. Nhớ thêm tên gọi của cảnh vào `NOI_` trong `anime/may.js`.
 
