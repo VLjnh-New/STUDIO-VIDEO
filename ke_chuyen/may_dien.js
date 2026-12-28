@@ -443,7 +443,7 @@ function parse(src) {
       if (!coCanh && !daVat && !y.d.co && y.loai === 'ke') { const v = tim(VAT, y.loi); if (v) { y.d.co = 'vat'; y.d.vat = v; daVat = 1; } }
     });
   });
-  if (kb.kieu === 'phim') hopCanh(kb, tenTrong); else kb.canh.forEach(c => { for (const k of ['nen', 'doi']) while (c[k] && NEN[c[k]].moi) c[k] = NEN[c[k]].gan || 'pho_viet'; }); // kiểu cũ chưa có nền mới: dùng nơi gần nhất
+  if (kb.kieu === 'phim') hopCanh(kb, tenTrong); else kb.canh.forEach(c => { for (const k of ['nen', 'doi']) while (c[k] && NEN[c[k]].moi) c[k] = noiHP(NEN[c[k]].ten.replace(/ (Đài Loan|Hàn Quốc|tự động)$/, '')) || NEN[c[k]].gan || 'pho_viet'; }); // kiểu cũ chưa có nền mới: dùng nơi gần nhất
   if (kb.sk) { kb.kieu = 'que'; kb.canh.forEach(c => { c.nen = 'san_khau'; if (c.doi) c.doi = 'san_khau'; c.gio = ''; c.mua = 0; }); kb.bao = kb.bao.filter(b => !/^Chưa có bối cảnh/.test(b)); } // sân khấu: mọi cảnh trên cùng một sân khấu tối
   else if (kb.canh.some(c => c.nen === 'san_khau' || c.doi === 'san_khau')) kb.kieu = 'que';
   return kb;
