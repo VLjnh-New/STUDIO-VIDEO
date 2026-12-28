@@ -439,6 +439,25 @@ export default {
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         return json({ ok: true, id });
       }
+      // vẽ thử trên máy chủ, cho máy tính yếu
+      if (p === '/api/am/xemthu' && req.method === 'POST') {
+        const d = await req.json(), script = String(d.script || '');
+        if (script.trim().length < 20 || script.length > 40000) return err('Kịch bản quá ngắn hoặc quá dài.');
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const job = JSON.stringify({ script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke' });
+        const r = await gh(env, '/actions/workflows/xem-thu.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh vẽ thử (' + r.status + ').', 502);
+        return json({ ok: true, id });
+      }
+      am = p.match(/^\/api\/am\/xemthu\/([a-z0-9]+)$/);
+      if (am) {
+        const rel = await ghJson(env, `/releases/tags/axt-${am[1]}`);
+        if (!rel) { const s = await status(env, am[1], 'axt', 'xem-thu.yml'); return json(s); }
+        let info = {}; try { info = JSON.parse(rel.body || '{}'); } catch (e) { /* bỏ qua */ }
+        return json(info.ok ? { state: 'xong', info } : { state: 'loi', error: info.error || 'Máy chủ chưa vẽ được.' });
+      }
+      am = p.match(/^\/am\/x\/([a-z0-9]+)$/);
+      if (am) return videoProxy(req, env, am[1], 'bia', 'axt');
       // máy tự vẽ thứ còn thiếu: AI chỉ trả về danh sách khối hình (dữ liệu), trang web kiểm tra rồi mới dùng
       if (p === '/api/am/ve' && req.method === 'POST') {
         const lenh = String((await req.json()).lenh || '');

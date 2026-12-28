@@ -192,6 +192,8 @@ Lần lượt là mã, tên hiện ra, các cách gọi trong kịch bản, rồ
 
 **Thêm cử chỉ:** thêm một dòng vào `CUCHI` trong `anime/dien_vien.js`, ghi vị trí hai bàn tay và độ nghiêng của thân, đầu.
 
+**Vẽ thử:** điện thoại và máy Mac tự vẽ ngay trên trang. Máy tính Windows, Linux thì máy chủ vẽ giúp (`.github/workflows/xem-thu.yml`), vì bộ vẽ 3D làm đơ máy yếu.
+
 **Không cần thêm bằng tay:** đồ vật hay bối cảnh kịch bản nhắc tới mà kho chưa có, trang Anime nhờ Workers AI (phần miễn phí của Cloudflare) chọn món và màu từ khuôn dựng sẵn rồi nối vào cuối kịch bản. Cách viết khối: xem `docs/CHI_TIET_KICH_BAN.md`.
 
 **Thêm cảnh:** chép một cảnh gần giống trong `anime/canh_duhoc.js` rồi sửa đồ đạc và màu. Nhớ thêm tên gọi của cảnh vào `NOI_` trong `anime/may.js`.
