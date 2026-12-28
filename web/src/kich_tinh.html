@@ -35,9 +35,17 @@ summary{font-weight:900;font-size:17px;cursor:pointer;padding:8px 0}h3{font-size
 #buoc button[aria-current]{color:#fff}#buoc button[aria-current] b{background:var(--do);color:#fff}#buoc button.xong b{background:#2f7d4f;color:#fff}
 main{display:block;padding:14px 14px 24px}.cot{display:contents}section{display:none;padding:18px 16px;margin-bottom:14px}body[data-b="1"] section[data-b="1"],body[data-b="2"] section[data-b="2"],body[data-b="3"] section[data-b="3"],body[data-b="4"] section[data-b="4"]{display:block}
 h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{height:44vh}canvas#c{max-height:54vh}.maytinh{display:none}}
+
+/* máy tính: ba bước nằm cạnh nhau, không phải cuộn đi tìm */
+@media(min-width:761px){#dau{display:none}main{max-width:1500px;padding:20px}h2{font-size:18px}
+ section[data-b="1"]>h2::before,#sec2>h2::before,section[data-b="3"]>h2::before{content:"1";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--do);color:#fff;font-size:15px;margin-right:9px;vertical-align:2px}#sec2>h2::before{content:"2"}section[data-b="3"]>h2::before{content:"3"}
+ button:hover:not(:disabled),.nut:hover{filter:brightness(.95)}.nho{min-height:40px}}
+@media(min-width:1280px){main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.25fr) minmax(340px,1.1fr);grid-template-rows:auto 1fr auto;gap:16px;align-items:start}.cot{display:contents}
+ section[data-b="1"]{grid-column:1;grid-row:1/4}#sec2{grid-column:2;grid-row:1/3}#seckho{grid-column:2;grid-row:3}section[data-b="3"]{grid-column:3;grid-row:1}section[data-b="4"]{grid-column:3;grid-row:2/4}#anhs{max-height:44vh;overflow:auto;align-content:start}#anhs:empty{display:none}#ytuong{height:76px}label{margin-bottom:9px}
+ #kb{height:max(320px,calc(100vh - 330px))}canvas#c{max-height:44vh}.ds button{padding:10px 13px;margin-top:7px}}
 </style>
 <div id=login hidden><form id=lf><h2>Phim Kịch Tính</h2><p>Nhập mật khẩu, giống trang Vẽ Tay.</p><input id=pw type=password autocomplete=current-password aria-label="Mật khẩu"><button class="chinh rong to" style="margin-top:12px">Vào</button><p class=loi id=pwE></p></form></div>
-<header id=dau><div><span>PHIM KỊCH TÍNH</span><span><a href=/anime>Anime</a><a href=/ke-chuyen>Kể chuyện</a><a href=/>Vẽ tay</a></span></div>
+<header id=dau><div><span>PHIM KỊCH TÍNH</span></div>
 <nav id=buoc aria-label="Các bước"><button data-b=1><b>1</b>Câu lệnh</button><button data-b=2><b>2</b>Kịch bản</button><button data-b=3><b>3</b>Xem thử</button><button data-b=4><b>4</b>Phim</button></nav></header>
 <main><div class=cot>
 <section data-b=1><h2>Lấy câu lệnh viết kịch bản</h2><p>Chép câu lệnh rồi dán vào Gemini, ChatGPT hoặc Claude.</p>
@@ -56,10 +64,10 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <button id=l4>Chép lệnh C: tóm tắt 1 phút cho TikTok<small>Một người kể, dừng lúc gay cấn để kéo người xem sang bản trọn bộ.</small></button>
 <button id=l3>Chép lệnh D: cắt 3 đoạn hay của tập<small>Giữ lời thoại các vai, mỗi đoạn khoảng 1 phút.</small></button></div>
 <div class="hang mo3"><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Mở Gemini</a><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>ChatGPT</a><a class="nut nho" href="https://claude.ai/new" target=_blank rel=noopener>Claude</a></div></section>
-<section data-b=2><h2>Dán kịch bản</h2><p>AI viết làm nhiều phần thì bấm Dán thêm cho từng phần.</p>
+<section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>AI viết làm nhiều phần thì bấm Dán thêm cho từng phần.</p>
 <div class=hang style="margin-bottom:8px"><button id=dan class=chinh>Dán thêm</button><button id=xoa>Xóa hết</button><button id=mau>Kịch bản mẫu</button></div>
 <textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="TÊN: ...&#10;VAI: ...&#10;CẢNH: ..."></textarea><div id=dem></div><div id=thieu hidden></div><ul id=bao></ul><button id=suabao class="rong" hidden style="margin-top:10px">Chép các lỗi này cho AI sửa</button><button class="toi rong to chidt" id=sang3 style="margin-top:14px">Xem thử hình</button></section>
-<section data-b=2><details id=kho><summary>Kho nhân vật và bối cảnh</summary><p>Bấm để chèn tên vào chỗ con trỏ trong kịch bản.</p><div id=khoc></div></details></section>
+<section data-b=2 id=seckho><details id=kho><summary>Kho nhân vật và bối cảnh</summary><p>Bấm để chèn tên vào chỗ con trỏ trong kịch bản.</p><div id=khoc></div></details></section>
 </div><div class=cot>
 <section data-b=3><h2>Xem thử rồi dựng phim</h2><p>Chạm vào hình để chạy. Bản xem thử chưa có tiếng.</p>
 <div class=chon id=chonk role=group aria-label="Khung xem"><button data-n=0 aria-pressed=true>Khung dọc</button><button data-n=1 aria-pressed=false>Khung ngang</button></div>
@@ -94,7 +102,7 @@ const DONG={
 if(DH){for(const k in DONG)delete DONG[k];Object.assign(DONG,{
  'ChatGPT tự chọn':'','Ngày đầu sang Đài':'lạc đường, không biết tiếng, bữa ăn đầu tiên, nhận phòng','Làm thêm, tan ca':'ca đêm, đồng nghiệp, ông chủ, lần đầu nhận lương','Gọi điện về nhà':'nói dối là ổn, mẹ đoán ra, bố cầm máy rồi im lặng','Tiền nong, tiết kiệm':'cuối tháng hết tiền, bẻ từng khoản chi, gửi tiền về','Bạn cùng phòng':'giận nhau vì chuyện nhỏ, chăm nhau lúc ốm, chia nhau bát mì','Tình yêu xa':'lệch giờ, cuộc gọi hụt, món quà gửi về','Tết xa nhà':'giao thừa trong ca làm, nồi bánh chưng ở ký túc xá','Học hành, thi cử':'nghe giảng không hiểu, thi tiếng Trung, thuyết trình','Hiểu lầm hài hước':'nói sai tiếng Trung, gọi nhầm món, đi nhầm tàu','Đồ ăn và nỗi nhớ':'nấu món mẹ hay nấu, chợ đêm, gói gia vị giấu trong vali','Về thăm quê':'về không báo trước, làng thay đổi, bố mẹ già đi','Bão, động đất, ốm đau':'ngày bão nghỉ học, một mình đi viện, người lạ giúp đỡ','Trước ngày đi':'xếp vali, bữa cơm cuối, bố chở ra sân bay','Ra trường, chọn đường':'ở lại hay về, đi xin việc, buổi phỏng vấn'})
  const chu=(e,t)=>{e.firstChild.textContent=t},an=(...a)=>a.forEach(x=>x.hidden=true)
- document.title='Chuyện du học, một người kể';document.querySelector('#dau span').textContent='CHUYỆN DU HỌC';document.querySelector('#dau a').textContent='‹ Kể chuyện'
+ document.title='Chuyện du học, một người kể';document.querySelector('#dau span').textContent='CHUYỆN DU HỌC';0
  const h=document.querySelector('section[data-b="1"] h2'),a=document.createElement('a');a.href='/ke-chuyen';a.textContent='‹ Các kiểu kể chuyện khác';a.style.cssText='display:inline-block;padding:4px 0 12px;font-weight:700;color:var(--do);text-decoration:none';h.before(a);h.textContent='Chuyện du học, một người kể';h.nextElementSibling.textContent='Phim ngắn khung dọc cho TikTok và Facebook. Chép câu lệnh, dán vào ChatGPT, rồi chép kịch bản nó viết sang bước 2.'
  an($('chonkieu'),$('chonkieu').previousElementSibling,$('l1'),$('l4'),$('chonk'),$('khung').parentNode);$('khung').parentNode.parentNode.style.gridTemplateColumns='1fr'
  chu($('dong').parentNode,'Chủ đề');chu($('dai').parentNode,'Phim dài');$('ytuong').placeholder='Ví dụ: lần đầu đi làm thêm, nghe nhầm lời ông chủ'

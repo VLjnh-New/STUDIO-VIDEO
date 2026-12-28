@@ -36,9 +36,17 @@ summary{font-weight:900;font-size:17px;cursor:pointer;padding:8px 0}h3{font-size
 main{display:block;padding:14px 14px 24px}.cot{display:contents}section{display:none;padding:18px 16px;margin-bottom:14px}body[data-b="1"] section[data-b="1"],body[data-b="2"] section[data-b="2"],body[data-b="3"] section[data-b="3"],body[data-b="4"] section[data-b="4"]{display:block}
 h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{height:44vh}canvas#c{max-height:54vh}.maytinh{display:none}}
 canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:14px 0}#anhs button{display:block;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;aspect-ratio:9/16;min-height:0;background:#e9dcc6;position:relative}#anhs img{width:100%;height:100%;object-fit:cover;display:block}#anhs button[aria-pressed=true]{border-color:var(--do)}
-.loai{display:grid;gap:9px;margin:8px 0 16px}.loai button{display:block;text-align:left;width:100%;padding:13px 15px;border-color:var(--vien)}.loai small{display:block;font-weight:500;color:var(--phu);font-size:13px;line-height:1.4}.loai button[aria-pressed=true]{background:var(--den);color:var(--vang);border-color:var(--den)}.loai button[aria-pressed=true] small{color:#e6dccb}</style>
+.loai{display:grid;gap:9px;margin:8px 0 16px}.loai button{display:block;text-align:left;width:100%;padding:13px 15px;border-color:var(--vien)}.loai small{display:block;font-weight:500;color:var(--phu);font-size:13px;line-height:1.4}.loai button[aria-pressed=true]{background:var(--den);color:var(--vang);border-color:var(--den)}.loai button[aria-pressed=true] small{color:#e6dccb}
+/* máy tính: ba bước nằm cạnh nhau, không phải cuộn đi tìm */
+@media(min-width:761px){#dau{display:none}main{max-width:1500px;padding:20px}h2{font-size:18px}
+ section[data-b="1"]>h2::before,#sec2>h2::before,section[data-b="3"]>h2::before{content:"1";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--do);color:#fff;font-size:15px;margin-right:9px;vertical-align:2px}#sec2>h2::before{content:"2"}section[data-b="3"]>h2::before{content:"3"}
+ button:hover:not(:disabled),.nut:hover{filter:brightness(.95)}.nho{min-height:40px}}
+@media(min-width:1280px){main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.25fr) minmax(340px,1.1fr);grid-template-rows:auto 1fr auto;gap:16px;align-items:start}.cot{display:contents}
+ section[data-b="1"]{grid-column:1;grid-row:1/4}#sec2{grid-column:2;grid-row:1/3}#seckho{grid-column:2;grid-row:3}section[data-b="3"]{grid-column:3;grid-row:1}section[data-b="4"]{grid-column:3;grid-row:2/4}#anhs{max-height:44vh;overflow:auto;align-content:start}#anhs:empty{display:none}#ytuong{height:76px}label{margin-bottom:9px}
+ #kb{height:max(320px,calc(100vh - 330px))}canvas#c{max-height:44vh}.ds button{padding:10px 13px;margin-top:7px}}
+</style>
 <div id=login hidden><form id=lf><h2>Phim Anime</h2><p>Nhập mật khẩu, giống các trang khác.</p><input id=pw type=password autocomplete=current-password aria-label="Mật khẩu"><button class="chinh rong to" style="margin-top:12px">Vào</button><p class=loi id=pwE></p></form></div>
-<header id=dau><div><span>PHIM ANIME</span><span><a href=/kich-tinh>Kịch tính</a><a href=/ke-chuyen>Kể chuyện</a><a href=/>Vẽ tay</a></span></div>
+<header id=dau><div><span>PHIM ANIME</span></div>
 <nav id=buoc aria-label="Các bước"><button data-b=1><b>1</b>Câu lệnh</button><button data-b=2><b>2</b>Kịch bản</button><button data-b=3><b>3</b>Xem thử</button><button data-b=4><b>4</b>Phim</button></nav></header>
 <main><div class=cot>
 <section data-b=1><h2>Bạn muốn làm phim gì?</h2><p>Cảnh và nhân vật đều do máy vẽ, bạn chỉ cần kịch bản.</p>
@@ -47,10 +55,10 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <label>Phim dài<select id=dai><option value=1>Khoảng 1 phút</option><option value=1.5>Khoảng 1 phút rưỡi</option><option value=2>Khoảng 2 phút</option><option value=3>Khoảng 3 phút</option><option value=5>Khoảng 5 phút</option></select></label>
 <div class=ds><button id=l2 class=chinh>Chép câu lệnh viết phim<small>Dán vào ChatGPT hoặc Gemini, nó viết luôn kịch bản đúng dạng.</small></button><button id=l3>Chép lệnh gợi ý 10 chuyện<small>Chưa biết kể gì thì dùng nút này, rồi nhắn số chuyện bạn thích.</small></button><button id=l5>Chép lệnh sửa cho hay hơn<small>Dán ngay sau khi nó viết xong, nếu thấy còn nhạt.</small></button></div>
 <div class="hang mo3"><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>Mở ChatGPT</a><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Gemini</a><a class="nut nho" href="https://claude.ai/new" target=_blank rel=noopener>Claude</a></div></section>
-<section data-b=2><h2>Dán kịch bản</h2><p>Dán kịch bản AI viết, kịch bản cũ, hoặc cả một truyện viết thường cũng được. Truyện viết thường thì máy tự chọn cảnh.</p>
+<section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>Dán kịch bản AI viết, kịch bản cũ, hoặc cả một truyện viết thường cũng được. Truyện viết thường thì máy tự chọn cảnh.</p>
 <div class=hang style="margin-bottom:8px"><button id=dan class=chinh>Dán</button><button id=xoa>Xóa hết</button><button id=mau>Kịch bản mẫu</button></div>
 <textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="Dán kịch bản hoặc truyện vào đây"></textarea><div id=dem></div><ul id=bao></ul><button id=suabao class=rong hidden style="margin-top:10px">Chép các lỗi này cho AI sửa</button><button class="toi rong to chidt" id=sang3 style="margin-top:14px">Xem thử hình</button></section>
-<section data-b=2><details id=kho><summary>Cảnh, nhân vật, cử chỉ đang có</summary><p>Bấm để chèn vào chỗ con trỏ trong kịch bản.</p><div id=khoc></div></details></section>
+<section data-b=2 id=seckho><details id=kho><summary>Cảnh, nhân vật, cử chỉ đang có</summary><p>Bấm để chèn vào chỗ con trỏ trong kịch bản.</p><div id=khoc></div></details></section>
 </div><div class=cot>
 <section data-b=3><h2>Xem thử rồi dựng phim</h2><p>Bấm nút dưới để máy vẽ mỗi góc quay một hình. Hình đứng yên, chưa có tiếng.</p>
 <button class="toi rong to" id=vethu>Vẽ thử các cảnh</button><p id=thuloi role=status hidden style="margin:10px 0 0;font-weight:600"></p>

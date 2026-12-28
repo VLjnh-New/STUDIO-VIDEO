@@ -36,12 +36,18 @@
 .che{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 10px;padding:2px 14px 6px;scrollbar-width:none;scroll-snap-type:x proximity}.che::-webkit-scrollbar{display:none}.che button{flex:0 0 auto;min-width:0;max-width:210px;scroll-snap-align:center;border-radius:14px;font-size:15px}
 section{border:1px solid var(--line);background:#fff;border-radius:18px;padding:16px;margin-bottom:14px}section:last-child{border:1px solid var(--line)}h2{font-size:20px}
 section>.hang>button,section>.hang>a.nut,section>button,section>p>button.chinh{flex:1 1 auto;text-align:center}button,a.nut{border-width:1.5px;border-radius:13px}#kb{min-height:240px;font-size:16px}}
+/* máy tính: ba bước nằm cạnh nhau */
+@media(min-width:761px){#app>header{display:none}main{max-width:1500px;padding:20px}.che{gap:10px;margin:0 0 16px}.che button{border-width:1.5px;border-radius:14px}button:hover:not(:disabled),a.nut:hover{filter:brightness(.95)}
+main>section{background:#fff;border:1px solid var(--line)!important;border-radius:16px;padding:18px;margin:0 0 16px}h2{font-size:19px}button,a.nut{border-width:1.5px}}
+@media(min-width:1280px){main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(360px,1.15fr) minmax(320px,1fr);gap:16px;align-items:start}main>section{margin:0}.che,#cheBao{grid-column:1/-1;margin:0}#cheBao:empty{display:none}
+main>section:nth-of-type(1){grid-column:1;grid-row:3}main>section:nth-of-type(2){grid-column:2;grid-row:3/5}main>section:nth-of-type(3){grid-column:3;grid-row:3}#dang{grid-column:1;grid-row:4}main>section:last-of-type{grid-column:3;grid-row:4}#nenHop{grid-column:1/-1;grid-row:5}
+#kb{min-height:0;height:max(260px,38vh)}#man{width:auto;max-width:100%;max-height:52vh}#man.ngang{width:100%}#bia{width:auto;max-width:100%;max-height:46vh}#tao{width:100%;min-height:54px}}
 </style>
 </head>
 <body>
 <div id="vao" class="an"><h2>Chuyện du học</h2><label for="mk">Mật khẩu</label><input type="password" id="mk" autocomplete="current-password"><p><button class="chinh" onclick="vao()">Vào</button> <span id="mkLoi" class="mo"></span></p></div>
 <div id="app" class="an">
-<header><b id="tieuDe">Chuyện du học</b><a href="/">Vẽ tay ↗</a></header>
+<header><b id="tieuDe">Chuyện du học</b></header>
 <main>
   <div class="che" role="group" aria-label="Chọn chế độ"><button onclick="location.href='/ke-chuyen/mot-nguoi'">Một người kể (mới)<small>Chuyện du học, 1 đến 5 phút</small></button><button data-che="phim" onclick="doiChe('phim')">Phim nền tranh<small>Như phim thật, khung dọc</small></button><button data-che="duhoc" onclick="doiChe('duhoc')">Chuyện du học<small>TikTok, khung dọc</small></button><button data-che="doi" onclick="doiChe('doi')">Hai cuộc đời<small>So sánh song song</small></button><button data-che="sankhau" onclick="doiChe('sankhau')">Sân khấu ẩn dụ<small>Nền tối, nhãn, cầu thang</small></button><button data-che="yt" onclick="doiChe('yt')">YouTube chuyện đời<small>Khung ngang, video dài</small></button></div>
   <p class="mo" id="cheBao"></p>
