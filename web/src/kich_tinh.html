@@ -473,7 +473,7 @@ async function doclai(){luu();const s=$('kb').value;kbo=null;$('bao').replaceChi
  $('dem').textContent=`${k.kieu==='ke'?'Một người kể · ':''}${chu} chữ · ${k.canh.length} cảnh · ${TL.cu.length} góc quay · khoảng ${p?p+' phút ':''}${g} giây`+(k.bao.length?` · ${k.bao.length} chỗ cần xem lại`:' · đúng dạng')
  if(!/^\s*KẾT\s*:/im.test(s)){const c=+$('dai').value,m=TL.T/60;$('thieu').textContent=`Chưa hết tập: mới được khoảng ${m.toFixed(1).replace('.',',')} phút${m<c*.9?` trong ${c} phút bạn chọn`:''}. Quay lại AI, nhắn "tiếp", chép phần mới rồi bấm Dán thêm. Làm đến khi có dòng KẾT.`;$('thieu').hidden=false}
  $('go').disabled=dangdung;try{await nap(k);kbo=k;t=Math.min(t,TL.T-.1);hinh();window.capCanh&&capCanh()}catch(e){noi('Không tải được hình nền, thử tải lại trang')}}
-function hinh(){if(!kbo)return;const w=ng?1920:1080,h=ng?1080:1920;if(C.width!==w||C.height!==h){C.width=w;C.height=h}ve(t,ng);$('thanh').value=t/TL.T*1000;$('g1').textContent=ph(t);$('g2').textContent=ph(TL.T)}
+function hinh(){if(!kbo)return;const w=ng?1920:1080,h=ng?1080:1920;if(C.width!==w||C.height!==h){C.width=w;C.height=h}ve(t||.6,ng);$('thanh').value=t/TL.T*1000;$('g1').textContent=ph(t);$('g2').textContent=ph(TL.T)}
 const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')
 function dungchay(){cancelAnimationFrame(chayid);chayid=0;$('play').hidden=false}
 $('khungxem').onclick=()=>{if(chayid)return dungchay();if(!kbo)return noi('Chưa có kịch bản để xem');if(t>TL.T-.3)t=0;$('play').hidden=true;let c=performance.now();const f=n=>{t+=Math.max(0,Math.min(.2,(n-c)/1000));c=n;if(t>=TL.T-.05){t=TL.T-.05;hinh();return dungchay()}hinh();chayid=requestAnimationFrame(f)};chayid=requestAnimationFrame(f)}
