@@ -23,7 +23,7 @@ D.tieng = lambda ten: THEM[ten]() if ten in THEM else _t(ten)
 D.nen_tieng = lambda loai, d: _quan(d) if loai == 'quan' else _n(loai, d)
 
 def mo(p, script):
-    a = ['--allow-file-access-from-files', '--force-color-profile=srgb', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    a = ['--allow-file-access-from-files', '--force-color-profile=srgb', '--disable-gpu']
     try: b = p.chromium.launch(args=a)
     except Exception: b = p.chromium.launch(args=a, channel='chrome')
     pg = b.new_page(); loi = []; pg.set_default_timeout(0); pg.on('pageerror', lambda e: loi.append(str(e))); pg.goto(f'file://{O}/may.html')
