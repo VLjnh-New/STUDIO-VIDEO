@@ -1,0 +1,234 @@
+[
+ {
+  "cau": "Hai mươi cô gái, nấp trong cầu thang thoát hiểm.",
+  "nghe": "20 cô gái nấp trong cầu thang thoát hiểm.",
+  "diem": 0.93,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Không ai dám thở.",
+  "nghe": "Không ai dám thở",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Trong đó có Linh, bạn cùng lớp tôi.",
+  "nghe": "Trong đó có lính bạn cùng lớp tôi",
+  "diem": 0.97,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Tám giờ sáng mai, Linh thi giữa kỳ.",
+  "nghe": "8h sáng mai, Linh Thi Giữa Kỳ.",
+  "diem": 0.92,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Linh thiếu tiền học phí. Còn mười ngày là hết hạn.",
+  "nghe": "Linh thiếu tiền học phí còn 10 ngày là hết hạt.",
+  "diem": 0.98,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Bưng nước thôi em. Lương gấp ba quán cơm.",
+  "nghe": "Bưng nước thôi em, nương gấp 3 quán cơm.",
+  "diem": 0.97,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Mai Anh"
+ },
+ {
+  "cau": "Em chưa có giấy phép làm thêm.",
+  "nghe": "Em chưa có giấy phép làm thêm.",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Ngọc Huyền"
+ },
+ {
+  "cau": "Ở đây ai hỏi giấy!",
+  "nghe": "Ở đây ai hỏi giấy?",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Mai Anh"
+ },
+ {
+  "cau": "Linh nhìn cái tin nhắn ấy rất lâu. Rồi gõ một chữ: vâng.",
+  "nghe": "Linh nhìn cái tin nhận ấy rất lâu rồi gọi một chữ vầng.",
+  "diem": 0.93,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Tuần đầu, đúng là chỉ bưng nước.",
+  "nghe": "Tần đầu, đúng là chỉ bưng nước",
+  "diem": 0.98,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Tuần hai, chị bảo ngồi với khách năm phút, cho người ta vui.",
+  "nghe": "Tuần 2 chỉ bảo ngồi với khách 5 phút cho người ta vui.",
+  "diem": 0.98,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Tuần ba, chị đẩy ly rượu sang.",
+  "nghe": "Tuấn ba, chị đẩy ly rượu sang.",
+  "diem": 0.96,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Chị ơi, em muốn nghỉ.",
+  "nghe": "Chị ơi, em muốn nghỉ.",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Ngọc Huyền"
+ },
+ {
+  "cau": "Nghỉ thì mất lương. Em chọn đi.",
+  "nghe": "Nghỉ thì mất lương, em chọn đi.",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Mai Anh"
+ },
+ {
+  "cau": "Đúng lúc đó, mẹ gọi.",
+  "nghe": "Đúng lúc đó mẹ gọi",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Làm tiệm bánh có mệt không con?",
+  "nghe": "Làm tiệm bánh có mệt không con?",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Đoan Trang"
+ },
+ {
+  "cau": "Không mẹ ạ. Thơm lắm.",
+  "nghe": "Không mẹ à, thơm lắm!",
+  "diem": 0.95,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Ngọc Huyền"
+ },
+ {
+  "cau": "Mười hai giờ đêm. Có tiếng đập cửa.",
+  "nghe": "12 giờ đêm, có tiếng đập cửa",
+  "diem": 0.96,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Cảnh sát!",
+  "nghe": "Cảnh sát!",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Tất cả bị lùa ra cầu thang thoát hiểm.",
+  "nghe": "Tất cả bị lùa ra cầu thang thoát hiểm.",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Linh quay lại tìm chị Hạnh.",
+  "nghe": "Linh quay lại tìm chì hạnh",
+  "diem": 0.96,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Chị ấy biến mất từ lúc nào.",
+  "nghe": "Chị ấy đến mất từ lúc nào?",
+  "diem": 0.94,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Làm thêm không giấy phép, phạt từ ba mươi nghìn đến một trăm năm mươi nghìn Đài tệ.",
+  "nghe": "Làm thêm không giấy phép, phạt từ 30.000 đến 150.000 đại tệ.",
+  "diem": 0.72,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Trường nhận được thông báo. Visa bị đem ra xem xét.",
+  "nghe": "trường nhận được thông báo, visa bị đem ra xem xét.",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Tám giờ sáng. Ghế của Linh trong phòng thi, để trống.",
+  "nghe": "8 giờ sáng, ghế của Linh trong phòng thi đẹp chống.",
+  "diem": 0.93,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Ai giới thiệu Linh cho chị Hạnh?",
+  "nghe": "Ai giới thiệu link cho chị hạnh",
+  "diem": 0.97,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Một đứa trong lớp mình.",
+  "nghe": "Một đứa trong lớp mình",
+  "diem": 1.0,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Ngọc Huyền"
+ },
+ {
+  "cau": "Tối đó, điện thoại tôi sáng lên.",
+  "nghe": "Tôi đó, điện thoại tôi sáng lên.",
+  "diem": 0.97,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Hải Đăng"
+ },
+ {
+  "cau": "Em giới thiệu một bạn nữ, chị thưởng năm nghìn.",
+  "nghe": "Em giới thiệu một bạn nữ chị thường 5.000.",
+  "diem": 0.88,
+  "mat_tieng": false,
+  "chua_kiem": false,
+  "giong": "Mai Anh"
+ }
+]
