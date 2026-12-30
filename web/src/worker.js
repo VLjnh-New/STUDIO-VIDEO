@@ -502,7 +502,7 @@ export default {
       // ---------- ĐỜI THẬT ----------
       let dt = p.match(/^\/dt\/(?:(may)\.js|(mau)\.txt|nen\/([a-z0-9_]+)\.webp)$/);
       if (dt) {
-        const r = await rawFile(env, dt[1] ? 'phim_bo/may.js' : dt[2] ? 'phim_bo/mau/cau_thang_thoat_hiem.txt' : `phim_bo/nen/${dt[3]}.webp`);
+        const r = await rawFile(env, dt[1] ? 'phim_bo/may.js' : dt[2] ? 'phim_bo/mau/nguoi_yeu_ban_cung_phong.txt' : `phim_bo/nen/${dt[3]}.webp`);
         if (!r.ok) return new Response('Không có', { status: 404 });
         return new Response(r.body, { headers: { 'content-type': dt[3] ? 'image/webp' : (dt[1] ? 'text/javascript' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, max-age=' + (dt[3] ? 604800 : 60) } });
       }

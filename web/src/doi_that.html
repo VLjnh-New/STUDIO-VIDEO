@@ -56,9 +56,9 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <div class=ds>
 <button id=l1>Chép lệnh tìm 10 chuyện<small>Chưa biết làm gì thì bấm nút này trước. Nó tìm chuyện có thật rồi đưa 10 ý, bạn chọn một số.</small></button>
 <button id=l2 class=chinh>Chép lệnh viết kịch bản<small>Dán vào là có kịch bản hoàn chỉnh. Dùng tiếp được sau khi chọn ý ở trên.</small></button>
-<button id=l3>Chép lệnh sửa cho gay cấn hơn<small>Dán ngay sau khi nó viết xong, nếu bạn thấy còn nhạt.</small></button></div>
+<button id=l3>Chép lệnh sửa cho dễ hiểu và cuốn hơn<small>Dán ngay sau khi nó viết xong, nếu bạn thấy khó hiểu hoặc còn nhạt.</small></button></div>
 <div class="hang mo3"><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>Mở ChatGPT</a><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Gemini</a></div></section>
-<section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>Chép cả kịch bản ChatGPT viết rồi bấm Dán.</p>
+<section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>Ô này để dán kịch bản ChatGPT viết. Muốn xem cách viết thì bấm Kịch bản mẫu.</p>
 <div class=hang style="margin-bottom:8px"><button id=dan class=chinh>Dán</button><button id=xoa>Xóa hết</button><button id=mau>Kịch bản mẫu</button></div>
 <textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="TÊN: ...&#10;NGƯỜI KỂ: ...&#10;VAI: ...&#10;CẢNH: ..."></textarea><div id=dem></div><ul id=bao></ul><button id=suabao class=rong hidden style="margin-top:10px">Chép lỗi cho ChatGPT sửa</button><div id=kc hidden></div>
 <button class="chidt chinh rong to" style="margin-top:14px" id=sang3>Xem thử</button></section>
@@ -127,24 +127,37 @@ const dsCD=()=>{$('dong').replaceChildren(...Object.keys(CD[nuoc]).map(k=>new Op
 const datNuoc=k=>{nuoc=CD[k]?k:'dai';for(const b of $('nuoc').children)b.setAttribute('aria-pressed',b.dataset.k===nuoc);dsCD();luu()};for(const b of $('nuoc').children)b.onclick=()=>datNuoc(b.dataset.k)
 const TN=()=>nuoc==='dai'?'Đài Loan':'Hàn Quốc',LO=CT.loai();let DA=[]
 const de=()=>{const d=$('dong').value,m=CD[nuoc][d],y=$('y').value.trim();return `NƠI: người Việt đi du học ${TN()}\nCHỦ ĐỀ: ${m?d+' ('+m+')':'bạn tự chọn, ưu tiên chuyện nhiều người từng gặp nhưng ít ai dám kể'}${y?'\nÝ CỦA TÔI (bắt buộc dùng): '+y:''}${DA.length?'\nĐÃ LÀM RỒI, KHÔNG LẶP LẠI: '+DA.slice(0,25).join('; '):''}`}
-const HON=`CHẤT CHUYỆN (quan trọng nhất)
-1. Chuyện đời thường, người thường. Người xem phải nghĩ: "việc này xảy ra với mình được". Không tổng tài, không trùng hợp vô lý, không anh hùng.
-2. Nhân vật chính có một thứ sắp mất và có thời hạn: tiền học, visa, lòng tin của mẹ, một người bạn. Nói ra ngay trong 5 câu đầu.
-3. Câu 1 là khoảnh khắc nguy hiểm nhất, đang xảy ra, dưới 14 chữ, có một chi tiết lạ và cụ thể. Không chào, không giới thiệu, không "hôm nay tôi kể".
-4. Câu 2 đến câu 4 làm người xem hỏi "sao lại đến nông nỗi này?", rồi quay ngược thời gian.
-5. Lún từng bước, bước đầu rất nhỏ và hợp lý. Người xem hiểu vì sao nhân vật gật đầu.
-6. Người rủ rê nói ngọt, có lý, giống người thật. Không ai tự nhận mình xấu.
-7. Cứ 4 đến 5 câu phải có một tin mới, một nguy hiểm mới hoặc một lời nói dối. Không câu nào chỉ để tả cảnh.
-8. Có một cuộc gọi hoặc tin nhắn với gia đình, trong đó nhân vật nói dối. Lời nói dối phải làm người nghe đau.
-9. Hậu quả tính bằng chuyện thật: số tiền, ngày tháng, một cái ghế trống, một tấm vé về.
-10. Gần cuối có một cú lật khiến người xem phải xem lại từ đầu. Cú lật đã được cài một chi tiết nhỏ ở trước đó.
-11. Kết bằng một câu hỏi khó, ai trả lời cũng có lý. Không kết bằng lời khuyên.
-12. Người xem học được 2 đến 3 điều có ích, nhưng học qua việc xảy ra, không qua lời giảng. Cấm các câu: "bài học ở đây là", "hãy nhớ rằng", "đừng như tôi".`
+const RO=`RÕ CHUYỆN (quan trọng nhất, hơn cả gay cấn)
+Người xem đang lướt điện thoại, chỉ nghe MỘT lần. Không hiểu trong 5 giây là họ lướt.
+1. Ba câu đầu phải nói thẳng bằng lời: AI, đang làm GÌ, Ở ĐÂU, vì sao nguy hiểm.
+2. Mỗi người xuất hiện lần đầu, câu kể phải nói người đó là gì của người kể: "Hạnh, bạn cùng phòng của tôi".
+3. Mỗi đồ vật quan trọng phải nói rõ nó là gì và để làm gì ngay lần đầu: "thẻ ngân hàng của tôi", không nói trống không "thẻ", "phong bì".
+4. Việc sau xảy ra VÌ việc trước. Mỗi bước ngoặt có một câu nói rõ lý do.
+5. Đổi cảnh thì câu đầu tiên nói rõ lúc nào, đang làm gì. Cả phim chỉ quay ngược thời gian MỘT lần.
+6. Ngay sau cú lật phải có 1 đến 2 câu NÓI THẲNG SỰ THẬT: ai đã làm gì, để làm gì. Không để người xem tự đoán.
+7. Nói rõ kết cục của từng người chính: mất gì, bao nhiêu, bây giờ ra sao.
+8. Tối đa 4 người có tên, một chuyện duy nhất. Bỏ mọi chi tiết phụ dù hay.
+9. Câu nào nghe xong phải nghĩ mới hiểu thì viết lại cho thẳng.
+SAI: "Hạnh đang ngồi đè lên phong bì đựng thẻ của tôi." (Hạnh là ai, thẻ gì, sao phải đè?)
+ĐÚNG: "Bạn cùng phòng giật thẻ ngân hàng trên tay tôi." rồi "Tôi đang định đưa thẻ đó cho người yêu mượn."
+SAI: "Hai cái thìa rơi cùng một lúc." rồi chuyển cảnh.
+ĐÚNG: "Duy gửi cùng một đoạn ghi âm cho cả hai đứa tôi." rồi "Không có người yêu nào cả. Chỉ có kẻ lừa đảo đi gom thẻ ngân hàng."`
+const HON=`GAY CẤN
+1. Chuyện đời thường, người thường. Người xem phải nghĩ: "việc này xảy ra với mình được". Không tổng tài, không trùng hợp vô lý.
+2. Câu 1 là lúc nguy hiểm nhất, đang xảy ra, dưới 14 chữ. Không chào, không giới thiệu kênh. Sau 4 đến 6 câu mới quay ngược thời gian.
+3. Nhân vật chính sắp mất một thứ cụ thể, có thời hạn: tiền học, visa, lòng tin của mẹ.
+4. Lún từng bước, bước đầu rất nhỏ và hợp lý. Người xem hiểu vì sao nhân vật gật đầu.
+5. Người rủ rê nói ngọt, có lý, giống người thật.
+6. Cứ 4 đến 5 câu có một nguy hiểm mới, một tin mới hoặc một lời nói dối.
+7. Có một cuộc gọi hoặc tin nhắn với gia đình, trong đó nhân vật nói dối.
+8. Gần cuối có một cú lật, đã cài một chi tiết ở trước. Chi tiết đó phải được nhắc rõ ít nhất hai lần để người xem nhớ.
+9. Kết bằng một câu hỏi về MỘT quyết định cụ thể mà người xem vừa chứng kiến, ai trả lời cũng có lý.
+10. Người xem học được 2 điều có ích qua việc xảy ra. Cấm các câu: "bài học ở đây là", "hãy nhớ rằng", "đừng như tôi".`
 const VAN=`LỜI VĂN
 - Tiếng Việt đời thường miền Bắc, như kể cho bạn nghe lúc nửa đêm. Câu 5 đến 16 chữ, tối đa 22 chữ.
-- Mỗi câu một ý, một hình. Dùng việc làm và đồ vật thay cho tính từ. "Linh úp điện thoại xuống bàn" hay hơn "Linh rất lo lắng".
+- Mỗi câu một ý, một hình. Nói thẳng, dễ hiểu, không ẩn dụ. Được phép dùng câu rất đơn giản.
 - Không dùng dấu gạch ngang dài, không dùng dấu ba chấm quá một lần, không văn mẫu, không triết lý.
-- Lời thoại ngắn, có câu bỏ lửng, có câu không trả lời thẳng.`
+- Lời thoại ngắn, nói đúng việc đang xảy ra.`
 const CAM=`GIỚI HẠN (để kênh không bị khóa và không hại ai)
 - Chuyện và người đều HƯ CẤU, dựa trên loại việc có thật. Không nêu tên người, quán, trường, trung tâm có thật. Không chép nguyên một vụ trên báo.
 - Không tả cảnh gợi dục, không chê bai con gái đi làm quán. Mọi nhân vật từ 20 tuổi trở lên.
@@ -157,7 +170,7 @@ const DANG=()=>`CÁCH VIẾT ĐỂ MÁY DỰNG PHIM ĐỌC ĐƯỢC (sai một d
 Đầu kịch bản:
 TÊN: tên phim, 3 đến 6 chữ
 NGƯỜI KỂ: tên nhân vật kể chuyện, xưng "tôi"
-VAI: Tên = kiểu người; Tên khác = kiểu người   (khai đủ mọi người có tên, tối đa 5 người)
+VAI: Tên = kiểu người; Tên khác = kiểu người   (khai đủ mọi người có tên, tối đa 4 người)\nThêm quan hệ trong ngoặc, máy sẽ hiện lên hình: Duy = chàng trai (người yêu trên mạng của Linh)
 Kiểu người có sẵn: ${LO.nguoi.join(', ')}. Cần khác thì tả: cô gái, tóc dài nâu, áo khoác đỏ.
 
 Đổi nơi thì viết một dòng: CẢNH: tên nơi, đêm   (hoặc: sáng, chiều). Mỗi phim 5 đến 9 cảnh.
@@ -170,6 +183,7 @@ KỂ: câu kể | hình
 Lời thoại:
 Tên (nét mặt, cử chỉ): lời nói
 Tên (nhắn tin): nội dung tin nhắn   (màn hình điện thoại tự hiện ra)
+Tên (tin nhắn thoại): lời trong đoạn ghi âm   (người đó KHÔNG có mặt trong phòng)
 
 HÌNH có thể là một trong các kiểu sau:
 Linh (sợ, run); Chị Hạnh (cười nhếch)      người đứng trong cảnh, tối đa 3 người có tên
@@ -209,7 +223,7 @@ CÁCH LÀM
 - Mỗi ý sửa thành chuyện hư cấu: đổi tên, đổi nơi, đổi tình tiết để không nhận ra người thật.
 - 10 ý phải khác nhau: tiền, việc làm, luật, bạn bè, tình cảm, gia đình, nhà trọ.
 
-${HON}
+${RO}\n\n${HON}
 
 ${CAM}
 
@@ -227,7 +241,7 @@ const lenh2=()=>{const[a,b,c,d]=DEM[$('dai').value];return `Bạn là biên kị
 ${de()}
 ĐỘ DÀI: ${a} đến ${b} câu (tính cả KỂ và lời thoại), tổng ${c} đến ${d} chữ. Khoảng một phần ba là lời thoại và tin nhắn.
 
-${HON}
+${RO}\n\n${HON}
 
 ${VAN}
 
@@ -240,21 +254,30 @@ ${DANG()}
 ${NGAN}
 
 TRƯỚC KHI ĐƯA RA, tự làm trong đầu, không viết ra:
-- Nghĩ 5 câu mở đầu, giữ câu khiến người lạ dừng tay lại.
+- Nghĩ 5 câu mở đầu, giữ câu vừa dễ hiểu ngay vừa khiến người lạ dừng tay.
+- Đọc kịch bản như một bác 50 tuổi chỉ nghe một lần, không nhìn hình. Bác phải kể lại được chuyện trong 3 câu. Chỗ nào bác hỏi "ai đấy?", "cái gì đấy?", "sao lại thế?" thì viết lại.
 - Đọc lại từng câu. Bỏ câu nào mà chuyện vẫn hiểu được thì bỏ thật.
 - Kiểm tra cú lật có chi tiết cài trước, số liệu nằm trong danh sách được phép, mọi người đều đã khai ở VAI, mọi nơi đều có sẵn.
 
-CHỈ đưa ra kịch bản, trong một khối mã, không giải thích gì thêm.`}
-const lenh3=()=>`Kịch bản vừa rồi còn nhạt. Hãy đóng vai người lướt TikTok khó tính và sửa lại.
+ĐƯA RA một khối mã duy nhất. Năm dòng đầu là tóm tắt cho tôi đọc nhanh, mỗi dòng bắt đầu bằng dấu #:
+# Ai: 
+# Muốn gì: 
+# Đã làm gì: 
+# Sự thật (cú lật): 
+# Kết cục: 
+Sau đó là kịch bản. Không giải thích gì thêm.`}
+const lenh3=()=>`Kịch bản vừa rồi xem xong chưa hiểu hoặc còn nhạt. Hãy sửa lại.
 
-BƯỚC 1. Viết ngắn gọn: người xem sẽ lướt đi ở câu nào, vì sao. Tìm ít nhất 4 chỗ.
-BƯỚC 2. Viết lại cả kịch bản, bắt buộc:
-- Đổi hẳn câu mở đầu, để nguy hiểm đang xảy ra ngay giây đầu tiên.
-- Thêm một điều người xem biết mà nhân vật chưa biết.
-- Thêm một lựa chọn mà đường nào cũng mất.
-- Làm cú lật đau hơn: người đứng sau là người đáng tin nhất, hoặc chính người kể đang giấu một điều. Cài trước chi tiết ở nửa đầu.
-- Bỏ mọi câu giảng đạo lý, mọi câu tả cảm xúc bằng tính từ.
-- Giữ đúng số liệu, đúng số câu và đúng cách viết cho máy như lệnh trước (KỂ: câu | hình, Tên (nét mặt): lời, CẢNH, KẾT, BÀI ĐĂNG, KIỂM CHỨNG).
+BƯỚC 1. Đóng vai người lướt TikTok, chỉ nghe một lần. Viết ngắn gọn:
+- Kể lại chuyện trong 3 câu. Chỗ nào không kể được là chỗ khó hiểu.
+- Liệt kê mọi câu khiến người nghe hỏi "ai đấy?", "cái gì đấy?", "sao lại thế?".
+- Người xem sẽ lướt đi ở câu nào, vì sao.
+BƯỚC 2. Viết lại cả kịch bản:
+- Sửa hết các câu khó hiểu ở bước 1 bằng câu nói thẳng.
+- Ba câu đầu nói rõ ai, làm gì, vì sao nguy hiểm.
+- Ngay sau cú lật có câu nói thẳng sự thật: ai đã làm gì, để làm gì.
+- Bỏ chi tiết phụ, bỏ ẩn dụ, bỏ câu giảng đạo lý. Thêm một nguy hiểm hoặc một lựa chọn khó nếu còn nhạt.
+- Giữ đúng số liệu và đúng cách viết cho máy như lệnh trước (KỂ: câu | hình, Tên (nét mặt): lời, CẢNH, KẾT, BÀI ĐĂNG, KIỂM CHỨNG).
 Bản mới đặt trong một khối mã.`
 const chep=async(s,b)=>{let ok=1;try{await navigator.clipboard.writeText(s)}catch{const t=el('textarea');t.value=s;document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}noi(ok?'Đã chép. Dán vào ChatGPT.':'Chưa chép được, hãy thử lại.')}
 $('l1').onclick=()=>chep(lenh1());$('l2').onclick=()=>chep(lenh2());$('l3').onclick=()=>chep(lenh3());window.LENH={lenh1,lenh2,lenh3}
@@ -288,6 +311,6 @@ async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListen
  const d=el('details');d.append(el('summary','','Thêm'));if(i.bai){const q=el('div','baichu',i.bai),c=el('button','nho','Chép bài đăng');c.onclick=()=>chep(i.bai);d.append(q,c)}const cr=i.doc_chua_ro.filter(x=>!i.cau_mat_tieng.includes(x));if(cr.length)d.append(el('p','','Nên nghe lại: '+cr.join(' / ')));const h2=el('div','hang'),N=(n,f)=>{const x=el('button','',n);x.onclick=f;h2.append(x)}
  N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('kb').value=i.script;tt=0;doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/dt/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
 ;(async()=>{let s={};try{s=JSON.parse(localStorage.getItem('dtweb')||'{}')}catch{}nuoc=CD[s.nuoc]?s.nuoc:'dai';for(const b of $('nuoc').children)b.setAttribute('aria-pressed',b.dataset.k===nuoc);dsCD();for(const k of['dong','y','dai','nhac'])if(s[k])$(k).value=s[k];if(!$('dong').value)$('dong').selectedIndex=0;if(!$('dai').value)$('dai').value=1.5
- dsphim();const j=localStorage.getItem('dtjob');if(j)theo(j);if(s.kb){$('kb').value=s.kb;await doclai()}else await layMau()})().catch(e=>noi(e.message))
+ dsphim();const j=localStorage.getItem('dtjob');if(j)theo(j);if(s.kb&&!/^TÊN: Cầu thang thoát hiểm\n/.test(s.kb)){$('kb').value=s.kb;await doclai()}else{await doclai();G.fillStyle='#17130f';G.fillRect(0,0,1080,1920);$('dem').textContent='Chưa có kịch bản. Dán kịch bản vào ô trên.'}})().catch(e=>noi(e.message))
 })()
 </script></html>
