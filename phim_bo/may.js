@@ -55,7 +55,7 @@ function doc(s){s=s.normalize('NFC').replace(/\*\*|__|`{3}\w*|`/g,'').replace(/[
     if(o.N&&o.N.filter(x=>x.ten).length>3)bao(n,'hơn 3 người trong một hình, nên bớt lại');return o};
   const canh=()=>{if(!c){c={nen:'phong_tro',dem:1,muc:[]};kb.canh.push(c);bao(0,'Có câu nằm trước dòng CẢNH, tạm đặt ở phòng trọ')}};
   const noi=(ai,l,h,n,them)=>{canh();l=l.trim().replace(/^"|"$/g,'').trim();if(!l)return;const w=l.split(/\s+/).length;if(w>24)bao(n,`câu dài ${w} chữ, nên tách làm hai`);const v=ai?kb.vai[ai]:null;c.muc.push({i:kb.loi.length,ai,h,...them});kb.loi.push({giong:v?v.giong:'Minh Đức',loi:l.replace(/\.\.\.|…/g,',').replace(/^[\s,]+/,''),hien:l,ai})};
-  s.split('\n').forEach((l,q)=>{const n=q+1;l=l.trim().replace(/^(?:[-•–*]|\d+[.)])\s+/,'');if(!l||l.startsWith('#')||/^[-=_]{3,}$/.test(l))return;let m;
+  s.split('\n').forEach((l,q)=>{const n=q+1;l=l.trim().replace(/^(?:[-•–*]|\d+[.)])\s+/,'');if(!l||(l.startsWith('#')&&cho!=='bai')||/^[-=_]{3,}$/.test(l))return;let m;
     if(cho==='bai'&&!/^(KIỂM CHỨNG|NGUỒN)\s*:/i.test(l)){kb.bai+=l+'\n';return}if(cho==='chung'&&!NHAN.test(l)){kb.chung.push(l);return}
     if(m=l.match(NHAN)){const k=m[1].toUpperCase(),v=m[2].trim();cho='';
       if(k==='TÊN')kb.ten=v;else if(k==='NHẠC')kb.nhac=/vui|tươi/i.test(v)?'tuoi_sang':/nhẹ/i.test(v)?'nhe_nhang':'tram_lang';

@@ -122,7 +122,7 @@ han:`- Làm thêm phải xin phép trước, chỉ làm đúng chỗ và đúng 
 - Karaoke, quán rượu có tiếp viên, giao hàng: du học sinh bị cấm làm, kể cả đã có giấy phép làm thêm.
 - Theo tiêu chuẩn Bộ Tư pháp Hàn Quốc công bố cuối tháng 10/2026: du học sinh làm giao hàng hoặc ngành giải trí về đêm, bị phát hiện một lần thì về nguyên tắc bị trục xuất hoặc có lệnh rời Hàn Quốc.
 - Làm việc ngoài phép: khung phạt tới 3 năm tù hoặc 30 triệu won.`}
-let nuoc='dai';const DEM={1:[24,30,210,250],1.5:[34,42,310,370],2:[46,56,420,490],3:[68,80,630,720]}
+let nuoc='dai';const DEM={1:[28,32,210,240],1.5:[42,48,320,360],2:[56,64,430,480],3:[84,94,640,720]}
 const dsCD=()=>{$('dong').replaceChildren(...Object.keys(CD[nuoc]).map(k=>new Option(k,k)))}
 const datNuoc=k=>{nuoc=CD[k]?k:'dai';for(const b of $('nuoc').children)b.setAttribute('aria-pressed',b.dataset.k===nuoc);dsCD();luu()};for(const b of $('nuoc').children)b.onclick=()=>datNuoc(b.dataset.k)
 const TN=()=>nuoc==='dai'?'Đài Loan':'Hàn Quốc',LO=CT.loai();let DA=[]
@@ -266,7 +266,7 @@ const ve=()=>{if(!TL)return;try{CT.ve(G,tt)}catch(e){console.error(e)}$('thanh')
 const chuaXem=()=>!!(KB&&KB.loi.length&&KB.chung.length&&!$('kc').querySelector('input')?.checked)
 const nutGo=()=>{$('go').disabled=dang||!KB||!KB.loi.length;$('go').textContent=dang?'Đang dựng một phim':chuaXem()?'Xem lại số liệu rồi mới dựng':'Dựng phim'}
 async function doclai(){const L=++lan,s=$('kb').value;luu();if(!s.trim()){KB=TL=null;$('dem').textContent='';$('bao').replaceChildren();$('kc').hidden=true;$('suabao').hidden=true;nutGo();return}
- let k;try{k=CT.doc(s)}catch(e){noi('Kịch bản có chỗ máy không đọc được');console.error(e);return}await CT.nap(k).catch(()=>noi('Chưa tải được hình nền, kiểm tra mạng'));if(L!==lan)return;const cu=KB&&KB.chung.join();KB=k;TL=k.loi.length?CT.dung(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/4.3)),Array(30000).fill(.5)):null
+ let k;try{k=CT.doc(s)}catch(e){noi('Kịch bản có chỗ máy không đọc được');console.error(e);return}await CT.nap(k).catch(()=>noi('Chưa tải được hình nền, kiểm tra mạng'));if(L!==lan)return;const cu=KB&&KB.chung.join();KB=k;TL=k.loi.length?CT.dung(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/5)),Array(30000).fill(.5)):null
  $('dem').textContent=k.loi.length?`${k.loi.length} câu, ${k.canh.length} cảnh, dài khoảng ${ph(TL.T)}`:'Chưa có câu nào máy đọc được';$('bao').replaceChildren(...k.bao.slice(0,12).map(b=>el('li','',b)));$('suabao').hidden=!k.bao.length
  const K=$('kc');K.hidden=!k.chung.length;if(k.chung.length&&cu!==k.chung.join()){K.replaceChildren(el('b','','Số liệu trong phim, xem lại trước khi dựng'));const u=el('ul');k.chung.forEach(c=>u.append(el('li','',c)));const l=el('label'),i=el('input');i.type='checkbox';i.onchange=nutGo;l.append(i,'Tôi đã xem, các số này đúng');K.append(u,l)}
  tt=TL?Math.min(tt,TL.T-.1):0;ve();nutGo()}
