@@ -1,0 +1,60 @@
+TÊN: Cầu thang thoát hiểm
+NGƯỜI KỂ: Nam
+VAI: Nam = du học sinh nam; Linh = du học sinh nữ; Chị Hạnh = chị đồng hương; Mẹ = mẹ
+
+CẢNH: Cầu thang thoát hiểm, đêm
+KỂ: Hai mươi cô gái, nấp trong cầu thang thoát hiểm. | 7 cô gái (sợ, run) [đèn pin]
+KỂ: Không ai dám thở. | 7 cô gái (hoảng) [tối, tim đập]
+KỂ: Trong đó có Linh, bạn cùng lớp tôi. | Linh (sợ, run) [đèn pin]
+KỂ: Tám giờ sáng mai, Linh thi giữa kỳ. | Linh (khóc)
+
+CẢNH: Phòng trọ, đêm
+THỜI GIAN: Ba tuần trước
+KỂ: Linh thiếu tiền học phí. Còn mười ngày là hết hạn. | GIẤY: Học phí; Còn thiếu = 28.000 tệ; Hạn nộp = 10 ngày
+Chị Hạnh (nhắn tin): Bưng nước thôi em. Lương gấp ba quán cơm.
+Linh (nhắn tin): Em chưa có giấy phép làm thêm.
+Chị Hạnh (nhắn tin): Ở đây ai hỏi giấy!
+KỂ: Linh nhìn cái tin nhắn ấy rất lâu. Rồi gõ một chữ: vâng. | Linh (lo, cầm điện thoại)
+
+CẢNH: Quán rượu, đêm
+KỂ: Tuần đầu, đúng là chỉ bưng nước. | Linh (bình thường, cầm khay)
+KỂ: Tuần hai, chị bảo ngồi với khách năm phút, cho người ta vui. | Chị Hạnh (cười, chỉ tay); Linh (bối rối)
+KỂ: Tuần ba, chị đẩy ly rượu sang. | Chị Hạnh (cười nhếch, đưa rượu); Linh (sợ)
+Linh (sợ): Chị ơi, em muốn nghỉ.
+Chị Hạnh (lạnh, khoanh tay): Nghỉ thì mất lương. Em chọn đi.
+
+CẢNH: Nhà vệ sinh, đêm
+KỂ: Đúng lúc đó, mẹ gọi. | GỌI: Mẹ (cười); Linh (buồn)
+Mẹ (cười): Làm tiệm bánh có mệt không con?
+Linh (khóc): Không mẹ ạ. Thơm lắm.
+
+CẢNH: Quán rượu, đêm
+KỂ: Mười hai giờ đêm. Có tiếng đập cửa. | Linh (giật mình) [đập cửa]
+KỂ: Cảnh sát! | CHỮ: CẢNH SÁT! [còi cảnh sát, rung]
+KỂ: Tất cả bị lùa ra cầu thang thoát hiểm. | Linh (hoảng, chạy) [còi cảnh sát]
+
+CẢNH: Cầu thang thoát hiểm, đêm
+KỂ: Linh quay lại tìm chị Hạnh. | Linh (hoảng) [đèn pin]
+KỂ: Chị ấy biến mất từ lúc nào. | TRỐNG [im lặng]
+
+CẢNH: Đồn cảnh sát, đêm
+KỂ: Làm thêm không giấy phép, phạt từ ba mươi nghìn đến một trăm năm mươi nghìn Đài tệ. | GIẤY: Làm không giấy phép; Mức phạt = 30.000 đến 150.000 tệ; Theo luật = Điều 43 và 68
+KỂ: Trường nhận được thông báo. Visa bị đem ra xem xét. | Linh (khóc, cúi đầu); Cảnh sát (nghiêm)
+
+CẢNH: Lớp học, sáng
+KỂ: Tám giờ sáng. Ghế của Linh trong phòng thi, để trống. | TRỐNG [im lặng]
+
+CẢNH: Phòng trọ, đêm
+Nam (nghiêm): Ai giới thiệu Linh cho chị Hạnh? | Linh (buồn, cúi đầu)
+Linh (khóc): Một đứa trong lớp mình.
+KỂ: Tối đó, điện thoại tôi sáng lên. | Nam (giật mình, cầm điện thoại)
+Chị Hạnh (nhắn tin): Em giới thiệu một bạn nữ, chị thưởng năm nghìn. | [tim đập]
+KẾT: Nếu là bạn, bạn trả lời thế nào? | Bình luận cho Nam biết
+
+BÀI ĐĂNG:
+Lương gấp ba, không hỏi giấy tờ. Linh gật đầu, và ba tuần sau thì nấp trong cầu thang.
+Du học sinh ở Đài Loan phải có giấy phép trước khi đi làm thêm.
+#duhocdailoan #duhocsinh #chuyenduhoc
+
+KIỂM CHỨNG:
+Phạt 30.000 đến 150.000 Đài tệ khi làm không giấy phép: Luật Dịch vụ việc làm Đài Loan, điều 43 và 68
