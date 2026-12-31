@@ -11,8 +11,22 @@ class Nhai:
 vieneu.Vieneu = Nhai
 import dung_phim as D
 loi = json.load(open(sys.argv[2], encoding='utf-8'))
-for ten, ref, g in (('anh', sys.argv[1], 'Minh Đức'), ('thienminh', None, 'Thiện Minh'), ('phamtuyen', None, 'Phạm Tuyên'), ('xuanvinh', None, 'Xuân Vĩnh')):
-    REF[0] = ref; os.makedirs(f'/tmp/gi_{ten}', exist_ok=True); os.makedirs(f'/tmp/ra/{ten}', exist_ok=True)
-    x, kt = D.doc_giong([{'loi': q, 'giong': g} for q in loi], f'/tmp/gi_{ten}')
-    for i, a in enumerate(x): wavfile.write(f'/tmp/ra/{ten}/{i:02d}.wav', 44100, (np.clip(a, -1, 1) * 32767).astype(np.int16))
-    json.dump(kt, open(f'/tmp/ra/{ten}/kt.json', 'w', encoding='utf-8'), ensure_ascii=False)
+import re, glob, traceback
+goc_dir = os.path.dirname(vieneu.__file__)
+for p in glob.glob(goc_dir + '/**/*.py', recursive=True):
+    for n, l in enumerate(open(p, encoding='utf-8', errors='ignore')):
+        if re.search(r'style', l) and len(l) < 260: print('STYLE', os.path.basename(p), n, l.rstrip())
+D_ = D.doc_giong([{'loi': loi[3], 'giong': 'Minh Đức'}], '/tmp/gi0') if os.makedirs('/tmp/gi0', exist_ok=True) is None else 0
+STY = [None]; t = T[0]; cu2 = t.infer
+def inf(chu, voice=None, **k):
+    if STY[0] is not None: k['style'] = STY[0]
+    return cu2(chu, voice=voice, **k)
+t.infer = inf
+for ten, ref, g, st in (('minhduc', None, 'Minh Đức', None), ('anh_tin', sys.argv[1], 'Minh Đức', 'tin_tuc'), ('anh_news', sys.argv[1], 'Minh Đức', 'news')):
+    REF[0] = ref; STY[0] = st; os.makedirs(f'/tmp/gi_{ten}', exist_ok=True); os.makedirs(f'/tmp/ra/{ten}', exist_ok=True)
+    try:
+        if st: t.infer(loi[3], voice='Minh Đức')
+        x, kt = D.doc_giong([{'loi': q, 'giong': g} for q in loi], f'/tmp/gi_{ten}')
+        for i, a in enumerate(x): wavfile.write(f'/tmp/ra/{ten}/{i:02d}.wav', 44100, (np.clip(a, -1, 1) * 32767).astype(np.int16))
+        json.dump(kt, open(f'/tmp/ra/{ten}/kt.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    except Exception as e: print('KHONG', ten, repr(e)[:600])
