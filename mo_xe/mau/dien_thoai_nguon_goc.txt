@@ -1,0 +1,30 @@
+TÊN: Bốn mảnh ghép xa lạ
+ĐỒ: điện thoại
+KIỂU: nguồn gốc
+GIỌNG: Thiện Minh
+NHẠC: cong_nghe
+
+MỞ: Trong chiếc điện thoại này có bốn phát minh lớn.
+MỞ: Lạ ở chỗ, không cái nào sinh ra để làm điện thoại.
+BUNG: Hãy lần ngược về nơi từng mảnh ra đời.
+Chip: Bộ não của nó khởi đầu từ một chiếc máy tính bấm tay của Nhật. | 1971; máy tính
+Chip: Con chip ngày ấy có hai nghìn ba trăm công tắc điện. | chip cổ
+Chip: Mỗi công tắc chỉ biết hai việc, bật và tắt.
+Chip: Hôm nay, trong máy bạn có hàng tỉ cái như thế. | hôm nay
+Màn hình: Còn mặt kính bạn đang vuốt, đến từ một viện radar ở nước Anh. | 1965; radar
+Màn hình: Nó từng giúp người ta điều khiển máy bay trên trời.
+Màn hình: Ngón tay bạn dẫn điện. Chạm vào đâu, điện ở đó thay đổi, máy biết ngay. | hôm nay
+Camera: Máy ảnh số cầm tay đầu tiên nặng hơn ba ký rưỡi, mất hai mươi ba giây mới ghi xong một tấm. | 1975; máy ảnh
+Camera: Rồi các kỹ sư NASA cần một máy ảnh thật nhỏ cho tàu vũ trụ. | 1992; tàu vũ trụ
+Camera: Cảm biến họ làm ra, giờ nằm trong túi quần bạn. | hôm nay
+Pin: Thứ nuôi sống tất cả, lại được một hãng dầu mỏ rót tiền phát triển. | 1972; giếng dầu
+Pin: Nhưng bản đầu tiên có thể phát nổ. | pin cổ
+Pin: Mãi đến 1985, một nhà khoa học Nhật mới làm cho nó đủ an toàn. | 1985; hôm nay
+RÁP: Rồi một ngày, những mảnh ấy gặp nhau.
+KẾT: Máy tính bấm tay. Trạm radar. Tàu vũ trụ. Hãng dầu mỏ. | hiện vật
+KẾT: Bốn thế giới chẳng liên quan, giờ nằm gọn trong lòng bàn tay bạn. | hút vào
+KẾT: Theo bạn, mảnh ghép thứ năm sẽ là gì?
+
+BÀI ĐĂNG:
+Máy tính bấm tay, trạm radar, tàu vũ trụ và một hãng dầu mỏ. Cả bốn đang nằm trong túi quần bạn.
+#congnghe #dienthoai #lichsucongnghe #moxe3d

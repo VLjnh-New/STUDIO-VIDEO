@@ -21,7 +21,16 @@ def them_tieng():
     def u_u(d):  # quạt kẹt, chỉ kêu ù
         n = int(d * D.SR); t = np.arange(n) / D.SR; y = (np.sin(2 * np.pi * 100 * t) + .5 * np.sin(2 * np.pi * 200 * t) + .25 * np.sin(2 * np.pi * 300 * t)) * .035 * (1 + .15 * np.sin(2 * np.pi * 1.3 * t))
         k = min(int(.15 * D.SR), n // 3); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); return y
-    D.tieng = lambda ten: lach() if ten == 'lach' else ru() if ten == 'ru' else t0(ten)
+    def quet():  # tia quét biến vật cổ thành linh kiện
+        t = D.t_(1.0); f = 240 * 2 ** (2.2 * t); ph = 2 * np.pi * np.cumsum(f) / D.SR; e = np.sin(np.pi * t) ** 1.3
+        return (np.sin(ph) * .10 + np.sin(1.5 * ph) * .05 + D.on(1.0, 2500, 9000) * .10 * (.6 + .4 * np.sin(2 * np.pi * 23 * t))) * e
+    def so():    # số năm chạy
+        y = np.zeros(int(.95 * D.SR)); p = 0.0; k = .035
+        while p < .85:
+            z = D.t_(.03); i = int(p * D.SR); y[i:i + len(z)] += np.sin(2 * np.pi * 2100 * z) * np.exp(-190 * z) * .3; p += k; k *= 1.09
+        return y
+    RIENG = {'lach': lach, 'ru': ru, 'quet': quet, 'so': so}
+    D.tieng = lambda ten: RIENG[ten]() if ten in RIENG else t0(ten)
     D.nen_tieng = lambda loai, d: quat(d) if loai == 'quat' else u_u(d) if loai == 'u_u' else n0(loai, d)
 def ghep(tam, out): return {**L.ghep(tam, out), 'loai': 'mo_xe'}
 if __name__ == '__main__':
