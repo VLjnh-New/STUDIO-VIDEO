@@ -1,0 +1,46 @@
+name: Thu giong rieng
+on:
+  push:
+    branches: ["nguoi-that-thu"]
+    paths: ["nguoi_that_giong.py", ".github/workflows/thu-giong-rieng.yml"]
+permissions:
+  contents: write
+jobs:
+  giong:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: venv
+        uses: actions/cache@v4
+        with:
+          path: ~/venv
+          key: kc-venv-${{ runner.os }}-py312-${{ hashFiles('ke_chuyen/requirements.txt') }}-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/vieneu
+            ~/.cache/ms-playwright
+          key: kc-models-v1
+      - name: Cai dat
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          [ -x ~/venv/bin/python ] || { python -m venv ~/venv; ~/venv/bin/pip install -q -r ke_chuyen/requirements.txt; ~/venv/bin/pip install -q vieneu==3.8.7 tokenizers==0.22.2 huggingface-hub==1.33.0 --extra-index-url https://download.pytorch.org/whl/cpu; }
+      - name: Tao khoa va cho
+        run: |
+          R=${{ github.run_id }}; openssl genrsa -out /tmp/k.pem 3072; mkdir -p khoa; openssl rsa -in /tmp/k.pem -pubout -out khoa/$R.pem
+          git config user.name "may-nguoi-that"; git config user.email "actions@users.noreply.github.com"; git add khoa; git commit -qm "Khóa cho lượt thử"; git pull -q --rebase; git push -q
+          for i in $(seq 1 90); do git pull -q --rebase; [ -f khoa/vao_$R.enc ] && break; sleep 8; done
+          openssl pkeyutl -decrypt -inkey /tmp/k.pem -pkeyopt rsa_padding_mode:oaep -in khoa/vao_$R.key -out /tmp/p; openssl enc -d -aes-256-cbc -pbkdf2 -pass file:/tmp/p -in khoa/vao_$R.enc | tar x -C /tmp
+      - name: Doc
+        env:
+          SO_LUOT: "3"
+        run: ~/venv/bin/python -u nguoi_that_giong.py /tmp/mau.wav /tmp/loi.json
+      - name: Cat ket qua
+        run: |
+          tar c -C /tmp ra | openssl enc -aes-256-cbc -pbkdf2 -pass file:/tmp/p -out khoa/ra_${{ github.run_id }}.enc
+          git add khoa; git commit -qm "Kết quả thử đã mã hóa"; git pull -q --rebase; git push -q
