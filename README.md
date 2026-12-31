@@ -96,12 +96,12 @@ Mở địa chỉ, nhập mật khẩu là dùng được. Từ đó, mỗi lầ
 
 ### Bước 6. Thay thương hiệu
 
-Bản này đang mang tên Du Học Hải Dương và Bùi Văn Bắc. Trước khi đăng video của bạn, hãy thay:
+Bản này đang mang tên Du Học Hải Dương và . Trước khi đăng video của bạn, hãy thay:
 
 - **Logo:** `engine/assets/logo.png`
 - **Bàn tay cầm bút có chữ:** `engine/assets/hand.png` và `hand_to.png`
 - **Số điện thoại mặc định:** dòng `DEFAULT_PHONE` trong `engine/lam_video.py`, và các chỗ có `Hotline/Zalo` trong `web/src/page.html`
-- **Tên kênh:** dòng `PH_BRAND` trong `web/src/worker.js`; tìm chữ `Bùi Văn Bắc` trong `web/src/ke_chuyen.html` và `ke_chuyen/may_dien.js`
+- **Tên kênh:** dòng `PH_BRAND` trong `web/src/worker.js`; tìm chữ `` trong `web/src/ke_chuyen.html` và `ke_chuyen/may_dien.js`
 
 ## Cách dùng
 
@@ -271,7 +271,7 @@ Hãy tham khảo cách chia thư mục của kho https://github.com/kenhgt247/vi
 
 Bạn có thể chép kho về để học và dùng thử cho riêng mình. Kho chưa gắn giấy phép mã nguồn mở, nên nếu muốn dùng mã hoặc hình để kinh doanh hay phát hành lại, hãy mở một **Issue** để hỏi trước.
 
-Khi đăng video của bạn, hãy thay tên và logo Du Học Hải Dương, Bùi Văn Bắc bằng của bạn (xem Bước 6).
+Khi đăng video của bạn, hãy thay tên và logo Du Học Hải Dương,  bằng của bạn (xem Bước 6).
 
 ## Dựng video người thật (AI Editor)
 
