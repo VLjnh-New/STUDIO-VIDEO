@@ -1205,12 +1205,16 @@
             }
             else if (/quán/.test(b.body) && /(camera|chủ quán|chị hằng)/.test(b.body)) { id = 'pho_dem'; buoi = 'dem'; }
             else if (/hẻm|phố|quán/.test(b.name + ' ' + b.body)) { id = 'hem_toi'; buoi = 'dem'; }
-            if (id && typeof KHO !== 'undefined' && KHO[id]) {
+            // Bỏ ép cảnh câm (theo gốc): chỉ đổi khi flashback / phòng giám thị / cảnh gốc không có trong KHO;
+            // còn lại giữ id timNoi/NOI_ của gốc, chỉ chỉnh buổi theo tên cảnh. Mọi lần đổi ghi kb.bao.
+            const _known = typeof KHO !== 'undefined' && KHO[c.id];
+            if (id && id !== c.id && (c.__flashback || id === 'phong_giam_thi' || !_known)) {
+              if (Array.isArray(kb.bao)) kb.bao.push('Cảnh "' + b.name + '": đổi ' + c.id + '→' + id + ' (flashback/giám thị/cảnh chưa có)');
               c.id = id;
-              const buois = KHO[id].buoi || [];
+              const buois = (typeof KHO !== 'undefined' && KHO[id] && KHO[id].buoi) || [];
               c.b = buois.includes(buoi) ? buoi : (buois.includes(c.b) ? c.b : (buois[0] || c.b));
-            } else if (id && /^(lop_hoc|pho_dem|phong_tro)$/.test(id)) {
-              c.id = id; if (buoi) c.b = buoi;
+            } else if (buoi && typeof KHO !== 'undefined' && KHO[c.id] && (KHO[c.id].buoi || []).includes(buoi)) {
+              c.b = buoi;
             }
           });
         }
@@ -1224,6 +1228,7 @@
           const epicScenes = ['chien_truong', 'vu_tru', 'cung_hac_am', 'dau_truong'];
           kb.canh.forEach((c, idx) => {
             if (c && /^(pho_dem|quan_mi|phong_tro|san_nha_que)$/.test(c.id)) {
+              if (Array.isArray(kb.bao)) kb.bao.push('Cảnh sử thi ' + (idx + 1) + ': đổi ' + c.id + '→' + epicScenes[idx % epicScenes.length]);
               c.id = epicScenes[idx % epicScenes.length];
               c.b = 'dem';
             }

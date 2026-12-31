@@ -9,7 +9,7 @@ import numpy as np
 O = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(O, '..', 'ke_chuyen'))
 from playwright.sync_api import sync_playwright
 # VSUB_SPEED_V2
-FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = int(os.environ.get('ANIME_FPS', '16')); KHUC = float(os.environ.get('GIAY_KHUC', '3'))
+FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = int(os.environ.get('ANIME_FPS', '24')); KHUC = float(os.environ.get('GIAY_KHUC', '3'))
 log = lambda *a: print(*a, flush=True)
 def mo(p):
     a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb']; mt = dict(os.environ); mesa = glob.glob('/usr/share/vulkan/icd.d/lvp_icd*.json')
@@ -51,11 +51,11 @@ def phan(tam, k):
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); a, c = d['moc'][k], d['moc'][k + 1]; ra = f'{tam}/hinh_{k:03d}.mp4'; t0 = time.time()
     with sync_playwright() as p:
         b, pg, loi = mo(p); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e])=>{dungKB(kb,d);ENV_=e}', [d['dai'], d['env']])
-        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '21', '-preset', 'ultrafast', ra + '.t.mp4'], stdin=subprocess.PIPE)
+        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', ra + '.t.mp4'], stdin=subprocess.PIPE)
         _B = 8
         for i0 in range(a, c, _B):
             _ts = [i / FPS for i in range(i0, min(c, i0 + _B))]
-            _imgs = pg.evaluate("ts=>ts.map(t=>veKB(t).toDataURL('image/jpeg',.84).split(',')[1])", _ts)
+            _imgs = pg.evaluate("ts=>ts.map(t=>veKB(t).toDataURL('image/jpeg',.90).split(',')[1])", _ts)
             for _b64 in _imgs:
                 f.stdin.write(base64.b64decode(_b64))
             nhip[:] = [time.time(), 60]
