@@ -19,7 +19,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libgl1 libegl1 libgles2
           pip install -q torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q diffusers==0.30.2 transformers==4.39.2 accelerate==0.28.0 huggingface_hub==0.30.2 numpy==1.26.4 mediapipe==0.10.14 librosa==0.10.2 einops==0.8.1
+          pip install -q diffusers==0.30.2 transformers==4.39.2 accelerate==0.28.0 huggingface_hub==0.30.2 numpy==1.26.4 mediapipe==0.10.21 librosa==0.10.2 einops==0.8.1
       - name: Nho mo hinh
         uses: actions/cache@v4
         with:
