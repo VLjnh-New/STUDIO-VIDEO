@@ -1,9 +1,25 @@
-/* VSUB_PRO_VFX_V4_VAULT */
-// Pro V4 Massive Warehouse: 18 Heroes/Villains/Roles + 14 3D Maps/Arenas + 8 3D Combat Poses + 16 Multi-Stage VFX + Impact Frames
+/* VSUB_PRO_VFX_V9_SCHOOL_NO_MAGIC */
+// Pro V8 Sakuga Studio: Yutapon 3D Debris Cubes + Itano Circus Corkscrews + True Hitstop Freeze + RGB Split + Manga SFX + Weather/Whip-Pan + Dynamic AI Auto-Vault (# VSUB_VAULT) + Ufotable Bloom + 18+ 3D Chars + 14+ 3D Maps + 8 Combat Poses + 16 Skills
 (function () {
   'use strict';
   if (window.__VSUB_PRO_VFX_V3__) return;
   window.__VSUB_PRO_VFX_V3__ = true;
+
+  function darkenHex(hex, factor) {
+    const h = String(hex || '').replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return '#181c28';
+    const f = typeof factor === 'number' ? factor : 0.48;
+    const r = Math.max(0, Math.min(255, Math.round(parseInt(h.slice(0, 2), 16) * f)));
+    const g = Math.max(0, Math.min(255, Math.round(parseInt(h.slice(2, 4), 16) * f)));
+    const b = Math.max(0, Math.min(255, Math.round(parseInt(h.slice(4, 6), 16) * f)));
+    return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  function hexToRgbStr(hex) {
+    const h = String(hex || '').replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return '56,189,248';
+    return parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16);
+  }
 
   const TAG_CLEAN_RE = /\[\s*(?:vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường|cười|thở dài|hắng giọng|hành động|hanh dong|skill\s*:[^\]]*)\s*\]/gi;
   const SKILL_RE = /\[\s*skill\s*:\s*([^\]]+)\]/gi;
@@ -49,6 +65,29 @@
     if (/(ma phap|phep thuat|phu phep|chuyen dich)/.test(t)) return { key: 'ma_phap', label: '', explicit: false };
     if (/(lao toi|toc do|chop mat|ap sat)/.test(t)) return { key: 'toc_do', label: '', explicit: false };
     if (/(ky xao|hoanh trang|man nhan|bung no|suc manh|chien dau|avengers|sieu anh hung)/.test(t)) return { key: 'hao_quang', label: '', explicit: false };
+    return null;
+  }
+
+  // === HỌC ĐƯỜNG NO-MAGIC: chỉ hành động vật lý đấm/né/đỡ/chạy/bước tới ===
+  let _VSUB_NO_MAGIC = false;
+  function _normVi(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  }
+  function detectSchoolNoMagic(rawText) {
+    const raw = String(rawText || '');
+    if (/#\s*VSUB_NO_MAGIC\s*:/i.test(raw)) return true;
+    const low = raw.toLowerCase();
+    const school = /(cổng trường|sân trường|học sinh|lớp học|lớp trưởng|giám thị|hẻm sau trường|bụi phố|quán nước trước cổng|cặp sách|học đường)/.test(low);
+    const magic = /(avengers|doctor doom|tu tiên|pháp sư|ma vương|siêu anh hùng|đa vũ trụ|kiếm sĩ|chiến trường đổ nát|cung điện hắc ám|cyberpunk)/.test(low);
+    return school && !magic;
+  }
+  function detectPhysicalAction(raw) {
+    const t = _normVi(String(raw || '').replace(/\|/g, ' '));
+    if (/(ne sang|nghieng nguoi ne|ne don|tranh don|lach nguoi|chi do, gat|do, gat va ne|gat va ne)/.test(t)) return 'dodge';
+    if (/(khoa.*co tay|do don|chan don|chup lay co ao|ghe sat tai|om co tay)/.test(t)) return 'block';
+    if (/(lao toi|lao vao|xong vao|vung nam dam|tung nam dam|dam thang|dam vao mat|danh nhau|xong vao het)/.test(t)) return 'punch';
+    if (/(lui lai|lui ve|buoc lui)/.test(t)) return 'retreat';
+    if (/(buoc vao|buoc ra|di vao|tien vao|chay toi|duoi theo|buoc toi|den gan|dua cho|gio cao|chi tay len|dung bat day|rut lui|khuat han)/.test(t)) return 'walk';
     return null;
   }
 
@@ -131,6 +170,18 @@
           hong: 0.60
         };
       };
+      // Né đòn học đường: nghiêng người lách sang một bên + bước né (không phép)
+      CUCHI['né đòn'] = (u) => {
+        const k = Math.sin(Math.min(1, u) * Math.PI);
+        return {
+          T: [-0.30, 0.40, 0.22, -0.8, -0.5, -0.1],
+          P: [0.26, 0.44, 0.28, 0.8, -0.5, -0.1],
+          than: [0.10 * k, -0.22 * k, -0.30 * k],
+          dau: [0.06 * k, -0.20 * k, -0.18 * k],
+          hz: 0.10 * k,
+          hong: 0.58
+        };
+      };
       // Kết ấn / Triệu hồi Lãnh Địa / Ma Pháp
       CUCHI['triệu hồi'] = (u) => {
         const lift = Math.min(1, u * 1.8);
@@ -146,10 +197,11 @@
       if (typeof CU_KHAC === 'object') {
         CU_KHAC['tung chiêu'] = ['bắn chưởng', 'tung skill', 'ra đòn', 'phóng năng lượng', 'đối chưởng'];
         CU_KHAC['vung kiếm'] = ['chém', 'rút kiếm', 'kiếm khí', 'liên hoàn trảm', 'tấn công'];
-        CU_KHAC['đấm'] = ['đấm nhau', 'đánh nhau', 'giao chiến', 'cận chiến', 'lao vào đánh'];
+        CU_KHAC['đấm'] = ['đấm nhau', 'đánh nhau', 'giao chiến', 'cận chiến', 'lao vào đánh', 'vung nắm đấm', 'tung nắm đấm', 'lao tới', 'xông vào', 'đấm thẳng'];
+        CU_KHAC['né đòn'] = ['né sang', 'né đòn', 'nghiêng người né', 'tránh đòn', 'lách người', 'lùi lại hai bước'];
         CU_KHAC['bay lên'] = ['lơ lửng', 'bay', 'giáng lâm', 'đáp xuống'];
         CU_KHAC['tụ khí'] = ['gồng sức', 'bộc phát', 'hào quang', 'biến hình', 'nổi giận'];
-        CU_KHAC['đỡ đòn'] = ['dựng khiên', 'phòng thủ', 'chặn đòn'];
+        CU_KHAC['đỡ đòn'] = ['dựng khiên', 'phòng thủ', 'chặn đòn', 'chỉ đỡ', 'đỡ, gạt', 'gạt và né', 'khóa cổ tay', 'khóa nhẹ cổ tay'];
         CU_KHAC['bị đánh'] = ['trúng đòn', 'văng ra', 'bật lùi', 'gục'];
         CU_KHAC['triệu hồi'] = ['kết ấn', 'lãnh địa', 'triển khai', 'ma pháp'];
       }
@@ -452,13 +504,41 @@
     window.aoCua = function (id) {
       const v = (typeof VAI !== 'undefined' && VAI[id]) || {};
       const k = v.aoK || '';
-      if (!/^(giap_doom|giap_hero|giap_sam|ao_tien|sat_thu|phap_su|giap_nu|cyborg|tan_the|zombie_boss|ma_ton|tien_nu|vest_vip|nu_vip|hoc_sinh_nam|hoc_sinh_nu|cong_an|dao_si)$/.test(k)) {
+      const isCustomVault = k.indexOf('vcustom_') === 0 && v.__vsubCustom;
+      if (!isCustomVault && !/^(giap_doom|giap_hero|giap_sam|ao_tien|sat_thu|phap_su|giap_nu|cyborg|tan_the|zombie_boss|ma_ton|tien_nu|vest_vip|nu_vip|hoc_sinh_nam|hoc_sinh_nu|cong_an|dao_si)$/.test(k)) {
         return _origAoCua(id);
       }
-      if (_PRO_AO[k]) return _PRO_AO[k];
+      const cacheKey = isCustomVault ? (k + '_' + (v.__vsubCustom.ao || '') + '_' + (v.__vsubCustom.ac || '')) : k;
+      if (_PRO_AO[cacheKey]) return _PRO_AO[cacheKey];
       const c = cvs(2048, 1024), g = c.getContext('2d');
       g.save();
-      if (k === 'giap_doom') {
+      if (isCustomVault) {
+        // Tự vẽ trang phục 3D 2048x1024 riêng cho nhân vật AI mới sáng tạo từ Kho Asset Vault!
+        const vc = v.__vsubCustom;
+        const baseCol = vc.ao || '#1e3a5f';
+        const darkCol = darkenHex(baseCol, 0.52);
+        const accCol = vc.ac || '#38bdf8';
+        const accRgb = hexToRgbStr(accCol);
+        g.fillStyle = baseCol; g.fillRect(0, 0, 2048, 1024);
+        // Áo khoác / mảng giáp ngực hai bên vai tạo độ khối sắc nét
+        g.fillStyle = darkCol;
+        g.fillRect(190, 90, 210, 610);
+        g.fillRect(624, 90, 210, 610);
+        // Viền chữ V phát sáng + họa tiết ngực phong cách anime hiện đại
+        g.strokeStyle = accCol; g.lineWidth = 26;
+        g.beginPath(); g.moveTo(290, 95); g.lineTo(512, 540); g.lineTo(734, 95); g.stroke();
+        // Lõi năng lượng / huy hiệu ngực phát sáng
+        const cg = g.createRadialGradient(512, 330, 8, 512, 330, 110);
+        cg.addColorStop(0, '#ffffff');
+        cg.addColorStop(0.35, accCol);
+        cg.addColorStop(1, 'rgba(' + accRgb + ',0)');
+        g.fillStyle = cg; g.beginPath(); g.arc(512, 330, 110, 0, 7); g.fill();
+        g.strokeStyle = accCol; g.lineWidth = 10;
+        g.beginPath(); g.arc(512, 330, 42, 0, 7); g.stroke();
+        // Thắt lưng + khóa nổi bật
+        g.fillStyle = '#0f172a'; g.fillRect(150, 690, 724, 94);
+        g.fillStyle = accCol; g.fillRect(454, 684, 116, 106);
+      } else if (k === 'giap_doom') {
         g.fillStyle = '#0c442b'; g.fillRect(0, 0, 2048, 1024);
         g.fillStyle = '#6f7c85'; g.beginPath(); g.roundRect(265, 165, 494, 525, 44); g.fill();
         g.strokeStyle = '#1b262c'; g.lineWidth = 14; g.stroke();
@@ -595,7 +675,7 @@
         g.fillStyle = '#111827'; g.fillRect(150, 690, 724, 96);
       }
       g.restore();
-      return _PRO_AO[k] = c;
+      return _PRO_AO[cacheKey] = c;
     };
   }
 
@@ -748,7 +828,8 @@
           L.hop(-5.2, 4.15, 7.6, 5.2, 4.6, 10.0, '#b91c1c');
         }
       };
-      NOI_.cong_truong = ['cong truong', 'cổng trường', 'san truong', 'sân trường', 'truong hoc', 'trường học', 'lop hoc', 'lớp học', 'hanh lang truong'];
+      NOI_.cong_truong = ['cong truong', 'cổng trường', 'san truong', 'sân trường', 'truong hoc', 'trường học', 'hanh lang truong'];
+      if (NOI_.lop_hoc) NOI_.lop_hoc = Array.from(new Set([...(NOI_.lop_hoc || []), 'lop hoc', 'lớp học', 'phong hoc', 'phòng học']));
 
       KHO.hem_toi = {
         ten: 'Hẻm Sau Trường / Kho Bãi Đêm', kenh: 'hanhdong', buoi: ['dem'], ngoaiTroi: 1, toi: 1,
@@ -766,7 +847,7 @@
           L.hop(-2.35, 3.1, 4.2, -1.6, 3.22, 4.45, '#fde047', 6);
         }
       };
-      NOI_.hem_toi = ['hem sau truong', 'hẻm sau trường', 'hem toi', 'hẻm tối', 'kho bai', 'kho bãi', 'nha kho', 'nhà kho', 'quan game', 'quán game', 'ngo hem'];
+      NOI_.hem_toi = ['hem sau truong', 'hẻm sau trường', 'hem toi', 'hẻm tối', 'kho bai', 'kho bãi', 'nha kho', 'nhà kho', 'quan game', 'quán game', 'ngo hem', 'ngo nho', 'ngõ nhỏ'];
 
       KHO.san_bong = {
         ten: 'Sân Bóng Đá Đêm', kenh: 'hanhdong', buoi: ['dem', 'chieu'], ngoaiTroi: 1, toi: 1,
@@ -910,6 +991,137 @@
   const _origVeKB = window.veKB;
   let _VSUB_ACTIVE_VFX = [];
 
+  function registerRuntimeVaultFromScript(rawText) {
+    // Đọc dòng `# VSUB_VAULT: {...}` (may.js bỏ qua dòng `#`) để tự động vẽ & đăng ký nhân vật/map 3D mới ngay lúc render!
+    try {
+      const lines = String(rawText || '').split(/\r?\n/);
+      for (const ln of lines) {
+        const tr = ln.trim();
+        if (!/^#\s*VSUB_VAULT\s*:/i.test(tr)) continue;
+        const jsonPart = tr.replace(/^#\s*VSUB_VAULT\s*:/i, '').trim();
+        if (!jsonPart) continue;
+        const payload = JSON.parse(jsonPart);
+        if (!payload || typeof payload !== 'object') continue;
+
+        if (typeof VAI === 'object' && Array.isArray(payload.chars)) {
+          for (const c of payload.chars) {
+            if (!c || !c.id) continue;
+            const cid = String(c.id);
+            const hair = c.hair || '#1e2230';
+            const da = c.da || '#fac299';
+            const ao = c.ao || '#1e3a5f';
+            const qu = c.qu || '#171c28';
+            const nu = c.nu ? 1 : 0;
+            const goi = Array.isArray(c.goi) && c.goi.length
+              ? c.goi.map(x => String(x || '').toLowerCase().trim()).filter(Boolean)
+              : [String(c.ten || cid).toLowerCase()];
+            VAI[cid] = {
+              ...(VAI[cid] || {}),
+              id: cid,
+              ten: String(c.ten || cid),
+              goi: goi,
+              nu: nu,
+              toc: Number.isFinite(c.toc) ? Math.abs(Math.floor(c.toc)) % 6 : (nu ? 2 : 0),
+              taydai: 1,
+              toc_: [hair, darkenHex(hair, 0.44)],
+              da: [da, darkenHex(da, 0.68)],
+              co: ['#d8dcdc', '#8a929e'],
+              ao: [ao, darkenHex(ao, 0.48)],
+              aoK: 'vcustom_' + cid,
+              __vsubCustom: c,
+              vay: Number(c.vay) > 0 ? Math.min(0.55, Number(c.vay)) : (nu ? 0.28 : 0),
+              quan: [qu, darkenHex(qu, 0.46)],
+              giay: [darkenHex(qu, 0.85), darkenHex(qu, 0.35)],
+              giong: String(c.giong || (nu ? 'Ngọc Huyền' : 'Hải Đăng')),
+              sc: Number.isFinite(c.sc) ? Math.max(0.92, Math.min(1.16, Number(c.sc))) : (nu ? 0.96 : 1.06),
+              mat: nu ? { nu: 1 } : undefined,
+            };
+          }
+        }
+
+        if (typeof KHO === 'object' && typeof NOI_ === 'object' && Array.isArray(payload.maps)) {
+          for (const m of payload.maps) {
+            if (!m || !m.id) continue;
+            const mid = String(m.id);
+            const sky = (m.sky === 'sang' || m.sky === 'chieu' || m.sky === 'dem') ? m.sky : 'dem';
+            const isOut = m.out !== 0 && m.out !== false ? 1 : 0;
+            const fl = m.fl || '#181d2a';
+            const wl = m.wl || '#283146';
+            const gl = m.gl || '#38bdf8';
+            const st = String(m.st || 'ruins').toLowerCase();
+            const rgb = hexToRgbStr(gl);
+            const goi = Array.isArray(m.goi) && m.goi.length
+              ? m.goi.map(x => String(x || '').toLowerCase().trim()).filter(Boolean)
+              : [String(m.ten || mid).toLowerCase()];
+
+            KHO[mid] = {
+              ten: String(m.ten || mid),
+              kenh: 'hanhdong',
+              buoi: [sky],
+              ngoaiTroi: isOut,
+              toi: sky === 'dem' ? 1 : 0,
+              den: [0.3, 3.8, 1.5],
+              sang: sky === 'sang' ? 2.3 : (sky === 'chieu' ? 2.1 : 1.85),
+              troi: isOut,
+              loc: sky,
+              nui: isOut && (st === 'ruins' || st === 'temple' || st === 'arena') ? 1 : 0,
+              cam: { y: 1.40, z: -1.0 },
+              hat: sky === 'dem' ? ['bui'] : [],
+              quang: [
+                [0.0, 2.5, 5.4, 2.8, rgb, 0.52],
+                [-2.0, 1.8, 4.4, 1.7, rgb, 0.36],
+              ],
+              dung(L) {
+                if (st === 'indoor') {
+                  if (typeof phongHop === 'function') phongHop(L, { x: 3.6, z: 6.8, h: 3.8, t: wl, s: fl, sm: 0 });
+                  else L.hop(-4.2, -0.1, -1, 4.2, 0, 8.5, fl);
+                  L.hop(-2.2, 0, 4.6, 2.2, 0.9, 5.5, darkenHex(wl, 0.72));
+                  L.hop(-2.25, 0.88, 4.58, 2.25, 0.95, 5.52, gl, 6);
+                  for (const z of [2.6, 5.0]) L.hop(-1.2, 3.55, z, 1.2, 3.65, z + 0.16, gl, 6);
+                } else if (st === 'city') {
+                  L.hop(-8, -0.1, -2, 8, 0, 14, fl);
+                  L.hop(-0.12, 0.01, -1, 0.12, 0.03, 12, gl, 6);
+                  for (const x of [-3.0, 3.0]) {
+                    L.hop(x - 0.9, 0, 3.2, x + 0.9, 5.2, 9.2, wl);
+                    L.hop(x - 0.92, 1.5, 3.6, x + 0.92, 1.64, 8.8, gl, 6);
+                    L.hop(x - 0.92, 3.1, 3.6, x + 0.92, 3.24, 8.8, gl, 6);
+                  }
+                } else if (st === 'temple') {
+                  L.tien(0, 0, 3.2, [[3.5, 0], [3.6, 0.22], [0, 0.22]], fl, 0, { n: 36 });
+                  L.tien(0, 0.225, 3.2, [[2.5, 0], [2.62, 0.025], [2.4, 0.025]], gl, 6, { n: 36 });
+                  for (const x of [-2.4, 2.4]) {
+                    L.hop(x - 0.28, 0.22, 4.8, x + 0.28, 3.8, 5.36, wl);
+                    L.hop(x - 0.10, 1.2, 4.75, x + 0.10, 3.0, 4.82, gl, 6);
+                  }
+                  L.hop(-2.8, 3.7, 4.65, 2.8, 4.1, 5.5, darkenHex(wl, 0.78));
+                } else if (st === 'arena') {
+                  L.tien(0, 0, 3.2, [[3.8, 0], [3.8, 0.16], [0, 0.16]], fl, 0, { n: 40 });
+                  L.tien(0, 0.165, 3.2, [[3.1, 0], [3.22, 0.025], [3.0, 0.025]], gl, 6, { n: 40 });
+                  for (let i = 0; i < 6; i++) {
+                    const a = -2.4 + i * 0.96, x = Math.sin(a) * 4.3, z = 3.2 + Math.cos(a) * 4.3;
+                    L.hop(x - 0.34, 0, z - 0.34, x + 0.34, 3.4, z + 0.34, wl);
+                    L.hop(x - 0.12, 2.6, z - 0.38, x + 0.12, 3.1, z + 0.38, gl, 6);
+                  }
+                } else {
+                  // ruins / fantasy default
+                  L.hop(-8, -0.2, -2, 8, 0, 14, fl);
+                  L.hop(-0.22, 0.01, 1.6, 0.22, 0.035, 10.2, gl, 6);
+                  for (const [x, z, h, w] of [[-2.5, 4.6, 3.4, 0.58], [2.6, 5.0, 2.9, 0.52], [-1.8, 7.4, 4.4, 0.72], [2.0, 7.8, 3.8, 0.65]]) {
+                    L.hop(x - w, 0, z - w, x + w, h, z + w, wl);
+                    L.hop(x - w * 0.25, 0.9, z - w - 0.04, x + w * 0.25, h - 0.5, z - w, gl, 6);
+                  }
+                }
+              }
+            };
+            NOI_[mid] = goi;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('[vsub_pro_vfx] vault header warn:', e);
+    }
+  }
+
   function normalizeScriptForEngine(rawText) {
     return String(rawText || '').split(/\r?\n/).map(line => {
       let s = line.trim();
@@ -932,8 +1144,36 @@
 
   if (typeof _origDocKB === 'function') {
     window.docKB = function (scriptText, opts) {
+      registerRuntimeVaultFromScript(scriptText);
       const normScript = normalizeScriptForEngine(scriptText);
+      _VSUB_NO_MAGIC = detectSchoolNoMagic(normScript);
+      window.__VSUB_NO_MAGIC = _VSUB_NO_MAGIC;
       const kb = _origDocKB(normScript, opts);
+      try {
+        // Chuyển cảnh theo đúng CẢNH: cho học đường (hẻm -> quán/phố đêm -> nhà -> lớp học bảng tiếng Việt)
+        if (_VSUB_NO_MAGIC && Array.isArray(kb.canh)) {
+          const blocks = [];
+          let curB = null;
+          for (const ln of normScript.split(/\r?\n/)) {
+            const mC = ln.trim().match(/^CẢNH\s*:\s*([^|]+?)(?:\|(.*))?$/i);
+            if (mC) { curB = { name: mC[1].trim().toLowerCase(), body: '' }; blocks.push(curB); }
+            else if (curB) curB.body += ' ' + ln.toLowerCase();
+          }
+          kb.canh.forEach((c, idx) => {
+            const b = blocks[Math.min(idx, blocks.length - 1)];
+            if (!c || !b) return;
+            let id = '', buoi = '';
+            if (/lớp học|phòng học/.test(b.name)) { id = 'lop_hoc'; buoi = 'sang'; }
+            else if (/phòng khách|phòng ngủ|nhà mình|phòng trọ/.test(b.name)) { id = 'phong_tro'; buoi = 'dem'; }
+            else if (/cổng trường|sân trường/.test(b.name)) { id = 'cong_truong'; buoi = 'sang'; }
+            else if (/quán/.test(b.body) && /(camera|chủ quán|chị hằng)/.test(b.body)) { id = 'pho_dem'; buoi = 'dem'; }
+            else if (/hẻm|phố|quán/.test(b.name + ' ' + b.body)) { id = 'hem_toi'; buoi = 'dem'; }
+            if (id && (typeof KHO === 'undefined' || KHO[id] || /^(lop_hoc|pho_dem|phong_tro)$/.test(id))) {
+              c.id = id; if (buoi) c.b = buoi;
+            }
+          });
+        }
+      } catch (_) {}
       try {
         const lowAll = normScript.toLowerCase();
         // Chỉ ép cảnh sử thi cho truyện Siêu Anh Hùng / Tu Tiên / Tận Thế / Đa Vũ Trụ (KHÔNG phá cảnh Học Đường / Tổng Tài!)
@@ -953,6 +1193,68 @@
     };
   }
 
+  function spliceActionShots(tl, ci, t0, t1, casterName, oppName, skKey) {
+    // Chia shot hiện tại thành chuỗi 3 góc máy điện ảnh thật (Anime Cut-in 'tia'/'can' -> Chạy lao góc rộng 'rong' -> Va chạm/Văng lùi 'nhom'/'can')!
+    if (!tl || !Array.isArray(tl.shots) || t1 - t0 < 1.05) return;
+    const isDashSkill = /^(toc_do|kiem_khi|lien_hoan_tram|sam_set|lua_rong|vu_no|doi_chuong|nang_luong)$/.test(skKey);
+    const tCut1 = t0 + (t1 - t0) * 0.28;
+    const tCut2 = t0 + (t1 - t0) * 0.68;
+    const nextShots = [];
+    for (const s of tl.shots) {
+      if (
+        s.ci !== ci ||
+        !/^(rong|trung|can|nhom)$/.test(s.k) ||
+        s.t1 <= t0 + 0.05 ||
+        s.t0 >= t1 - 0.05
+      ) {
+        nextShots.push(s);
+        continue;
+      }
+      // Phần trước skill
+      if (s.t0 < t0 - 0.04) nextShots.push({ ...s, t1: t0 });
+      const segA = Math.max(s.t0, t0);
+      const segB = Math.min(s.t1, t1);
+      if (segB - segA >= 0.85) {
+        const m1 = Math.min(segB - 0.45, Math.max(segA + 0.30, tCut1));
+        const m2 = Math.min(segB - 0.22, Math.max(m1 + 0.32, tCut2));
+        // Nhịp 1: Cut-in cận mặt tụ lực (dùng 'tia' starburst sẵn có của may.js cho chiêu mạnh, 'can' cho tốc độ/khiên)
+        nextShots.push({
+          ...s,
+          t0: segA,
+          t1: m1,
+          k: /^(toc_do|khien|bong_toi)$/.test(skKey) ? 'can' : 'tia',
+          ai: casterName ? [casterName] : s.ai,
+        });
+        // Nhịp 2: Chuyển cảnh sang góc rộng 'rong' để máy quay BÁM THEO nhân vật CHẠY LAO THẬT trong 3D!
+        nextShots.push({
+          ...s,
+          t0: m1,
+          t1: m2,
+          k: isDashSkill ? 'rong' : 'nhom',
+          ai: casterName && oppName ? [casterName, oppName] : (casterName ? [casterName] : s.ai),
+        });
+        // Nhịp 3: Chuyển góc va chạm / đánh văng đối thủ!
+        nextShots.push({
+          ...s,
+          t0: m2,
+          t1: segB,
+          k: oppName ? 'nhom' : 'can',
+          ai: oppName ? [oppName, ...(casterName ? [casterName] : [])] : (casterName ? [casterName] : s.ai),
+        });
+      } else {
+        nextShots.push({ ...s, t0: segA, t1: segB, k: isDashSkill ? 'rong' : 'can', ai: casterName ? [casterName] : s.ai });
+      }
+      // Phần sau skill
+      if (s.t1 > t1 + 0.04) nextShots.push({ ...s, t0: t1 });
+    }
+    nextShots.forEach((sh, idx) => {
+      sh.i = idx;
+      sh.co = sh.k === 'ket' ? 'chu' : sh.k;
+      sh.x0 = (sh.k !== 'rong' && sh.k !== 'xoay') ? 0 : (idx % 2 ? -1 : 1);
+    });
+    tl.shots = nextShots;
+  }
+
   if (typeof _origDungKB === 'function') {
     window.dungKB = function (kb, dai) {
       const tl = _origDungKB(kb, dai) || (typeof TL_ !== 'undefined' ? TL_ : null);
@@ -963,24 +1265,149 @@
           if (!p || typeof p.s !== 'string') continue;
           // QUAN TRỌNG: PHAN() của may.js chèn '|' vào giữa `[SKILL: tốc|độ]` -> phải đổi '|' thành khoảng trắng trước khi bắt tag!
           const flat = p.s.replace(/\|/g, ' ');
-          const sk = autoDetectSkillFromLine(flat);
-          if (sk) {
-            const ev = { t0: p.t0, t1: Math.max(p.t1, p.t0 + 2.4), key: sk.key, label: sk.label, explicit: sk.explicit };
-            vfxList.push(ev);
-            // Tự động gắn động tác 3D chiến đấu cho nhân vật trong cảnh tại mốc p.t0!
+          const sk = _VSUB_NO_MAGIC ? null : autoDetectSkillFromLine(flat);
+          const phys = _VSUB_NO_MAGIC ? detectPhysicalAction(flat) : null;
+          if (phys) {
             try {
-              const scene = (tl.canh || []).find(c => p.t0 >= c.t0 - 0.1 && p.t0 <= c.t1 + 0.1);
-              if (scene && scene.P) {
-                const chars = Object.values(scene.P);
-                const pose = SKILL_TO_POSE[sk.key] || 'tung chiêu';
-                chars.forEach((ch, ci) => {
-                  if (!ch || !Array.isArray(ch.ev)) return;
-                  const act = ci === 0 ? pose : (sk.key === 'doi_chuong' ? 'tung chiêu' : (ci % 2 === 1 ? 'đỡ đòn' : 'tụ khí'));
-                  ch.ev.push({ t: Math.max(scene.t0, p.t0 - 0.12), cu: [act], cat: 0 });
-                  ch.ev.sort((a, b) => a.t - b.t);
-                });
+              const sceneIdxP = (tl.canh || []).findIndex(c => p.t0 >= c.t0 - 0.1 && p.t0 <= c.t1 + 0.1);
+              const sceneP = sceneIdxP >= 0 ? tl.canh[sceneIdxP] : null;
+              if (sceneP && sceneP.P) {
+                const entriesP = Object.entries(sceneP.P).filter(([, ch]) => ch && Array.isArray(ch.ev));
+                const flatLow = flat.toLowerCase();
+                const mentioned = entriesP
+                  .map(([nm, ch]) => ({ nm, ch, at: flatLow.indexOf(nm.toLowerCase()) }))
+                  .filter(x => x.at >= 0).sort((a, b) => a.at - b.at);
+                const actor = mentioned[0] || (entriesP[0] ? { nm: entriesP[0][0], ch: entriesP[0][1] } : null);
+                const target = mentioned[1] || entriesP.map(([nm, ch]) => ({ nm, ch })).find(x => actor && x.nm !== actor.nm) || null;
+                if (actor) {
+                  const t0P = Math.max(sceneP.t0 + 0.10, p.t0);
+                  const t1P = Math.min(sceneP.t1 - 0.10, Math.max(p.t1, t0P + 1.2));
+                  const durP = Math.max(0.5, t1P - t0P);
+                  const aX = (actor.ch.cho && typeof actor.ch.cho.x === 'number') ? actor.ch.cho.x : -0.8;
+                  const bX = (target && target.ch.cho && typeof target.ch.cho.x === 'number') ? target.ch.cho.x : (aX < 0 ? 1.0 : -1.0);
+                  const dirP = bX >= aX ? 1 : -1;
+                  const poseP = phys === 'punch' ? 'đấm' : phys === 'dodge' ? 'né đòn' : phys === 'block' ? 'đỡ đòn' : null;
+                  let toX = aX;
+                  if (phys === 'punch' || phys === 'walk') toX = Math.max(-1.75, Math.min(1.75, bX - dirP * 0.58));
+                  else if (phys === 'dodge' || phys === 'retreat') toX = Math.max(-1.85, Math.min(1.85, aX - dirP * 0.72));
+                  else if (phys === 'block') toX = Math.max(-1.75, Math.min(1.75, aX + dirP * 0.30));
+                  if (Array.isArray(actor.ch.di) && Math.abs(toX - aX) >= 0.22) {
+                    actor.ch.di.push({ t: t0P + durP * 0.12, d: Math.max(0.35, Math.min(0.95, durP * 0.45)), x0: aX, x1: toX, chay: (phys === 'punch' || phys === 'dodge') ? 1 : 0, het: t1P });
+                    actor.ch.di.sort((a, b) => a.t - b.t);
+                  }
+                  if (poseP) { actor.ch.ev.push({ t: t0P + durP * 0.38, cu: [poseP], cat: 1 }); actor.ch.ev.sort((a, b) => a.t - b.t); }
+                  if (target && phys === 'punch') {
+                    target.ch.ev.push({ t: t0P + durP * 0.45, cu: ['né đòn'], cat: 1 });
+                    target.ch.ev.sort((a, b) => a.t - b.t);
+                  }
+                  if (sceneIdxP >= 0 && t1P - t0P >= 1.05) {
+                    spliceActionShots(tl, sceneIdxP, t0P, t1P, actor.nm, target ? target.nm : '', phys === 'punch' ? 'toc_do' : 'khien');
+                  }
+                }
               }
             } catch (_) {}
+          }
+          if (sk) {
+            // Chặn tuyệt đối VFX tràn sang cảnh sau: khóa chặt [t0, t1] nằm trọn trong khung cảnh hiện tại (trước hopDen fade-out!)
+            const sceneIdx = (tl.canh || []).findIndex(c => p.t0 >= c.t0 - 0.1 && p.t0 <= c.t1 + 0.1);
+            const scene = sceneIdx >= 0 ? tl.canh[sceneIdx] : null;
+            const minT0 = scene ? (scene.t0 + 0.16) : p.t0;
+            const maxT1 = scene ? (scene.t1 - 0.16) : Math.max(p.t1, p.t0 + 2.2);
+            const clampedT0 = Math.max(minT0, p.t0);
+            const clampedT1 = Math.max(clampedT0 + 0.35, Math.min(maxT1, Math.max(p.t1 - 0.04, clampedT0 + 2.0)));
+            let anchorX = 0.5;
+            if (clampedT1 > clampedT0 + 0.18) {
+              // CHOREOGRAPHY 3 NHỊP THẬT TRONG 3D:
+              // 1) Tụ lực cut-in -> 2) Nhân vật CHẠY LAO THẬT (ch.di chay:1) băng qua sân khấu 3D -> 3) Đánh trúng + Đối thủ VĂNG LÙI THẬT (opp.di + 'bị đánh')!
+              let casterName = '';
+              let oppName = '';
+              try {
+                if (scene && scene.P) {
+                  const entries = Object.entries(scene.P).filter(([, ch]) => ch && Array.isArray(ch.ev));
+                  const chars = entries.map(([nm, ch]) => ({ nm, ch }));
+                  if (chars.length) {
+                    const casterObj = chars[0];
+                    const oppObj = chars.length > 1 ? chars[1] : null;
+                    casterName = casterObj.nm;
+                    oppName = oppObj ? oppObj.nm : '';
+                    const caster = casterObj.ch;
+                    const opp = oppObj ? oppObj.ch : null;
+                    const dur = clampedT1 - clampedT0;
+                    const tDash = clampedT0 + dur * 0.24;
+                    const tHit = clampedT0 + dur * 0.62;
+                    const pose = SKILL_TO_POSE[sk.key] || 'tung chiêu';
+                    const cX = (caster.cho && typeof caster.cho.x === 'number') ? caster.cho.x : -0.8;
+                    const oX = (opp && opp.cho && typeof opp.cho.x === 'number') ? opp.cho.x : (cX < 0 ? 1.15 : -1.15);
+                    const dir = oX >= cX ? 1 : -1;
+                    anchorX = oX < -0.15 ? 0.38 : (oX > 0.15 ? 0.62 : 0.5);
+
+                    // Nhịp 1: Tụ lực chuẩn bị lao
+                    caster.ev.push({ t: Math.max(scene.t0, clampedT0 - 0.06), cu: ['tụ khí'], cat: 0 });
+
+                    // Nhịp 2: CHẠY LAO TỐC ĐỘ CAO THẬT TRONG KHÔNG GIAN 3D (`chay: 1` -> chân chạy tay đánh băng qua khung hình!)
+                    if (/^(toc_do|kiem_khi|lien_hoan_tram|sam_set|lua_rong|vu_no)$/.test(sk.key) && Array.isArray(caster.di)) {
+                      const dashFrom = Math.max(-1.85, Math.min(1.85, cX - dir * 0.55));
+                      const dashTo = opp
+                        ? Math.max(-1.75, Math.min(1.75, oX - dir * 0.52))
+                        : Math.max(-1.75, Math.min(1.75, cX + dir * 1.65));
+                      if (Math.abs(dashTo - dashFrom) >= 0.35) {
+                        caster.di.push({
+                          t: tDash,
+                          d: Math.max(0.32, Math.min(0.85, dur * 0.42)),
+                          x0: dashFrom,
+                          x1: dashTo,
+                          chay: 1,
+                          het: clampedT1,
+                        });
+                        caster.di.sort((a, b) => a.t - b.t);
+                      }
+                    }
+
+                    // Nhịp 3: Ra đòn chí mạng tại điểm tiếp xúc
+                    caster.ev.push({ t: tHit, cu: [pose], cat: 1 });
+                    caster.ev.sort((a, b) => a.t - b.t);
+
+                    // Đối thủ đỡ đòn rồi BỊ ĐÁNH VĂNG LÙI THẬT TRONG 3D!
+                    if (opp) {
+                      const oppStartAct = sk.key === 'doi_chuong' ? 'tung chiêu' : 'đỡ đòn';
+                      opp.ev.push({ t: tDash, cu: [oppStartAct], cat: 0 });
+                      if (sk.key !== 'doi_chuong' && sk.key !== 'khien') {
+                        opp.ev.push({ t: tHit + 0.04, cu: ['bị đánh'], cat: 1 });
+                        if (Array.isArray(opp.di)) {
+                          const knockTo = Math.max(-1.90, Math.min(1.90, oX + dir * 0.85));
+                          if (Math.abs(knockTo - oX) >= 0.25) {
+                            opp.di.push({
+                              t: tHit + 0.04,
+                              d: Math.max(0.28, Math.min(0.55, dur * 0.30)),
+                              x0: oX,
+                              x1: knockTo,
+                              chay: 0,
+                              het: clampedT1,
+                            });
+                            opp.di.sort((a, b) => a.t - b.t);
+                          }
+                        }
+                      }
+                      opp.ev.sort((a, b) => a.t - b.t);
+                    }
+                  }
+                }
+                // Cắt 3 góc máy điện ảnh (Cut-in 'tia'/'can' -> Góc rộng bám chạy 'rong' -> Góc va chạm 'nhom')!
+                if (sceneIdx >= 0 && sk.explicit) {
+                  spliceActionShots(tl, sceneIdx, clampedT0, clampedT1, casterName, oppName, sk.key);
+                }
+              } catch (_) {}
+              vfxList.push({
+                t0: clampedT0,
+                t1: clampedT1,
+                sceneId: scene ? scene.id : '',
+                anchorX,
+                isDash: /^(toc_do|kiem_khi|lien_hoan_tram|sam_set|lua_rong|vu_no)$/.test(sk.key),
+                key: sk.key,
+                label: sk.label,
+                explicit: sk.explicit,
+              });
+            }
           }
           // Gỡ sạch thẻ kể cả khi bị PHAN() cắt dòng bằng '|' ở giữa (vd `[SKILL: tốc|độ]`)!
           const strippedWhole = p.s.replace(/\[[^\]]*\]/g, m => {
@@ -1009,11 +1436,147 @@
   }
 
   // =========================================================================
-  // 5. SAKUGA VFX RENDERER V3 (16 SKILLS + IMPACT FRAMES + RGB SPLIT + CINEMA BARS)
+  // 5. SAKUGA VFX RENDERER V8 (YUTAPON 3D CUBES + ITANO CIRCUS + HITSTOP + MANGA SFX + 16 SKILLS)
   // =========================================================================
   function randSeed(n) {
     const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
     return x - Math.floor(x);
+  }
+
+  // 3D Cel-Shaded Yutapon Debris Polyhedra (học từ finktheartist/sakuga-vfx — 100% deterministic cho 20 máy song song!)
+  const _YUTA_CUBE = {
+    v: [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
+    f: [[0,1,2,3],[4,7,6,5],[0,4,5,1],[2,6,7,3],[0,3,7,4],[1,5,6,2]],
+  };
+  const _YUTA_PYR = {
+    v: [[0.06,-1.25,0.04],[-0.98,0.72,-0.92],[0.96,0.72,-0.92],[0.96,0.72,0.94],[-0.98,0.72,0.94]],
+    f: [[1,4,3,2],[0,1,2],[0,2,3],[0,3,4],[0,4,1]],
+  };
+  function _rot3(v, rx, ry, rz) {
+    let [x, y, z] = v;
+    let c = Math.cos(rx), s = Math.sin(rx); [y, z] = [y * c - z * s, y * s + z * c];
+    c = Math.cos(ry); s = Math.sin(ry); [x, z] = [x * c + z * s, -x * s + z * c];
+    c = Math.cos(rz); s = Math.sin(rz); [x, y] = [x * c - y * s, x * s + y * c];
+    return [x, y, z];
+  }
+  function _drawPoly3D(g, px, py, mesh, sc, rot, cols) {
+    const tv = mesh.v.map(([vx, vy, vz]) => _rot3([vx * sc, vy * sc * 0.9, vz * sc], rot[0], rot[1], rot[2]));
+    const pv = tv.map(([vx, vy, vz]) => {
+      const f = 360 / Math.max(80, 360 - vz);
+      return [px + vx * f, py + vy * f];
+    });
+    const vis = [];
+    for (const idx of mesh.f) {
+      const p0 = tv[idx[0]], p1 = tv[idx[1]], p2 = tv[idx[2]];
+      let cx = 0, cy = 0, cz = 0;
+      for (const ii of idx) { cx += tv[ii][0]; cy += tv[ii][1]; cz += tv[ii][2]; }
+      cx /= idx.length; cy /= idx.length; cz /= idx.length;
+      const e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+      const e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+      let nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0];
+      const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+      if (nx * cx + ny * cy + nz * cz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      if (nz <= 0.04) continue;
+      vis.push({ idx, zAvg: cz, lum: nx * -0.52 + ny * -0.68 + nz * 0.52 });
+    }
+    vis.sort((a, b) => a.zAvg - b.zAvg);
+    g.save(); g.lineJoin = 'round'; g.lineWidth = 3.2; g.strokeStyle = '#090b12';
+    for (const f of vis) {
+      g.beginPath();
+      f.idx.forEach((ii, q) => g[q ? 'lineTo' : 'moveTo'](pv[ii][0], pv[ii][1]));
+      g.closePath();
+      g.fillStyle = f.lum > 0.28 ? cols[0] : (f.lum < -0.15 ? cols[2] : cols[1]);
+      g.fill(); g.stroke();
+    }
+    g.restore();
+  }
+  function drawYutaponDebris(g, cx, cy, p, t, key) {
+    // Khối đá/mảnh vỡ 3D cel-shaded xoay "on twos" (12fps cảm giác sakuga Nhật Bản!)
+    const qt = Math.floor(t * 12) / 12;
+    const cols = key === 'lua_rong' || key === 'vu_no'
+      ? ['#fde68a', '#f97316', '#7c2d12']
+      : key === 'sam_set' || key === 'kiem_khi' || key === 'lien_hoan_tram'
+        ? ['#e0f2fe', '#38bdf8', '#1e3a8a']
+        : ['#e2e8f0', '#64748b', '#1e293b'];
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI * 0.92 + randSeed(i * 19 + 3) * Math.PI * 0.84;
+      const spd = 280 + randSeed(i * 31 + 7) * 560;
+      const dt = Math.max(0, p - 0.05) * 1.45;
+      if (dt <= 0 || dt > 1.25) continue;
+      const px = cx + Math.cos(a) * spd * dt;
+      const py = cy + 120 + Math.sin(a) * spd * dt + 480 * dt * dt;
+      const sc = (18 + randSeed(i * 43) * 26) * Math.min(1, dt * 8) * Math.max(0, 1 - dt * 0.78);
+      if (sc < 4) continue;
+      const mesh = i % 3 === 0 ? _YUTA_PYR : _YUTA_CUBE;
+      _drawPoly3D(g, px, py, mesh, sc, [
+        randSeed(i * 7) * 6 + qt * (3.5 + (i % 4)),
+        randSeed(i * 11) * 6 + qt * (-4.2 + (i % 3)),
+        randSeed(i * 13) * 6 + qt * 2.8,
+      ], cols);
+    }
+  }
+  function drawItanoCircus(g, W, H, cx, cy, p, t, key) {
+    // Vệt năng lượng xoắn ốc Itano Circus lao hội tụ vào tâm nổ!
+    const colA = key === 'lua_rong' ? '#fb923c' : (key === 'doi_chuong' ? '#34d399' : '#38bdf8');
+    const colB = key === 'sao_bang' ? '#c084fc' : '#fef08a';
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const startX = i % 2 === 0 ? -40 : W + 40;
+      const startY = H * (0.14 + (i / 8) * 0.68);
+      const prog = Math.min(1, p * 1.85 - (i % 4) * 0.06);
+      if (prog <= 0.02) continue;
+      const head = prog, tail = Math.max(0, prog - 0.34);
+      g.beginPath();
+      for (let s = 0; s <= 14; s++) {
+        const u = tail + (head - tail) * (s / 14);
+        const bx = startX + (cx - startX) * u;
+        const by = startY + (cy - startY) * u;
+        const wave = Math.sin(u * 13 + i * 1.7 + t * 8) * (1 - u) * 145;
+        const wx = bx + Math.cos(u * 9 + i) * (1 - u) * 60;
+        const wy = by + wave;
+        if (s === 0) g.moveTo(wx, wy); else g.lineTo(wx, wy);
+      }
+      g.strokeStyle = i % 2 ? colA : colB; g.lineWidth = 14; g.stroke();
+      g.strokeStyle = '#ffffff'; g.lineWidth = 4.5; g.stroke();
+    }
+    g.restore();
+  }
+  const _MANGA_SFX_MAP = {
+    vu_no: ['BÙM!!', '#fef08a', '#dc2626'],
+    doi_chuong: ['ẦM!!', '#6ee7b7', '#0284c7'],
+    lien_hoan_tram: ['XOẸT!!', '#e0f2fe', '#7c3aed'],
+    kiem_khi: ['XOẸT!!', '#a7f3d0', '#0284c7'],
+    sam_set: ['ĐOÀNG!!', '#fef08a', '#2563eb'],
+    lua_rong: ['RẦM!!', '#fde047', '#ea580c'],
+    lanh_dia: ['OÀM!!', '#f43f5e', '#4c1d95'],
+    toc_do: ['VÙ!!', '#ffffff', '#0ea5e9'],
+    khien: ['KENG!!', '#bae6fd', '#0369a1'],
+    sao_bang: ['RẦM!!', '#e9d5ff', '#7e22ce'],
+    nang_luong: ['CHÍU!!', '#a7f3d0', '#059669'],
+  };
+  function drawMangaSfx(g, W, H, p, key) {
+    const cfg = _MANGA_SFX_MAP[key];
+    if (!cfg || p < 0.06 || p > 0.62) return;
+    const u = Math.min(1, (p - 0.06) / 0.16);
+    const backScale = 1 + 2.2 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2);
+    const fade = p > 0.44 ? Math.max(0, 1 - (p - 0.44) / 0.18) : 1;
+    const ang = (key === 'kiem_khi' || key === 'lien_hoan_tram') ? -0.18 : 0.14;
+    const px = W * (ang < 0 ? 0.74 : 0.28), py = H * 0.30;
+    g.save();
+    g.globalAlpha = fade * 0.96;
+    g.translate(px, py);
+    g.rotate(ang);
+    g.scale(Math.max(0.2, backScale), Math.max(0.2, backScale));
+    g.font = '900 108px "Impact", "Arial Black", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round';
+    g.strokeStyle = '#090b12'; g.lineWidth = 22; g.strokeText(cfg[0], 6, 8);
+    g.strokeStyle = cfg[2]; g.lineWidth = 11; g.strokeText(cfg[0], 0, 0);
+    g.fillStyle = cfg[1]; g.fillText(cfg[0], 0, 0);
+    g.restore();
   }
 
   function drawFractalBolt(g, x1, y1, x2, y2, depth, seed, width, glowColor) {
@@ -1036,13 +1599,20 @@
   }
 
   function drawImpactFrame(g, W, H, t, intensity) {
-    // Anime Sakuga Impact Frame (Chớp đen-trắng tương phản cực mạnh trong 0.09s đầu đòn chí mạng!)
+    // Anime Sakuga Impact Frame (Chớp âm bản difference + đen-trắng tương phản cực mạnh trong 0.09s đầu đòn chí mạng!)
     g.save();
-    g.fillStyle = intensity > 0.5 ? '#05050a' : '#f8fafc';
-    g.globalAlpha = 0.78;
-    g.fillRect(0, 0, W, H);
+    if (intensity < 0.45) {
+      g.globalCompositeOperation = 'difference';
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, W, H);
+    } else {
+      g.fillStyle = '#05050a';
+      g.globalAlpha = 0.80;
+      g.fillRect(0, 0, W, H);
+    }
+    g.globalCompositeOperation = 'source-over';
     const cx = W * 0.5, cy = H * 0.48;
-    const strokeCol = intensity > 0.5 ? '#ffffff' : '#05050a';
+    const strokeCol = intensity < 0.45 ? '#05050a' : '#ffffff';
     g.strokeStyle = strokeCol;
     for (let i = 0; i < 64; i++) {
       const a = (i / 64) * Math.PI * 2 + randSeed(i * 11) * 0.06;
@@ -1062,12 +1632,38 @@
     const env = Math.sin(Math.min(1, p * 4.5) * Math.PI * 0.5) * Math.sin(Math.min(1, (1 - p) * 3.5) * Math.PI * 0.5);
     if (env <= 0.01) return;
 
-    const cx = W * 0.5, cy = H * 0.48;
+    const cx = W * (typeof ev.anchorX === 'number' ? ev.anchorX : 0.5), cy = H * 0.46;
     const key = ev.key;
+    const hitP = ev.isDash ? 0.60 : 0.26;
 
-    // Impact Frame 2 khung hình cho các chiêu chí mạng!
-    if (/^(vu_no|lien_hoan_tram|doi_chuong|sam_set|kiem_khi)$/.test(key) && p >= 0.06 && p <= 0.12) {
-      drawImpactFrame(g, W, H, t, (p - 0.06) / 0.06);
+    // Nhịp 1 (tụ lực cut-in) & Nhịp 2 (đang chạy lao thật trong 3D): chỉ vẽ vệt tốc độ gọn rìa màn hình để THẤY RÕ nhân vật đang chạy tới, KHÔNG che mặt/người!
+    if (ev.isDash && p < hitP - 0.02) {
+      g.save();
+      g.globalCompositeOperation = 'screen';
+      const tick = Math.floor(t * 20);
+      if (p >= 0.24) {
+        // Vệt gió tốc độ chạy ngang theo nhịp sprint 3D
+        for (let i = 0; i < 24; i++) {
+          const ly = H * (0.15 + randSeed(i * 19 + tick) * 0.62);
+          const lx = ((randSeed(i * 37) * W - t * 2400) % W + W) % W;
+          const len = 160 + randSeed(i * 11) * 260;
+          g.strokeStyle = i % 3 ? 'rgba(255,255,255,0.42)' : 'rgba(56,189,248,0.52)';
+          g.lineWidth = 3 + randSeed(i * 5) * 4;
+          g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + len, ly); g.stroke();
+        }
+      }
+      g.restore();
+      if (ev.label && p >= 0.04 && p < 0.55 && typeof chuVien === 'function') {
+        g.save(); g.globalAlpha = Math.min(1, env);
+        chuVien(g, '⚡ ' + ev.label.toUpperCase(), W / 2, 235, 44, '#6ee7b7', 900);
+        g.restore();
+      }
+      return;
+    }
+
+    // Impact Frame 2 khung hình ĐÚNG KHOẢNH KHẮC ĐÒN CHẠM MỤC TIÊU (hitP)!
+    if (/^(vu_no|lien_hoan_tram|doi_chuong|sam_set|kiem_khi|lua_rong)$/.test(key) && p >= hitP && p <= hitP + 0.065) {
+      drawImpactFrame(g, W, H, t, (p - hitP) / 0.065);
     }
 
     g.save();
@@ -1322,45 +1918,295 @@
     }
     g.restore();
 
-    // Thanh điện ảnh (Cinema Letterbox Bars) mượt khi tung tuyệt kỹ explicit!
+    // Yutapon 3D Debris Cubes + Itano Circus Corkscrews + Manga Onomatopoeia SFX bùng nổ ĐÚNG lúc chạm đòn (p >= hitP)!
+    const impactP = Math.max(0, Math.min(1, (p - hitP) / Math.max(0.25, 1 - hitP)));
+    if (/^(vu_no|doi_chuong|sam_set|lua_rong|kiem_khi|lien_hoan_tram|sao_bang)$/.test(key) && p >= hitP) {
+      drawYutaponDebris(g, cx, cy, impactP, t, key);
+    }
+    if (/^(doi_chuong|sao_bang|nang_luong|lua_rong)$/.test(key) && p >= hitP - 0.12) {
+      drawItanoCircus(g, W, H, cx, cy, impactP, t, key);
+    }
+    if (ev.explicit && p >= hitP) {
+      drawMangaSfx(g, W, H, impactP, key);
+    }
+
+    // Thanh điện ảnh (Cinema Letterbox Bars) mượt — chỉ phủ phần rìa trên/dưới, KHÔNG che phụ đề ở y=1560!
     if (ev.explicit) {
-      const barH = Math.round(68 * env);
+      const barH = Math.round(54 * env);
       g.save();
-      g.fillStyle = 'rgba(4, 6, 14, 0.88)';
+      g.fillStyle = 'rgba(4, 6, 14, 0.84)';
       g.fillRect(0, 0, W, barH);
       g.fillRect(0, H - barH, W, barH);
       g.restore();
     }
-    // Tên tuyệt kỹ phong cách anime góc trên
-    if (ev.label && p < 0.78 && typeof chuVien === 'function') {
+    // Tên tuyệt kỹ gọn sắc nét phía trên (tự ẩn sớm trước chuyển cảnh)
+    if (ev.label && p >= 0.04 && p < 0.68 && typeof chuVien === 'function') {
       g.save();
       g.globalAlpha = Math.min(1, env);
-      chuVien(g, '⚡ ' + ev.label.toUpperCase(), W / 2, 275, 50, '#6ee7b7', 900);
+      chuVien(g, '⚡ ' + ev.label.toUpperCase(), W / 2, 235, 44, '#6ee7b7', 900);
       g.restore();
     }
   }
 
+  // =========================================================================
+  // 6. PRO V6 CINEMA POST-PROCESSING (UFOTABLE BLOOM + GOD RAYS + LUT + VIGNETTE + EMBERS)
+  // =========================================================================
+  let _BLOOM_CVS = null;
+  let _BLOOM_CTX = null;
+  function getBloomBuffer(w, h) {
+    const bw = Math.max(2, Math.floor(w / 2)), bh = Math.max(2, Math.floor(h / 2));
+    if (!_BLOOM_CVS || _BLOOM_CVS.width !== bw || _BLOOM_CVS.height !== bh) {
+      if (typeof document !== 'undefined' && document.createElement) {
+        _BLOOM_CVS = document.createElement('canvas');
+        _BLOOM_CVS.width = bw; _BLOOM_CVS.height = bh;
+        _BLOOM_CTX = _BLOOM_CVS.getContext('2d');
+      } else if (typeof cvs === 'function') {
+        _BLOOM_CVS = cvs(bw, bh);
+        _BLOOM_CTX = _BLOOM_CVS.getContext('2d');
+      }
+    }
+    return _BLOOM_CVS ? { c: _BLOOM_CVS, g: _BLOOM_CTX, w: bw, h: bh } : null;
+  }
+
+  function drawCinemaPostPass(g, canvas, W, H, t, sceneId, sceneAge, hasActiveVfx, hasHeavyVfx) {
+    const sid = String(sceneId || '');
+    const customDark = (typeof KHO !== 'undefined' && KHO[sid] && KHO[sid].toi) ? true : false;
+    const isDarkCombat = customDark || /^(chien_truong|cung_hac_am|vu_tru|cyberpunk|tan_the|huyet_nguc|bi_canh|hem_toi|benh_vien_ma)$/.test(sid);
+    const isWarmEpic = !customDark && /^(cong_truong|tien_canh|dau_truong|san_bong|phong_hop_vip)$/.test(sid);
+
+    // 0. Thời tiết & Không khí riêng từng bối cảnh (Mưa đêm, Scanline Cyberpunk, Sao Vũ Trụ, Chuyển cảnh Whip-Pan!)
+    g.save();
+    if (/^(hem_toi|pho_dem|benh_vien_ma)$/.test(sid)) {
+      // Mưa rơi chéo phản chiếu ánh đèn đêm
+      g.strokeStyle = 'rgba(186, 230, 253, 0.24)';
+      g.lineWidth = 2.2;
+      for (let i = 0; i < 42; i++) {
+        const w = (t * 2.1 + randSeed(i * 17)) % 1;
+        const rx = ((randSeed(i * 31) * (W + 260) - w * 220) % (W + 260) + (W + 260)) % (W + 260) - 80;
+        const ry = w * (H + 160) - 80;
+        g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - 14, ry + 56); g.stroke();
+      }
+    } else if (sid === 'cyberpunk') {
+      // Sọc hologram & tia dữ liệu neon bay lên
+      g.fillStyle = 'rgba(34, 211, 238, 0.045)';
+      for (let y = (Math.floor(t * 40) % 12); y < H; y += 12) g.fillRect(0, y, W, 2);
+    } else if (sid === 'vu_tru') {
+      // Sao lấp lánh nền đa vũ trụ
+      for (let i = 0; i < 36; i++) {
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + i * 1.9));
+        g.fillStyle = `rgba(224, 242, 254, ${(tw * 0.55).toFixed(2)})`;
+        g.beginPath(); g.arc(randSeed(i * 53) * W, randSeed(i * 71) * H * 0.65, 1.8 + randSeed(i * 11) * 2.5, 0, 7); g.fill();
+      }
+    }
+    // Quét ánh sáng điện ảnh (Anamorphic Lens Sweep) chạy mượt SAU khi hopDen fade-in của may.js hoàn tất (0.16..0.38s) — KHÔNG đấu nhau với nền đen chuyển cảnh!
+    if (sceneAge >= 0.16 && sceneAge < 0.38) {
+      const wp = (sceneAge - 0.16) / 0.22;
+      const alpha = Math.sin(wp * Math.PI) * 0.22;
+      g.globalCompositeOperation = 'screen';
+      const sweepX = -W * 0.3 + wp * W * 1.6;
+      const wg = g.createLinearGradient(sweepX - 240, 0, sweepX + 240, 0);
+      wg.addColorStop(0, 'rgba(0,0,0,0)');
+      wg.addColorStop(0.5, `rgba(125,211,252,${alpha.toFixed(3)})`);
+      wg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = wg; g.fillRect(0, 0, W, H);
+    }
+    g.restore();
+
+    // 1. Tia sáng xuyên mây (God Rays) & Hạt bụi năng lượng / Tàn lửa lơ lửng theo map
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    if (isWarmEpic) {
+      const rayG = g.createLinearGradient(W * 0.15, 0, W * 0.85, H * 0.65);
+      rayG.addColorStop(0, 'rgba(255, 232, 165, 0.16)');
+      rayG.addColorStop(0.5, 'rgba(255, 210, 120, 0.06)');
+      rayG.addColorStop(1, 'rgba(255, 210, 120, 0)');
+      g.fillStyle = rayG;
+      g.beginPath();
+      g.moveTo(W * 0.05, 0); g.lineTo(W * 0.55, 0);
+      g.lineTo(W * 0.95, H * 0.62); g.lineTo(W * 0.35, H * 0.62);
+      g.closePath(); g.fill();
+    }
+    // Hạt tàn lửa / linh khí bay nổi tạo chiều sâu 3D điện ảnh
+    const pCount = hasActiveVfx ? 28 : 14;
+    for (let i = 0; i < pCount; i++) {
+      const spd = 0.08 + randSeed(i * 19) * 0.14;
+      const prog = (t * spd + randSeed(i * 41)) % 1;
+      const px = (randSeed(i * 13) * W + Math.sin(t * 1.6 + i) * 38 + W) % W;
+      const py = H * (1.02 - prog * 1.04);
+      const rad = 2.2 + randSeed(i * 7) * (hasActiveVfx ? 4.8 : 2.8);
+      g.fillStyle = sid === 'huyet_nguc' || sid === 'tan_the' || sid === 'chien_truong'
+        ? (i % 2 ? 'rgba(251,146,60,0.65)' : 'rgba(248,113,113,0.55)')
+        : sid === 'cyberpunk' || sid === 'vu_tru'
+          ? (i % 2 ? 'rgba(56,189,248,0.60)' : 'rgba(192,132,252,0.55)')
+          : 'rgba(254,240,138,0.45)';
+      g.beginPath(); g.arc(px, py, rad, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+
+    // 2. Ufotable Offscreen Bloom Pass (tạo quầng phát sáng thật cho mọi Skill VFX và vùng sáng!)
+    if (hasActiveVfx) {
+      const buf = getBloomBuffer(W, H);
+      if (buf && buf.g) {
+        try {
+          buf.g.clearRect(0, 0, buf.w, buf.h);
+          buf.g.drawImage(canvas, 0, 0, buf.w, buf.h);
+          g.save();
+          g.globalCompositeOperation = 'screen';
+          g.globalAlpha = hasHeavyVfx ? 0.36 : 0.24;
+          if ('filter' in g) g.filter = hasHeavyVfx ? 'blur(12px) brightness(145%)' : 'blur(8px) brightness(125%)';
+          g.drawImage(buf.c, 0, 0, W, H);
+          g.restore();
+        } catch (_) {}
+      }
+      // Radial Manga Speedlines cực gọn dọc rìa khung hình khi tung chiêu nặng
+      if (hasHeavyVfx) {
+        g.save();
+        g.globalCompositeOperation = 'screen';
+        const tick = Math.floor(t * 16);
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2 + randSeed(tick + i) * 0.12;
+          const r0 = 360 + randSeed(tick * 5 + i) * 180;
+          g.strokeStyle = 'rgba(255,255,255,0.28)';
+          g.lineWidth = 2 + randSeed(i * 11) * 4;
+          g.beginPath();
+          g.moveTo(W * 0.5 + Math.cos(a) * r0, H * 0.45 + Math.sin(a) * r0);
+          g.lineTo(W * 0.5 + Math.cos(a) * 1300, H * 0.45 + Math.sin(a) * 1300);
+          g.stroke();
+        }
+        g.restore();
+      }
+    }
+
+    // 3. Cinema Color Grading (Teal Shadows + Warm Highlights) & Lens Vignette
+    g.save();
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = isDarkCombat ? 'rgba(18, 36, 58, 0.14)' : 'rgba(25, 35, 55, 0.06)';
+    g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'screen';
+    g.fillStyle = isDarkCombat ? 'rgba(245, 130, 75, 0.045)' : 'rgba(255, 220, 150, 0.04)';
+    g.fillRect(0, 0, W, H);
+    g.restore();
+
+    g.save();
+    const vg = g.createRadialGradient(W * 0.5, H * 0.46, W * 0.34, W * 0.5, H * 0.48, Math.max(W, H) * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, isDarkCombat ? 'rgba(4,6,14,0.52)' : 'rgba(8,10,18,0.26)');
+    g.fillStyle = vg;
+    g.fillRect(0, 0, W, H);
+    g.restore();
+  }
+
   if (typeof _origVeKB === 'function') {
     window.veKB = function (t) {
-      const canvas = _origVeKB(t);
+      // Xác định cảnh hiện tại + kiểm tra có đang nằm trong vùng hopDen chuyển cảnh không (để VFX không bao giờ tràn/xé khung lúc cắt cảnh!)
+      let curC = null;
+      let curShot = null;
+      let sceneId = '';
+      let sceneAge = 99;
+      let sceneRem = 99;
       try {
-        // QUAN TRỌNG: Đọc trực tiếp _VSUB_ACTIVE_VFX (không phụ thuộc window.TL_ bị undefined!)
-        const list = _VSUB_ACTIVE_VFX || [];
-        const active = list.filter(e => t >= e.t0 && t <= e.t1);
-        if (active.length && canvas) {
-          const g = canvas.getContext('2d');
-          const W = canvas.width, H = canvas.height;
-          const heavy = active.some(e => /^(sam_set|vu_no|kiem_khi|nang_luong|doi_chuong|lien_hoan_tram)$/.test(e.key));
-          if (heavy) {
-            // Camera zoom-punch + rung va chạm mạnh
-            const dx = Math.sin(t * 72) * 9, dy = Math.cos(t * 63) * 8;
+        if (typeof TL_ !== 'undefined' && TL_ && Array.isArray(TL_.canh)) {
+          curC = TL_.canh.find(c => t >= c.t0 - 0.02 && t <= c.t1 + 0.02) || null;
+          if (curC) {
+            sceneId = curC.id || '';
+            sceneAge = Math.max(0, t - curC.t0);
+            sceneRem = Math.max(0, curC.t1 - t);
+          }
+          if (Array.isArray(TL_.shots)) {
+            curShot = TL_.shots.find(sh => t >= sh.t0 && t < sh.t1) || null;
+          }
+        }
+      } catch (_) {}
+
+      const inTransitionFade = (sceneAge < 0.15) || (sceneRem < 0.14) || (curShot && curShot.k === 'ket');
+      const list = _VSUB_ACTIVE_VFX || [];
+      const active = inTransitionFade ? [] : list.filter(e => t >= e.t0 && t <= e.t1 && (!e.sceneId || !sceneId || e.sceneId === sceneId));
+      const heavyEv = active.find(e => /^(sam_set|vu_no|kiem_khi|nang_luong|doi_chuong|lien_hoan_tram|lanh_dia|lua_rong)$/.test(e.key));
+      const heavy = !!heavyEv;
+      let renderT = t;
+      let inRgbSplit = false;
+      if (heavyEv) {
+        const hDur = Math.max(0.5, heavyEv.t1 - heavyEv.t0);
+        const hp = (t - heavyEv.t0) / hDur;
+        const hitP = heavyEv.isDash ? 0.60 : 0.26;
+        if (hp >= hitP && hp <= hitP + 0.06) {
+          // Hitstop freeze: đóng băng cử động nhân vật trong đúng 2-3 khung hình va chạm tại điểm tiếp xúc!
+          renderT = heavyEv.t0 + hDur * hitP;
+        }
+        if (hp >= hitP + 0.05 && hp <= hitP + 0.17) {
+          inRgbSplit = true;
+        }
+      }
+
+      // BROADCAST COMPOSITING: Tạm ẩn phụ đề khỏi _origVeKB để rung lắc / xoay camera / chớp Impact Frame / Bloom CHỈ tác động lên thế giới 3D,
+      // sau đó vẽ lại phụ đề ĐỨNG YÊN SẮC NÉT ở lớp trên cùng (KHÔNG BAO GIỜ bị rung chữ hay đen chữ!)
+      const hasTlPhude = (typeof TL_ !== 'undefined' && TL_ && Array.isArray(TL_.phude));
+      const savedPhude = hasTlPhude ? TL_.phude : null;
+      if (hasTlPhude) TL_.phude = [];
+      let canvas;
+      try {
+        canvas = _origVeKB(renderT);
+      } finally {
+        if (hasTlPhude) TL_.phude = savedPhude;
+      }
+
+      try {
+        if (!canvas) return canvas;
+        const g = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+
+        if (active.length) {
+          // Chỉ rung & nghiêng mạnh lúc va chạm/đối chưởng (KHÔNG rung mạnh làm mờ lúc nhân vật đang chạy lao tới!)
+          const inImpactPhase = active.some(e => {
+            const d_ = Math.max(0.5, e.t1 - e.t0);
+            const pp = (t - e.t0) / d_;
+            return pp >= (e.isDash ? 0.58 : 0.24);
+          });
+          if (inImpactPhase) {
+            const tilt = heavy ? Math.sin(t * 7.5) * 0.028 : Math.sin(t * 3.2) * 0.012;
+            const zoom = heavy ? 1.045 : 1.02;
+            const dx = heavy ? Math.sin(t * 72) * 9 : Math.sin(t * 28) * 3;
+            const dy = heavy ? Math.cos(t * 63) * 8 : Math.cos(t * 24) * 2;
             g.save();
             g.translate(W * 0.5 + dx, H * 0.5 + dy);
-            g.scale(1.03, 1.03);
+            g.rotate(tilt);
+            g.scale(zoom, zoom);
             g.drawImage(canvas, -W * 0.5, -H * 0.5);
+            if (inRgbSplit) {
+              g.globalCompositeOperation = 'screen';
+              g.globalAlpha = 0.20;
+              g.drawImage(canvas, -W * 0.5 - 10, -H * 0.5);
+              g.drawImage(canvas, -W * 0.5 + 10, -H * 0.5);
+            }
             g.restore();
           }
+
           for (const ev of active) drawVfxLayer(g, W, H, t, ev);
+        }
+
+        // Hậu kỳ điện ảnh Pro V8 (Weather + Anamorphic Sweep + Ufotable Bloom + God Rays + Embers + Color Grading + Vignette)
+        if (!inTransitionFade) {
+          drawCinemaPostPass(g, canvas, W, H, t, sceneId, sceneAge, active.length > 0, heavy);
+        }
+
+        // Vẽ lại phụ đề SẮC NÉT, ĐỨNG YÊN TUYỆT ĐỐI ở lớp trên cùng (đồng bộ chuẩn may.js line 182!)
+        if (savedPhude && (!curShot || curShot.k !== 'ket') && typeof chuVien === 'function') {
+          const p = savedPhude.find(x => t >= x.t0 && t < x.t1);
+          if (p && p.s) {
+            const L = p.s.split('|');
+            const rawFade = Math.min(1, Math.max(0, (t - p.t0 + 0.04) / 0.10));
+            const sceneFade = Math.min(1, sceneAge / 0.14, sceneRem / 0.12);
+            let q = 66;
+            g.font = `800 ${q}px T`;
+            if (typeof g.measureText === 'function') {
+              const mw = Math.max(...L.map(x => g.measureText(x).width || 0));
+              if (mw > W - 110 && mw > 0) q *= (W - 110) / mw;
+            }
+            g.save();
+            g.globalAlpha = rawFade * Math.max(0, Math.min(1, sceneFade));
+            L.forEach((x, i) => chuVien(g, x, W / 2, 1560 + (i - (L.length - 1) / 2) * q * 1.27, q, p.noi ? '#fff' : '#fff6dc', 800));
+            g.restore();
+          }
         }
       } catch (_) {}
       return canvas;
