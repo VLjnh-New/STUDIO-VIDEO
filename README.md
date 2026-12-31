@@ -13,6 +13,7 @@ Trang này dành cho người muốn **tự dựng một bản cho mình**, ho�
 | Mục trên trang | Loại video | Máy dựng |
 |---|---|---|
 | **Anime** | Phim vẽ kiểu anime: một người kể, nhiều vai nói chuyện, truyện cổ tích. Cảnh và nhân vật vẽ hoàn toàn bằng code | `anime/` |
+| **Mổ xẻ** | Món đồ 3D bung ra từng linh kiện, có giọng giải thích, rồi ráp lại. Có sẵn điện thoại, quạt điện | `mo_xe/` |
 | **Kịch tính** | Phim ngắn nhiều tập kiểu tổng tài, trọng sinh | `tong_tai/` |
 | **Kể chuyện** | Phim người que, phim nền tranh | `ke_chuyen/` |
 | **Vẽ tay** | Bàn tay vẽ từng nét lên bảng, hợp video kiến thức | `engine/` |
@@ -177,10 +178,24 @@ anime/                phim anime
   o_thieu.js            Vẽ tay: tìm hình cho ô còn thiếu
   dien_vien.js          cử chỉ, nét mặt   may.js                đọc kịch bản, chọn góc máy
   nguoi3d.js            vẽ người          lam_phim.py           lồng tiếng, xuất video
+mo_xe/                video mổ xẻ 3D
+  hinh.js               khối hình cơ bản: trụ, hộp, ống, khung
+  may.js                đọc kịch bản, máy quay, bung ráp, ánh sáng, chữ
+  do/*.js               mỗi món đồ một tệp: hình từng bộ phận, chỗ bung ra, góc quay
+  mau/*.txt             kịch bản mẫu, trùng tên với tệp món đồ
+  lam.py                lồng tiếng, xuất video (dùng chung phần chia khúc của anime)
 tong_tai/             phim kịch tính
 ke_chuyen/            phim người que; dung_phim.py có phần giọng đọc dùng chung
 engine/               video vẽ tay, kho hình, nhạc, từ điển phát âm (phat_am.json)
 ```
+
+## Thêm món đồ cho trang Mổ xẻ
+
+1. Chép `mo_xe/do/dien_thoai.js` thành tệp mới, sửa tên, danh sách bộ phận (`bo`) và hình của từng bộ phận (`dung`).
+   `z` là chỗ của bộ phận khi đã ráp, `y` là độ cao khi bung ra, `xem` là khoảng cách và góc máy quay khi nói về nó.
+2. Thêm kịch bản mẫu cùng tên vào `mo_xe/mau/`.
+3. Thêm một thẻ `<script>` vào `mo_xe/phim.html` và `web/src/mo_xe.html`.
+4. Dựng thử: `FAKE_TTS=1 python mo_xe/lam.py mo_xe/mau/dien_thoai.txt ra_thu`
 
 ## Sửa và thêm nhân vật, cảnh, cử chỉ
 
