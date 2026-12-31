@@ -43,9 +43,42 @@ def giong_bac(g):
         if k.lower() == g.lower(): return v
     return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
 
+# VSUB_VINATTS_ENGINE_V1
+def _vsub_doc_giong_vinatts(loi, work, rx, mp):
+    """Đọc giọng siêu tốc bằng vina-tts (Rust) với 5 sắc thái cảm xúc & cache chuẩn 44.1kHz."""
+    import shutil, subprocess
+    vina_bin = shutil.which("vina-tts") or os.path.expanduser("~/.local/bin/vina-tts")
+    if not vina_bin or not os.path.isfile(vina_bin):
+        return None
+    ra, kt = [], []
+    for i, l in enumerate(loi):
+        raw_line = str(l.get("loi") or "")
+        chu = sach(raw_line, rx, mp)
+        gb = giong_bac(l.get("giong") or "Thiện Minh")
+        p = os.path.join(work, f"gv{i:03d}.wav")
+        cmd = [vina_bin, "speak", chu, "-v", gb, "-o", p]
+        try:
+            subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90)
+            if not co_tieng(p):
+                raise RuntimeError("vina-tts trả âm lượng rỗng")
+            w = doc_wav(p)
+            ra.append(w)
+            kt.append({"cau": raw_line, "nghe": chu, "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts"})
+            log(f"  [vina-tts] giọng {i + 1}/{len(loi)} {gb}: {chu[:50]}")
+        except Exception as e:
+            log("  [vina-tts] lỗi câu, tạo khoảng lặng an toàn:", i, e)
+            n = int(SR * max(0.8, len(chu.split()) / 4.2))
+            ra.append(np.zeros(n, dtype=np.float32))
+            kt.append({"cau": raw_line, "nghe": "", "diem": 0, "mat_tieng": True, "chua_kiem": False, "engine": "vina-tts"})
+    return ra, kt
+
 def doc_giong(loi, work):
     """Đọc mỗi câu vài lượt, cho Whisper nghe lại, giữ lượt rõ chữ nhất."""
     rx, mp = phat_am(); ra = []
+    if not os.environ.get('FAKE_TTS') and os.environ.get('USE_VINATTS', '1').strip().lower() not in ('0', 'false', 'off'):
+        _vt_res = _vsub_doc_giong_vinatts(loi, work, rx, mp)
+        if _vt_res is not None:
+            return _vt_res
     if os.environ.get('FAKE_TTS'):
         for l in loi:
             n = int(SR * max(.8, len(l['loi'].split()) / 4.4)); t = np.arange(n) / SR
