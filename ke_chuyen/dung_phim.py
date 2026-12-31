@@ -43,9 +43,19 @@ def giong_bac(g):
         if k.lower() == g.lower(): return v
     return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
 
-# VSUB_VINATTS_ENGINE_V2
-_VSUB_MOOD_RE = __import__('re').compile(r'\[\s*(vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường)\s*\]', __import__('re').IGNORECASE)
-_VSUB_STRIP_TAG_RE = __import__('re').compile(r'\[\s*(?:vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường|cười|thở dài|hắng giọng|skill\s*:[^\]]*)\s*\]', __import__('re').IGNORECASE)
+# VSUB_VINATTS_ENGINE_V3
+_VSUB_MOOD_RE = __import__('re').compile(r'(?:\[|\()\s*(vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường|happy|sad|angry|surprised|gentle)\s*(?:\]|\))', __import__('re').IGNORECASE)
+_VSUB_MOOD_TO_ASCII = {
+    'vui': 'happy', 'happy': 'happy',
+    'buồn': 'sad', 'sad': 'sad',
+    'giận': 'angry', 'angry': 'angry',
+    'ngạc nhiên': 'surprised', 'surprised': 'surprised',
+    'dịu dàng': 'gentle', 'gentle': 'gentle',
+}
+_VSUB_SKILL_RE = __import__('re').compile(r'\[\s*skill\s*:\s*([^\]]+)\]', __import__('re').IGNORECASE)
+_VSUB_STRIP_TAG_RE = __import__('re').compile(r'(?:\[\s*(?:vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường|happy|sad|angry|surprised|gentle|cười|thở dài|hắng giọng|hành động|hanh dong|skill\s*:[^\]]*)\s*\]|\(\s*(?:vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường)\s*\))', __import__('re').IGNORECASE)
+_VSUB_MALE_POOL = ('Hải Đăng', 'Quốc Tuấn', 'Thanh Bình', 'Phạm Tuyên', 'Minh Đức', 'Xuân Vĩnh', 'Thiền Tâm Đức', 'Thiện Minh')
+_VSUB_FEMALE_POOL = ('Trúc Ly', 'Ngọc Huyền', 'Ngọc Linh', 'Quỳnh Anh', 'Mai Anh', 'Đoan Trang')
 _VSUB_EN_PRON = (
     (r'\bAvengers\b', 'Ơ ven giơ'),
     (r'\bDoomsday\b', 'Đum đây'),
@@ -62,7 +72,101 @@ _VSUB_EN_PRON = (
     (r'\bLatveria\b', 'Lát vê ri a'),
     (r'\bMultiverse\b', 'Đa vũ trụ'),
     (r'\bCyberpunk\b', 'Xai bơ păng'),
+    (r'\bSukuna\b', 'Su ku na'),
+    (r'\bGojo\b', 'Gô giô'),
 )
+
+def _vsub_norm_skill(raw):
+    import re, unicodedata
+    s = unicodedata.normalize('NFD', str(raw or '').lower())
+    s = ''.join(ch for ch in s if unicodedata.category(ch) != 'Mn').replace('đ', 'd')
+    if re.search(r'doi chuong|clash|va cham', s): return 'doi_chuong'
+    if re.search(r'lien hoan|judgement|van kiem|chem lien', s): return 'lien_hoan_tram'
+    if re.search(r'lanh dia|domain|ket gioi', s): return 'lanh_dia'
+    if re.search(r'sam|set|dien|thor|loi', s): return 'sam_set'
+    if re.search(r'lua|rong|hoa|chay|fire', s): return 'lua_rong'
+    if re.search(r'kiem|chem|dao|slash|tram', s): return 'kiem_khi'
+    if re.search(r'nang luong|plasma|tia|beam|kame|doom', s): return 'nang_luong'
+    if re.search(r'ma phap|phep|magic|rune', s): return 'ma_phap'
+    if re.search(r'bang|tuyet|dong|ice', s): return 'bang_gia'
+    if re.search(r'bong toi|hac am|void|dark', s): return 'bong_toi'
+    if re.search(r'no|vu no|chan dong|boom|huy diet', s): return 'vu_no'
+    if re.search(r'toc do|lao|luot|speed|dash', s): return 'toc_do'
+    if re.search(r'khien|giap|chan|shield|do don', s): return 'khien'
+    if re.search(r'sao bang|thien thach|meteor|vu tru', s): return 'sao_bang'
+    return 'hao_quang'
+
+def _vsub_synth_combat_sfx(skill_key, sr, dur=1.85):
+    """Tổng hợp hiệu ứng âm thanh chiến đấu điện ảnh thuần NumPy cho 15 kỹ năng Sakuga."""
+    n = max(1, int(sr * dur))
+    t = np.linspace(0.0, dur, n, dtype=np.float32)
+    rng = np.random.default_rng(abs(hash(skill_key)) % 999983)
+    noise = rng.standard_normal(n).astype(np.float32)
+    # Bộ lọc thông thấp đơn giản bằng trung bình trượt để tạo tiếng sấm/nổ trầm dày
+    def _lp(sig, win=15):
+        k = np.ones(win, dtype=np.float32) / float(win)
+        return np.convolve(sig, k, mode='same')
+    def _hp(sig, win=7):
+        return sig - _lp(sig, win)
+
+    out = np.zeros(n, dtype=np.float32)
+    if skill_key == 'sam_set':
+        crack = _hp(noise, 5) * np.exp(-t * 18.0) * 1.15
+        crack2 = _hp(np.roll(noise, int(sr * 0.22)), 5) * np.exp(-np.maximum(0.0, t - 0.22) * 15.0) * (t >= 0.22) * 0.85
+        rumble = _lp(noise, 45) * np.exp(-t * 2.1) * 1.6
+        sub = np.sin(2.0 * np.pi * (85.0 * np.exp(-t * 2.2) + 38.0) * t) * np.exp(-t * 3.0) * 0.7
+        out = crack + crack2 + rumble + sub
+    elif skill_key in ('kiem_khi', 'lien_hoan_tram'):
+        hits = [0.02, 0.22, 0.42, 0.65, 0.92] if skill_key == 'lien_hoan_tram' else [0.03, 0.34]
+        for idx_h, h0 in enumerate(hits):
+            dt = np.maximum(0.0, t - h0)
+            m = (t >= h0).astype(np.float32)
+            freq = (2400.0 + idx_h * 260.0) * np.exp(-dt * 9.5) + 420.0
+            ring = (np.sin(2.0 * np.pi * freq * dt) * 0.5 + np.sin(2.0 * np.pi * freq * 1.48 * dt) * 0.25) * np.exp(-dt * 12.0) * m
+            whoosh = _hp(noise, 9) * np.exp(-dt * 14.0) * m * 0.65
+            out += ring + whoosh
+    elif skill_key in ('vu_no', 'lua_rong', 'sao_bang'):
+        f_drop = 110.0 * np.exp(-t * 5.2) + 28.0
+        sub = np.sin(2.0 * np.pi * np.cumsum(f_drop) / sr) * np.exp(-t * 2.4) * 1.1
+        roar = _lp(noise, 28) * np.exp(-t * 1.9) * 1.55
+        crackle = _hp(noise, 4) * np.exp(-t * 7.5) * 0.55
+        out = sub + roar + crackle
+        if skill_key == 'sao_bang':
+            whistle = np.sin(2.0 * np.pi * (1400.0 * np.exp(-t * 3.5) + 240.0) * t) * np.exp(-t * 3.5) * 0.32
+            out += whistle
+    elif skill_key in ('doi_chuong', 'nang_luong'):
+        # Plasma charge + dual vibrating beam clash + shockwave
+        charge = np.sin(2.0 * np.pi * (140.0 + 520.0 * (t / dur)) * t) * (1.0 - np.exp(-t * 8.0)) * np.exp(-t * 1.2) * 0.45
+        hum = (np.sin(2.0 * np.pi * 92.0 * t) + 0.5 * np.sin(2.0 * np.pi * 138.0 * t + 3.0 * np.sin(2.0 * np.pi * 14.0 * t))) * np.exp(-t * 1.1) * 0.55
+        blast = _lp(noise, 22) * np.exp(-np.abs(t - 0.35) * 6.0) * 1.1
+        out = charge + hum + blast
+    elif skill_key in ('lanh_dia', 'ma_phap', 'bong_toi'):
+        # Deep dimensional chime + sub-bass expansion
+        drone = (np.sin(2.0 * np.pi * 55.0 * t) * 0.7 + np.sin(2.0 * np.pi * 82.5 * t) * 0.4) * np.exp(-t * 1.1)
+        chime = (np.sin(2.0 * np.pi * 660.0 * t) + 0.5 * np.sin(2.0 * np.pi * 990.0 * t)) * np.exp(-t * 3.2) * 0.35
+        swell = _lp(noise, 36) * np.sin(np.pi * np.minimum(1.0, t / max(0.4, dur * 0.8))) * 0.85
+        out = drone + chime + swell
+    elif skill_key == 'bang_gia':
+        shimmer = (np.sin(2.0 * np.pi * 1760.0 * t) + 0.6 * np.sin(2.0 * np.pi * 2637.0 * t)) * np.exp(-t * 5.0) * 0.4
+        frost = _hp(noise, 5) * np.exp(-t * 4.0) * 0.6
+        out = shimmer + frost
+    elif skill_key in ('toc_do', 'khien'):
+        env = np.exp(-((t - 0.22) / 0.14) ** 2)
+        whoosh = _lp(noise, 11) * env * 1.1
+        clang = np.sin(2.0 * np.pi * 520.0 * t) * np.exp(-t * 9.0) * (0.65 if skill_key == 'khien' else 0.15)
+        out = whoosh + clang
+    else:
+        # hao_quang power-up aura
+        aura = (np.sin(2.0 * np.pi * 110.0 * t) * 0.45 + _lp(noise, 18) * 0.85) * np.exp(-t * 1.8)
+        out = aura
+
+    # Fade in/out mềm tránh pop
+    fi = min(int(sr * 0.015), n // 4)
+    fo = min(int(sr * 0.12), n // 3)
+    if fi > 1: out[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)
+    if fo > 1: out[-fo:] *= np.linspace(1.0, 0.0, fo, dtype=np.float32)
+    peak = float(np.max(np.abs(out)) + 1e-6)
+    return (out / peak * 0.78).astype(np.float32)
 
 def _vsub_prep_text_and_mood(raw_line, rx, mp):
     import re
@@ -71,16 +175,46 @@ def _vsub_prep_text_and_mood(raw_line, rx, mp):
     mood = m.group(1).lower().strip() if m else ''
     if mood == 'bình thường':
         mood = ''
-    # Gỡ sạch mọi thẻ [vui]/[giận]/[SKILL: ...] trước khi sach() để KHÔNG BAO GIỜ bị đọc thành lời!
+    ms = _VSUB_SKILL_RE.search(s)
+    skill_key = _vsub_norm_skill(ms.group(1)) if ms else ''
+    # Gỡ sạch mọi thẻ [vui]/[giận]/[HÀNH ĐỘNG]/[SKILL: ...] trước khi sach() để KHÔNG BAO GIỜ bị đọc thành lời!
     clean = _VSUB_STRIP_TAG_RE.sub(' ', s)
     for pat, rep in _VSUB_EN_PRON:
         clean = re.sub(pat, rep, clean, flags=re.IGNORECASE)
     clean = re.sub(r'\s+', ' ', clean).strip()
-    spoken = sach(clean, rx, mp)
-    return spoken, clean, mood
+    spoken = sach(clean, rx, mp) if clean else ''
+    return spoken, clean, mood, skill_key
+
+def _vsub_resolve_cast(loi):
+    """Phân giọng riêng biệt không trùng lặp cho từng nhân vật (và tách biệt với giọng người kể)."""
+    narrator_voice = 'Thiện Minh'
+    for l in loi:
+        if l.get('ke') or str(l.get('ai') or 'ke').lower() == 'ke':
+            narrator_voice = giong_bac(l.get('giong') or 'Thiện Minh')
+            break
+    cast = {}
+    used = {narrator_voice}
+    for l in loi:
+        if l.get('ke') or str(l.get('ai') or 'ke').lower() == 'ke':
+            continue
+        sp = str(l.get('ai') or '').strip()
+        if not sp or sp in cast:
+            continue
+        cand = giong_bac(l.get('giong') or '')
+        low_sp = sp.lower()
+        is_fem = any(k in low_sp for k in ('nữ', 'nu ', 'mẹ', 'bà', 'cô', 'chị', 'công chúa', 'tiên nữ', 'linh', 'lan', 'ngọc', 'ly', 'wanda', 'widow'))
+        if cand and cand not in used:
+            cast[sp] = cand
+            used.add(cand)
+            continue
+        pool = _VSUB_FEMALE_POOL if is_fem else _VSUB_MALE_POOL
+        picked = next((v for v in pool if v not in used), None) or (cand or pool[0])
+        cast[sp] = picked
+        used.add(picked)
+    return narrator_voice, cast
 
 def _vsub_doc_giong_vinatts(loi, work, rx, mp):
-    """Đọc giọng siêu tốc 4 luồng song song bằng vina-tts (Rust) với --mood thật, không đọc thẻ."""
+    """Pro V3: 4 luồng vina-tts Rust + Phân giọng từng nhân vật + --mood thật + Combat SFX + Nhịp thuần hành động."""
     import shutil, subprocess
     from concurrent.futures import ThreadPoolExecutor
     vina_bin = shutil.which("vina-tts") or os.path.expanduser("~/.local/bin/vina-tts")
@@ -89,32 +223,59 @@ def _vsub_doc_giong_vinatts(loi, work, rx, mp):
     n_total = len(loi)
     ra = [None] * n_total
     kt = [None] * n_total
+    narrator_voice, cast_map = _vsub_resolve_cast(loi)
+    log(f"  [vina-tts V3] Phân vai giọng: Kể={narrator_voice} | Nhân vật={cast_map}")
 
     def _one(i):
         l = loi[i]
         raw_line = str(l.get("loi") or "")
-        spoken, clean, mood = _vsub_prep_text_and_mood(raw_line, rx, mp)
-        # Làm sạch luôn l['loi'] để nếu caller dùng cho phụ đề thì sạch 100%
+        spoken, clean, mood, skill_key = _vsub_prep_text_and_mood(raw_line, rx, mp)
         if clean:
             l["loi"] = clean
-        gb = giong_bac(l.get("giong") or "Thiện Minh")
+        else:
+            l["loi"] = ""
+        is_ke = bool(l.get("ke")) or str(l.get("ai") or "ke").lower() == "ke"
+        sp = str(l.get("ai") or "").strip()
+        gb = narrator_voice if is_ke else cast_map.get(sp, giong_bac(l.get("giong") or narrator_voice))
         p = os.path.join(work, f"gv{i:03d}.wav")
+
+        # Nhịp thuần hành động không thoại (chỉ có 3D đánh nhau + VFX + Combat SFX!)
         if not spoken:
-            return i, np.zeros(int(SR * 0.4), dtype=np.float32), {"cau": clean, "nghe": "", "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts"}
+            if skill_key:
+                sfx = _vsub_synth_combat_sfx(skill_key, SR, dur=2.05) * 0.88
+                log(f"  [vina-tts V3] nhịp hành động {i + 1}/{n_total} [SKILL:{skill_key}] (2.05s SFX)")
+                return i, sfx, {"cau": "", "nghe": "", "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts-sfx"}
+            return i, np.zeros(int(SR * 0.45), dtype=np.float32), {"cau": clean, "nghe": "", "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts"}
+
         cmd = [vina_bin, "speak", spoken, "-v", gb, "-o", p]
         if mood:
-            cmd += ["--mood", mood]
+            ascii_mood = _VSUB_MOOD_TO_ASCII.get(mood, mood)
+            cmd += ["--mood", ascii_mood]
+        # Tăng nhịp chiến đấu sắc bén hơn khi giận/tung chiêu; trầm uy nghi cho phản diện
+        if mood == "giận" or skill_key:
+            cmd += ["-s", "1.08"]
+        elif gb in ("Thanh Bình", "Thiền Tâm Đức") and not is_ke:
+            cmd += ["-s", "0.97"]
         try:
             subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90)
             if not co_tieng(p):
                 raise RuntimeError("vina-tts trả âm lượng rỗng")
             w = doc_wav(p)
-            log(f"  [vina-tts] giọng {i + 1}/{n_total} {gb}{(' ['+mood+']') if mood else ''}: {spoken[:52]}")
-            return i, w, {"cau": clean, "nghe": spoken, "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts"}
+            # Trộn Combat SFX trực tiếp vào câu có [SKILL: ...] để tiếng chiêu nổ khớp tuyệt đối với khung hình!
+            if skill_key:
+                lead = int(SR * 0.14)
+                sfx = _vsub_synth_combat_sfx(skill_key, SR, dur=min(2.2, max(1.15, len(w) / SR + 0.2))) * 0.42
+                total_len = max(len(w) + lead, len(sfx))
+                mix = np.zeros(total_len, dtype=np.float32)
+                mix[lead:lead + len(w)] += w
+                mix[:len(sfx)] += sfx
+                w = np.tanh(mix * 1.05).astype(np.float32)
+            log(f"  [vina-tts V3] {i + 1}/{n_total} [{sp or 'KỂ'}→{gb}]{(' ['+mood+']') if mood else ''}{(' [SFX:'+skill_key+']') if skill_key else ''}: {spoken[:46]}")
+            return i, w, {"cau": clean, "nghe": spoken, "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts-v3"}
         except Exception as e:
-            log("  [vina-tts] lỗi câu, tạo khoảng lặng an toàn:", i, e)
+            log("  [vina-tts V3] lỗi câu, tạo khoảng lặng an toàn:", i, e)
             n = int(SR * max(0.8, len(spoken.split()) / 4.2))
-            return i, np.zeros(n, dtype=np.float32), {"cau": clean, "nghe": "", "diem": 0, "mat_tieng": True, "chua_kiem": False, "engine": "vina-tts"}
+            return i, np.zeros(n, dtype=np.float32), {"cau": clean, "nghe": "", "diem": 0, "mat_tieng": True, "chua_kiem": False, "engine": "vina-tts-v3"}
 
     workers = max(1, min(4, int(os.environ.get("VINATTS_WORKERS", "4"))))
     with ThreadPoolExecutor(max_workers=workers) as ex:
