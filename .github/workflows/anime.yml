@@ -67,6 +67,16 @@ jobs:
           key: vsub-vinatts-linux-v030
       - name: Cai vina-tts (Rust)
         run: bash .github/cai_vinatts.sh
+      # VSUB_VINATTS_ENGINE_V1
+      - name: Nho vina-tts (Rust TTS sieu toc)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/bin/vina-tts
+            ~/.vina-tts
+          key: vsub-vinatts-linux-v030
+      - name: Cai vina-tts (Rust)
+        run: bash .github/cai_vinatts.sh
       - name: Cai thu vien
         if: steps.venv.outputs.cache-hit != 'true'
         run: |
