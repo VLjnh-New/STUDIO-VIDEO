@@ -1,0 +1,29 @@
+TÊN: Bắn laser vào giọt thiếc để làm chip
+ĐỒ: phim con chip
+GIỌNG: Minh Đức
+NHẠC: cong_nghe
+
+Giọt thiếc: Để làm ra con chip trong điện thoại của bạn, người ta phải bắn laser vào giọt thiếc nóng chảy, năm mươi nghìn lần mỗi giây. | 50.000; lần mỗi giây
+Giọt thiếc: Vì sao phải khổ thế?
+Điện thoại: Bên trong con chip này,
+Rừng công tắc: là cả một rừng công tắc điện.
+Công tắc: Bật, là số một. Tắt, là số không.
+Rừng công tắc: Tấm ảnh bạn chụp, tin nhắn bạn gửi, đều là những con số ấy.
+Chip cổ: Năm 1971, một con chip có hai nghìn ba trăm công tắc. | 1971; 2.300 công tắc
+Thu nhỏ: Muốn chip mạnh hơn, phải nhét thêm. Muốn nhét thêm, công tắc phải nhỏ lại.
+In mạch: Kỹ sư dùng ánh sáng để in mạch lên tấm silic, giống như rọi phim ra ảnh.
+In mạch: Cách đó chạy tốt suốt mấy chục năm.
+Bước sóng: Rồi họ đụng tường. Nét mạch cần in, nhỏ hơn bước sóng ánh sáng quá nhiều.
+Chổi sơn: Chẳng khác gì cầm chổi quét sơn, mà đòi viết chữ lên hạt gạo.
+Tia cực tím: Họ cần một cây bút mảnh hơn. Tia cực tím siêu ngắn, mười ba phẩy năm na nô mét. | 13,5; na-nô mét
+Sợi tóc: Sợi tóc của bạn, dày chừng ba mươi nghìn. | 30.000; na-nô mét
+Thả thiếc: Muốn có tia đó, họ thả giọt thiếc vào buồng chân không.
+Laser đập bẹt: Phát laser đầu, đập giọt thiếc bẹt ra.
+Quả cầu lửa: Phát thứ hai, biến nó thành quả cầu lửa, nóng gấp bốn mươi lần bề mặt Mặt Trời. | 40 lần; bề mặt Mặt Trời
+In bằng tia cực tím: Nó lóe lên đúng thứ ánh sáng họ cần, và in ra hàng tỉ công tắc, trên mảnh silic bé bằng móng tay.
+Về điện thoại: Mảnh silic đó, đang nằm trong tay bạn.
+Lướt video: Còn bạn thì đang dùng nó, để lướt video.
+
+BÀI ĐĂNG:
+Bắn laser vào giọt thiếc nóng chảy, 50.000 lần mỗi giây. Tất cả chỉ để làm ra con chip trong tay bạn.
+#congnghe #conchip #khoahoc #moxe3d

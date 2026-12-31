@@ -1,0 +1,28 @@
+// PHIM NGẮN CÔNG NGHỆ: mỗi câu đọc một cảnh 3D riêng, cắt hình nhanh, chữ sáng theo từng từ.
+// Một phim = KHO.<tên> có phim:1, bo: danh sách cảnh, canh: {mã cảnh: s=>({d,g,p,y...})}. Cảnh dùng s.them(mesh, ma trận, tùy chọn) để đặt hình.
+const co=(x,y=x,z=x)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1],nhan=(...m)=>m.reduce(mul);
+const cau_=(r,n=40)=>lathe([...Array(n/2+1)].map((_,i)=>{const a=-PI/2+i/(n/2)*PI;return[Math.max(0,r*CO(a)),r*S(a)]}),n);
+const sang_=(h,e,al)=>M(h,0,.6,al==null?{emi:e}:{emi:e,al,kinh:.001});
+function dungPhim(kb,dai){const d=lay(kb.mon);d.k=d.k||d.dung();const L={kb,d,phim:1,cau:[],noi:[],am:[],shots:[],canh:[],xem:[]};let t=.12;const am=(ten,t,to)=>L.am.push({ten,t:Math.max(0,t),to});
+ kb.loi.forEach((l,i)=>{L.noi[i]={t};const c={i,c:l,a:t,b:t+dai[i],id:l.bo,het:0};if(i)L.cau[i-1].het=t-.08;L.cau.push(c);t+=dai[i]+(/[.?!]$/.test(l.loi)?.16:.08)});
+ L.T=t+.9;L.cau[L.cau.length-1].het=L.T+1;L.cau.forEach((c,i)=>{c.dau=i?c.a-.08:0;c.k=L.cau.slice(0,i).filter(x=>x.id===c.id).length;const tr=L.cau[i-1];c.cat=!tr||tr.id!==c.id;if(i&&c.cat)am('vut_nhe',c.dau-.05,.75)});
+ if(d.tieng)d.tieng(L,am);TL_=L;return L}
+let nho_=[];
+function vePhim(t){const L=TL_,d=L.d;let i=0;while(i+1<L.cau.length&&t>=L.cau[i+1].dau)i++;const c=L.cau[i],items=[],s={t,l:t-c.dau,dai:c.het-c.dau,u:cl((t-c.dau)/(c.het-c.dau)),k:c.k,K:d.k,chu:[],them:(q,m,o={})=>{for(const x of Array.isArray(q)?q:[q])items.push({q:x,m,dim:o.dim||0,al:o.al??x.mat.al,emi:(o.emi??0)*(x.mat.emi>0&&!x.dan?.52:1),sau:x.mat.kinh?1:0,cat:o.cat})}};
+ const v=d.canh[c.id](s),mo=c.cat?1-em(0,.22,s.l):0,vao=c.cat?1+.10*Math.pow(1-cl(s.l/.5),3):1;if(mo>0)for(const x of items)x.dim=Math.max(x.dim,mo*.9);
+ const D=v.d*vao,g=v.g||0,p=v.p||0,tgt=[v.x||0,v.y||0,v.z||0],rung=v.rung?v.rung*S(t*91):0,eye=[tgt[0]+D*CO(p)*S(g)+rung,tgt[1]+D*S(p)+rung*.7,tgt[2]+D*CO(p)*CO(g)],VP=mul(persp(28*PI/180,MW/MH,.2,80),look(eye,tgt,[0,1,0]));
+ veHinh(items,VP,eye,1,null);cx.setTransform(TI_LE,0,0,TI_LE,0,0);cx.globalAlpha=1;cx.drawImage(G3,0,0,MW,MH);quang((v.quang??.75)*.55);bui(t);
+ if(v.loe>0){cx.globalAlpha=v.loe;cx.fillStyle=v.mauLoe||'#fff';cx.fillRect(0,0,MW,MH);cx.globalAlpha=1}
+ for(const n of s.chu){const q=app(VP,n.p);cx.font=chu(n.co||40,800);cx.textAlign=n.can||'center';cx.lineJoin='round';cx.lineWidth=12;cx.strokeStyle='rgba(2,8,22,.8)';cx.globalAlpha=n.al??1;cx.strokeText(n.t,(q[0]/q[3]*.5+.5)*MW,(.5-q[1]/q[3]*.5)*MH);viet(n.t,(q[0]/q[3]*.5+.5)*MW,(.5-q[1]/q[3]*.5)*MH,n.co||40,800,n.mau||NGA,n.al??1,n.can||'center')}
+ if(!L.bia)chuPhim(t,c,s);return C}
+// quầng sáng quanh chỗ phát sáng: thu nhỏ hình, nhân với chính nó để chỉ còn chỗ sáng, rồi phóng to cộng vào
+function quang(k){if(k<=0)return;if(!nho_.length)nho_=[[135,240],[54,96]].map(([w,h])=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});cx.imageSmoothingQuality='high';nho_.forEach((c,i)=>{const g=c.getContext('2d');g.globalCompositeOperation='source-over';g.drawImage(i?nho_[0]:G3,0,0,c.width,c.height);if(!i){g.globalCompositeOperation='multiply';g.drawImage(c,0,0);g.drawImage(c,0,0);g.drawImage(c,0,0)}cx.globalCompositeOperation='lighter';cx.globalAlpha=k*(i?.75:.6);cx.drawImage(c,0,0,MW,MH)});cx.globalCompositeOperation='source-over';cx.globalAlpha=1}
+function chuPhim(t,c,s){const NG='#5fdcff';CAM=NG;
+ // số lớn phía trên: "| 50.000; lần mỗi giây"
+ const to=s.so?s.so:c.c.to?c.c.to.split(';').map(x=>x.trim()):null;if(to){const gr=cx.createLinearGradient(0,150,0,620);gr.addColorStop(0,'rgba(2,8,22,.82)');gr.addColorStop(.6,'rgba(2,8,22,.62)');gr.addColorStop(1,'rgba(2,8,22,0)');cx.globalAlpha=em(0,.2,s.l);cx.fillStyle=gr;cx.fillRect(0,0,MW,620);cx.globalAlpha=1;const A=em(.05,.3,s.l)*(1-em(s.dai-.12,s.dai+.05,s.l)),z=s.so?1:1+.25*Math.pow(1-cl(s.l/.35),3);let so=to[0];const m=so.replace(/\./g,'').match(/^\d{3,}$/);if(m&&!/^19|^20/.test(so)&&!s.so)so=Math.round(+m[0]*em(0,.7,s.l)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  let k=190;cx.font=chu(k,800);while(cx.measureText(to[0]).width>MW-150){k-=8;cx.font=chu(k,800)}cx.shadowColor='rgba(60,190,255,.55)';cx.shadowBlur=40*TI_LE;viet(so,MW/2,360,k*z,800,NG,A,'center');cx.shadowBlur=0;if(to[1])viet(to[1],MW/2,430,46,700,NGA,A,'center')}
+ // lời đọc: từng cụm ngắn, từ đang đọc sáng lên
+ if(!c.cum){cx.font=chu(66,800);const W=c.c.loi.split(/\s+/),o=[];let q=[];const day=()=>{if(q.length){o.push(q);q=[]}};for(const w of W){if(q.length&&xuong([...q,w].join(' '),900).length>2)day();q.push(w);if(/[.,:;?!]$/.test(w)&&q.length>2)day()}day();if(o.length>1&&o[o.length-1].length<2){const x=o.pop();o[o.length-1].push(...x)}
+  const dai=w=>w.length+1.6+(/[.,:;?!]$/.test(w)?3:0),tg=W.reduce((a,w)=>a+dai(w),0);let x=c.a;c.cum=o.map(ws=>{const a=x,ts=ws.map(w=>{const z=x;x+=(c.b-c.a)*dai(w)/tg;return z});return{ws,ts,a,b:x}})}
+ let j=c.cum.findIndex(k=>t<k.b);if(j<0)j=c.cum.length-1;const k=c.cum[j];if(t<c.a-.06)return;const hi=em(k.a-.05,k.a+.12,t);cx.font=chu(66,800);const R=canBang(k.ws.join(' '),900);let n=0;const y0=1400-(R.length-1)*40;
+ R.forEach((dong,i)=>{cx.font=chu(66,800);const ws=dong.split(' ');let x=MW/2-cx.measureText(dong).width/2;for(const w of ws){const doc=t>=k.ts[n]-.03,nay_=doc&&(n+1>=k.ts.length||t<k.ts[n+1]-.03);cx.globalAlpha=hi;cx.lineJoin='round';cx.lineWidth=16;cx.strokeStyle='rgba(2,8,22,.85)';cx.textAlign='left';cx.strokeText(w,x,y0+i*82);cx.fillStyle=nay_&&t<k.b?NG:doc?'#fff':'#9db4c8';cx.fillText(w,x,y0+i*82);x+=cx.measureText(w+' ').width;n++}});cx.globalAlpha=1}

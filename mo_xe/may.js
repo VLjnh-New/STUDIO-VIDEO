@@ -58,7 +58,7 @@ let TL_=null;var ENV_=null;
 // nói nhiều câu về một bộ phận: mỗi câu đổi một góc máy, để hình không đứng yên quá lâu
 let NG_=0;const goc=(k,e,ga,pt,z=1,them=0)=>{const g=(NG_?[[1,0,.8],[.92,.34,.62],[.97,-.28,.85],[.9,.2,.7]]:[[1,0,1],[.74,.5,.8],[.62,-.35,1.15],[.86,.25,.7]])[Math.max(0,k)%4];return[pt[1],e.d*g[0]*z,ga+g[1]+them,e.p*g[2],pt[0],pt[2]]};
 const doiGoc=(g,L,e,ga,pt)=>g.i.slice(1).flatMap((i,k)=>{const t=L.noi[i].t;return[[t-.12,...goc(k,e,ga,pt,.97,.04)],[t+.45,...goc(k+1,e,ga,pt)]]});
-function dungKB(kb,dai){NG_=kb.nguon?1:0;const d=lay(kb.mon),n=d.bung.length,L={kb,d,cau:[],xem:[],am:[],noi:[]};let t=.35;
+function dungKB(kb,dai){if(KHO[kb.mon].phim)return dungPhim(kb,dai);NG_=kb.nguon?1:0;const d=lay(kb.mon),n=d.bung.length,L={kb,d,cau:[],xem:[],am:[],noi:[]};let t=.35;
  const nhom=[];kb.loi.forEach((l,i)=>{const c=nhom[nhom.length-1];c&&c.loai===l.loai&&c.bo===l.bo?c.i.push(i):nhom.push({loai:l.loai,bo:l.bo,i:[i]})});
  for(const x of['bung','rap','ket'])if(!nhom.some(g=>g.loai===x)){const g={loai:x,i:[]},v=['mo','bung','xem','rap','ket'].indexOf(x);let k=nhom.findIndex(q=>['mo','bung','xem','rap','ket'].indexOf(q.loai)>v);nhom.splice(k<0?nhom.length:k,0,g)}
  const bungD=.75+(n-1)*.11+1,rapD=.7+n*.28+.45;
@@ -108,7 +108,21 @@ function chuNoi(c,co,rong,dong){cx.font=chu(co,700);const r=canBang(c.c.loi,rong
  // câu dài: tách thành vài đợt chữ, chia giờ theo số chữ
  const k=Math.ceil(r.length/dong),W=c.c.loi.split(/\s+/),o=[];let i=0,t=c.a;for(let j=0;j<k;j++){let e=j===k-1?W.length:Math.round(W.length*(j+1)/k);for(let z=0;z<3&&j<k-1;z++)if(/[,.;:?!]$/.test(W[e-1-z]||'')){e-=z;break}const p=W.slice(i,e);const dt=(c.b-c.a)*p.length/W.length;o.push({r:canBang(p.join(' '),rong),a:t,b:t+dt});t+=dt;i=e}return o}
 const NGA='#f6ecd6';let CAM='#ff7a4f',NHAT='#cfe0df';
-function veKB(t){const L=TL_,d=L.d,B=d.bo,{W:FW}=xepCho(t),tong=Object.values(FW).reduce((a,b)=>a+b,0);
+function veHinh(items,VP,eye,ng,san){
+ // bóng đổ
+ const LVP=mul(ortho(4.3,2,24),look([LD[0]*12,LD[1]*12-.4,LD[2]*12],[0,-.4,0],[0,1,0]));
+ gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,SM,SM);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pB(0));gl.uniformMatrix4fv(pB('vp'),false,LVP);
+ for(const q of items){if(q.bo||q.q.mat.kinh)continue;gl.uniformMatrix4fv(pB('m'),false,q.m);gl.uniform2fv(pB('cat'),q.cat||[0,0]);gl.bindVertexArray(q.q.vao);gl.drawArrays(gl.TRIANGLES,0,q.q.n)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,bong_);gl.viewport(0,0,G3.width,G3.height);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.disable(gl.DEPTH_TEST);gl.useProgram(pN(0));gl.uniform2f(pN('co'),G3.width,G3.height);gl.uniform1f(pN('lu'),ng?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+ const u=pC;gl.useProgram(u(0));gl.uniform2f(u('co'),G3.width,G3.height);gl.uniform1f(u('lu'),ng?1:0);gl.uniform1i(u('sm'),0);gl.uniform1i(u('anh'),1);gl.uniformMatrix4fv(u('vp'),false,VP);gl.uniformMatrix4fv(u('lvp'),false,LVP);gl.uniform3fv(u('eye'),eye);gl.uniform3fv(u('ld'),LD);
+ const ve=q=>{const m=q.q.mat,x=q.q.dan;gl.uniformMatrix4fv(u('m'),false,q.m);gl.uniform2fv(u('cat'),q.cat||[0,0]);gl.uniform3fv(u('col'),m.col);gl.uniform1f(u('metal'),m.metal);gl.uniform1f(u('rough'),m.rough);gl.uniform1f(u('dim'),q.dim);gl.uniform1f(u('alpha'),q.al??1);gl.uniform1f(u('kinh'),m.kinh||0);gl.uniform1f(u('emi'),q.emi||m.emi||0);gl.uniform1i(u('tx'),x?x.mat:0);
+  if(x){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,x.t);gl.uniform4fv(u('o4'),x.o4)}gl.bindVertexArray(q.q.vao);gl.drawArrays(gl.TRIANGLES,0,q.q.n)};
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1i(u('mode'),1);if(san)ve({q:sanNen(),m:T(0,san.y,0),dim:0,al:san.al});gl.uniform1i(u('mode'),0);
+ gl.depthMask(true);gl.disable(gl.BLEND);items.filter(q=>!q.sau).forEach(ve);
+ gl.enable(gl.BLEND);gl.depthMask(false);const xa=q=>{const c=app(VP,app(q.m,q.q.giua).slice(0,3));return -c[3]};items.filter(q=>q.sau).sort((a,b)=>xa(a)-xa(b)).forEach(ve);gl.depthMask(true);
+}
+function veKB(t){if(TL_.phim)return vePhim(t);const L=TL_,d=L.d,B=d.bo,{W:FW}=xepCho(t),tong=Object.values(FW).reduce((a,b)=>a+b,0);
  const ngua=em(L.tB,L.tB+1.3,t)*(1-em(L.tN,L.tN+1.1,t));
  const[ty,kc,ga,pi,tx,tz]=mayQuay(L.cam,t),tgt=[tx,ty,tz],eye=[tgt[0]+kc*CO(pi)*S(ga),ty+kc*S(pi),tgt[2]+kc*CO(pi)*CO(ga)];
  const VP=mul(persp(28*PI/180,MW/MH,.4,60),look(eye,tgt,[0,1,0])),dauM=RX(-PI/2*ngua);
@@ -123,18 +137,7 @@ function veKB(t){const L=TL_,d=L.d,B=d.bo,{W:FW}=xepCho(t),tong=Object.values(FW
  if(ng)veNguon(st,them,tong,FW,eye,tgt);
  let sanY=d.san;const rot=em(L.tB-.1,L.tB+1.3,t)*(1-em(L.tN,L.tN+1.15,t));if(d.than){const dy=(d.than.y-d.than.y0)*rot;them_than(dy)}else sanY=mix(d.san,Math.min(...B.map(b=>b.y))-.75,rot);
  function them_than(dy){sanY=d.san+dy;for(const q of d.rieng.than)them(q,T(0,dy,(d.than.z||0)*rot),cl(tong)*.88)}
- // bóng đổ
- const LVP=mul(ortho(4.3,2,24),look([LD[0]*12,LD[1]*12-.4,LD[2]*12],[0,-.4,0],[0,1,0]));
- gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,SM,SM);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pB(0));gl.uniformMatrix4fv(pB('vp'),false,LVP);
- for(const q of items){if(q.bo||q.q.mat.kinh)continue;gl.uniformMatrix4fv(pB('m'),false,q.m);gl.uniform2fv(pB('cat'),q.cat||[0,0]);gl.bindVertexArray(q.q.vao);gl.drawArrays(gl.TRIANGLES,0,q.q.n)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,bong_);gl.viewport(0,0,G3.width,G3.height);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.disable(gl.DEPTH_TEST);gl.useProgram(pN(0));gl.uniform2f(pN('co'),G3.width,G3.height);gl.uniform1f(pN('lu'),ng?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
- const u=pC;gl.useProgram(u(0));gl.uniform2f(u('co'),G3.width,G3.height);gl.uniform1f(u('lu'),ng?1:0);gl.uniform1i(u('sm'),0);gl.uniform1i(u('anh'),1);gl.uniformMatrix4fv(u('vp'),false,VP);gl.uniformMatrix4fv(u('lvp'),false,LVP);gl.uniform3fv(u('eye'),eye);gl.uniform3fv(u('ld'),LD);
- const ve=q=>{const m=q.q.mat,x=q.q.dan;gl.uniformMatrix4fv(u('m'),false,q.m);gl.uniform2fv(u('cat'),q.cat||[0,0]);gl.uniform3fv(u('col'),m.col);gl.uniform1f(u('metal'),m.metal);gl.uniform1f(u('rough'),m.rough);gl.uniform1f(u('dim'),q.dim);gl.uniform1f(u('alpha'),q.al??1);gl.uniform1f(u('kinh'),m.kinh||0);gl.uniform1f(u('emi'),q.emi||m.emi||0);gl.uniform1i(u('tx'),x?x.mat:0);
-  if(x){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,x.t);gl.uniform4fv(u('o4'),x.o4)}gl.bindVertexArray(q.q.vao);gl.drawArrays(gl.TRIANGLES,0,q.q.n)};
- gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1i(u('mode'),1);if(tong<1)ve({q:sanNen(),m:T(0,sanY-.002,0),dim:0,al:1-tong});gl.uniform1i(u('mode'),0);
- gl.depthMask(true);gl.disable(gl.BLEND);items.filter(q=>!q.sau).forEach(ve);
- gl.enable(gl.BLEND);gl.depthMask(false);const xa=q=>{const c=app(VP,app(q.m,q.q.giua).slice(0,3));return -c[3]};items.filter(q=>q.sau).sort((a,b)=>xa(a)-xa(b)).forEach(ve);gl.depthMask(true);
+ veHinh(items,VP,eye,ng,tong<1?{y:sanY-.002,al:1-tong}:null);
  cx.setTransform(TI_LE,0,0,TI_LE,0,0);cx.drawImage(G3,0,0,MW,MH);if(ng)bui(t);veChu(t,VP,vt,st);return C}
 function bui(t){cx.fillStyle='#8fe6ff';for(let i=0;i<46;i++){const a=i*127.1%1,x=(S(i*78.2)*.5+.5)*MW+14*S(t*.5+i),y=((CO(i*31.7)*.5+.5)*MH-t*(9+i%5*5)+MH*9)%MH,k=.5+.5*S(t*1.1+i*2.4);cx.globalAlpha=.05+.22*k*k;cx.beginPath();cx.arc(x,y,1.2+i%3*.8,0,7);cx.fill()}cx.globalAlpha=1}
 function viet(s,x,y,co,w,mau,al=1,can='left'){cx.globalAlpha=al;cx.font=chu(co,w);cx.fillStyle=mau;cx.textAlign=can;cx.textBaseline='alphabetic';cx.fillText(s,x,y);cx.globalAlpha=1}
@@ -165,5 +168,5 @@ function chuNam(t,L,io){const E=L.nam;let i=-1;while(i+1<E.length&&t>=E[i+1].t)i
   const v=vx(mix(so(i-1),so(i),u));cx.globalAlpha=A;cx.fillStyle=CAM;cx.shadowColor=CAM;cx.shadowBlur=24*TI_LE;cx.beginPath();cx.moveTo(v,y-8);cx.lineTo(v-13,y-34);cx.lineTo(v+13,y-34);cx.fill();cx.fillRect(v-2,y-8,4,16);cx.shadowBlur=0;cx.globalAlpha=1}
  for(const g of L.xem){const A=io(g.t0+.3,g.t1-.1);if(A>0){const s=(g.b.nhan||g.b.ten).toUpperCase();cx.font=chu(34,800);cx.letterSpacing='4px';const w=cx.measureText(s).width;cx.globalAlpha=A;cx.fillStyle=CAM;cx.fillRect(X_,176,6,36);cx.fillStyle=NGA;cx.textAlign='left';cx.fillText(s,X_+22,206);cx.letterSpacing='0px';cx.globalAlpha=1}}}
 const X_=80;
-function biaKB(){const t=Math.max(.6,Math.min(1.2,TL_.tB-.5));const c=document.createElement('canvas');veKB(0.005+t*0);c.width=C.width;c.height=C.height;c.getContext('2d').drawImage(C,0,0);return c}
+function biaKB(){if(TL_.phim){const L=TL_,x=L.cau.find(c=>c.id===(L.d.bia||L.cau[0].id))||L.cau[0];L.bia=1;vePhim(x.dau+(x.het-x.dau)*.45);L.bia=0;const g=cx.createLinearGradient(0,150,0,900);g.addColorStop(0,'rgba(2,8,22,.9)');g.addColorStop(1,'rgba(2,8,22,0)');cx.fillStyle=g;cx.fillRect(0,0,MW,900);cx.font=chu(108,800);const R=canBang(L.kb.ten,MW-130);R.forEach((r,i)=>viet(r,MW/2,340+i*126,108,800,i%2?'#5fdcff':NGA,1,'center'));const c=document.createElement('canvas');c.width=C.width;c.height=C.height;c.getContext('2d').drawImage(C,0,0);return c}const t=Math.max(.6,Math.min(1.2,TL_.tB-.5));const c=document.createElement('canvas');veKB(0.005+t*0);c.width=C.width;c.height=C.height;c.getContext('2d').drawImage(C,0,0);return c}
 const san=()=>document.fonts.load('800 50px T','ấ').then(()=>1);

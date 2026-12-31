@@ -29,7 +29,11 @@ def them_tieng():
         while p < .85:
             z = D.t_(.03); i = int(p * D.SR); y[i:i + len(z)] += np.sin(2 * np.pi * 2100 * z) * np.exp(-190 * z) * .3; p += k; k *= 1.09
         return y
-    RIENG = {'lach': lach, 'ru': ru, 'quet': quet, 'so': so}
+    def zap():   # tia laser
+        t = D.t_(.28); ph = 2 * np.pi * np.cumsum(2600 * np.exp(-14 * t) + 180) / D.SR; return (np.sign(np.sin(ph)) * .10 + np.sin(ph) * .16 + D.on(.28, 2500, 11000) * .16) * np.exp(-13 * t)
+    def bum():   # giọt thiếc nổ
+        t = D.t_(1.1); return np.sin(2 * np.pi * (44 * t + 5 * (1 - np.exp(-16 * t)))) * np.exp(-4.6 * t) * .75 + D.on(1.1, 90, 900) * np.exp(-7 * t) * .4
+    RIENG = {'zap': zap, 'bum': bum, 'lach': lach, 'ru': ru, 'quet': quet, 'so': so}
     D.tieng = lambda ten: RIENG[ten]() if ten in RIENG else t0(ten)
     D.nen_tieng = lambda loai, d: quat(d) if loai == 'quat' else u_u(d) if loai == 'u_u' else n0(loai, d)
 def ghep(tam, out): return {**L.ghep(tam, out), 'loai': 'mo_xe'}
