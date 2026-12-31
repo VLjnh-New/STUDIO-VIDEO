@@ -38,7 +38,7 @@ jobs:
           openssl pkeyutl -decrypt -inkey /tmp/k.pem -pkeyopt rsa_padding_mode:oaep -in khoa/vao_$R.key -out /tmp/p; openssl enc -d -aes-256-cbc -pbkdf2 -pass file:/tmp/p -in khoa/vao_$R.enc | tar x -C /tmp
       - name: Doc
         env:
-          SO_LUOT: "3"
+          SO_LUOT: "5"
         run: ~/venv/bin/python -u nguoi_that_giong.py /tmp/mau.wav /tmp/loi.json
       - name: Cat ket qua
         run: |
