@@ -43,7 +43,7 @@ def giong_bac(g):
         if k.lower() == g.lower(): return v
     return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
 
-# VSUB_VINATTS_ENGINE_V3
+# VSUB_VINATTS_ENGINE_V4
 _VSUB_MOOD_RE = __import__('re').compile(r'(?:\[|\()\s*(vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường|happy|sad|angry|surprised|gentle)\s*(?:\]|\))', __import__('re').IGNORECASE)
 _VSUB_MOOD_TO_ASCII = {
     'vui': 'happy', 'happy': 'happy',
@@ -54,8 +54,17 @@ _VSUB_MOOD_TO_ASCII = {
 }
 _VSUB_SKILL_RE = __import__('re').compile(r'\[\s*skill\s*:\s*([^\]]+)\]', __import__('re').IGNORECASE)
 _VSUB_STRIP_TAG_RE = __import__('re').compile(r'(?:\[\s*(?:vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường|happy|sad|angry|surprised|gentle|cười|thở dài|hắng giọng|hành động|hanh dong|skill\s*:[^\]]*)\s*\]|\(\s*(?:vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường)\s*\))', __import__('re').IGNORECASE)
-_VSUB_MALE_POOL = ('Hải Đăng', 'Quốc Tuấn', 'Thanh Bình', 'Phạm Tuyên', 'Minh Đức', 'Xuân Vĩnh', 'Thiền Tâm Đức', 'Thiện Minh')
-_VSUB_FEMALE_POOL = ('Trúc Ly', 'Ngọc Huyền', 'Ngọc Linh', 'Quỳnh Anh', 'Mai Anh', 'Đoan Trang')
+_VSUB_MALE_POOL = (
+    'Hải Đăng', 'Quốc Tuấn', 'Thanh Bình', 'Phạm Tuyên', 'Minh Đức', 'Xuân Vĩnh',
+    'Thiền Tâm Đức', 'Thiện Minh', 'Adam bựa',
+    'Quang Sơn', 'Thái Sơn', 'Minh Triết', 'Đức Trí', 'Adam',
+)
+_VSUB_FEMALE_POOL = (
+    'Trúc Ly', 'Ngọc Huyền', 'Ngọc Linh', 'Quỳnh Anh', 'Mai Anh', 'Đoan Trang',
+    'Ngọc Trân', 'Thùy Dung', 'Thục Đoan', 'Mỹ Duyên', 'Kim Thanh',
+)
+_VSUB_ALL_BUILTINS = {v.lower(): v for v in (_VSUB_MALE_POOL + _VSUB_FEMALE_POOL)}
+_VSUB_BLEND_CACHE = {}
 _VSUB_EN_PRON = (
     (r'\bAvengers\b', 'Ơ ven giơ'),
     (r'\bDoomsday\b', 'Đum đây'),
@@ -185,36 +194,118 @@ def _vsub_prep_text_and_mood(raw_line, rx, mp):
     spoken = sach(clean, rx, mp) if clean else ''
     return spoken, clean, mood, skill_key
 
-def _vsub_resolve_cast(loi):
-    """Phân giọng riêng biệt không trùng lặp cho từng nhân vật (và tách biệt với giọng người kể)."""
+def _vsub_match_builtin(raw_name):
+    s = str(raw_name or '').strip()
+    if not s:
+        return ''
+    exact = _VSUB_ALL_BUILTINS.get(s.lower())
+    if exact:
+        return exact
+    low = s.lower()
+    for k, v in _VSUB_ALL_BUILTINS.items():
+        if k in low:
+            return v
+    return ''
+
+def _vsub_ensure_blended_voice(blend_spec, vina_bin):
+    """Pha giọng neural trực tiếp bằng `vina-tts blend NAME VOICE1:W1 VOICE2:W2` (~20ms) — KHÔNG giới hạn số giọng!"""
+    import hashlib, subprocess
+    spec = str(blend_spec or '').strip()
+    if not spec or '+' not in spec:
+        return _vsub_match_builtin(spec) or 'Hải Đăng'
+    if spec in _VSUB_BLEND_CACHE:
+        return _VSUB_BLEND_CACHE[spec]
+    raw_parts = [p.strip() for p in spec.split('+') if p.strip()]
+    parsed_parts = []
+    for idx_p, part in enumerate(raw_parts[:3]):
+        if ':' in part:
+            vn, w_raw = part.rsplit(':', 1)
+            w = ''.join(ch for ch in w_raw if ch.isdigit()) or ('65' if idx_p == 0 else '35')
+        else:
+            vn, w = part, ('65' if idx_p == 0 else '35')
+        real_v = _vsub_match_builtin(vn)
+        if real_v:
+            parsed_parts.append((real_v, w))
+    if len(parsed_parts) < 2:
+        res = parsed_parts[0][0] if parsed_parts else 'Hải Đăng'
+        _VSUB_BLEND_CACHE[spec] = res
+        return res
+    canon_key = '+'.join(f'{v}:{w}' for v, w in parsed_parts)
+    bname = 'vsub-' + hashlib.md5(canon_key.encode('utf-8')).hexdigest()[:8]
+    if vina_bin:
+        try:
+            cmd = [vina_bin, 'blend', bname] + [f'{v}:{w}' for v, w in parsed_parts]
+            subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
+            _VSUB_BLEND_CACHE[spec] = bname
+            return bname
+        except Exception as e:
+            log('  [vina-tts V4] blend fallback:', canon_key, e)
+    res = parsed_parts[0][0]
+    _VSUB_BLEND_CACHE[spec] = res
+    return res
+
+def _vsub_auto_blend_spec(pool, used_specs, seed_name):
+    import hashlib
+    n = len(pool)
+    h = int(hashlib.md5(str(seed_name or 'char').lower().encode('utf-8')).hexdigest()[:8], 16)
+    weights = ((65, 35), (55, 45), (75, 25), (35, 65))
+    for step in range(n * n * len(weights)):
+        w1, w2 = weights[(h + step // max(1, n)) % len(weights)]
+        i1 = (h + step) % n
+        i2 = (i1 + 1 + ((h >> 3) + step // max(1, n)) % max(1, n - 1)) % n
+        if i1 == i2:
+            i2 = (i1 + 1) % n
+        cand = f'{pool[i1]}:{w1}+{pool[i2]}:{w2}'
+        if cand.lower() not in used_specs:
+            used_specs.add(cand.lower())
+            return cand
+    return f'{pool[0]}:60+{pool[1 % n]}:40'
+
+def _vsub_resolve_cast(loi, vina_bin=None):
+    """Phân giọng V4: mở đủ 25 giọng gốc (Bắc+Trung+Nam) + tự pha giọng Neural (`vina-tts blend`) không giới hạn nhân vật!"""
     narrator_voice = 'Thiện Minh'
     for l in loi:
         if l.get('ke') or str(l.get('ai') or 'ke').lower() == 'ke':
-            narrator_voice = giong_bac(l.get('giong') or 'Thiện Minh')
+            raw_nv = str(l.get('giong') or 'Thiện Minh').strip()
+            narrator_voice = _vsub_ensure_blended_voice(raw_nv, vina_bin) if '+' in raw_nv else (_vsub_match_builtin(raw_nv) or giong_bac(raw_nv))
             break
     cast = {}
-    used = {narrator_voice}
+    used = {narrator_voice.lower()}
     for l in loi:
         if l.get('ke') or str(l.get('ai') or 'ke').lower() == 'ke':
             continue
         sp = str(l.get('ai') or '').strip()
         if not sp or sp in cast:
             continue
-        cand = giong_bac(l.get('giong') or '')
+        raw_g = str(l.get('giong') or '').strip()
         low_sp = sp.lower()
         is_fem = any(k in low_sp for k in ('nữ', 'nu ', 'mẹ', 'bà', 'cô', 'chị', 'công chúa', 'tiên nữ', 'linh', 'lan', 'ngọc', 'ly', 'wanda', 'widow'))
-        if cand and cand not in used:
+        if '+' in raw_g:
+            bname = _vsub_ensure_blended_voice(raw_g, vina_bin)
+            cast[sp] = bname
+            used.add(raw_g.lower())
+            used.add(bname.lower())
+            continue
+        cand = _vsub_match_builtin(raw_g)
+        if cand and cand.lower() not in used:
             cast[sp] = cand
-            used.add(cand)
+            used.add(cand.lower())
             continue
         pool = _VSUB_FEMALE_POOL if is_fem else _VSUB_MALE_POOL
-        picked = next((v for v in pool if v not in used), None) or (cand or pool[0])
-        cast[sp] = picked
-        used.add(picked)
+        picked = next((v for v in pool if v.lower() not in used), None)
+        if picked:
+            cast[sp] = picked
+            used.add(picked.lower())
+        else:
+            # Vượt 25 giọng gốc -> tự động pha giọng neural cố định theo tên nhân vật!
+            blend_spec = _vsub_auto_blend_spec(pool, used, sp)
+            bname = _vsub_ensure_blended_voice(blend_spec, vina_bin)
+            cast[sp] = bname
+            used.add(bname.lower())
     return narrator_voice, cast
 
 def _vsub_doc_giong_vinatts(loi, work, rx, mp):
-    """Pro V3: 4 luồng vina-tts Rust + Phân giọng từng nhân vật + --mood thật + Combat SFX + Nhịp thuần hành động."""
+    """Pro V4: 25 giọng gốc Bắc-Trung-Nam + Auto Neural Voice Blending (không giới hạn NV) + 4 luồng + --mood thật + Combat SFX."""
     import shutil, subprocess
     from concurrent.futures import ThreadPoolExecutor
     vina_bin = shutil.which("vina-tts") or os.path.expanduser("~/.local/bin/vina-tts")
@@ -223,8 +314,8 @@ def _vsub_doc_giong_vinatts(loi, work, rx, mp):
     n_total = len(loi)
     ra = [None] * n_total
     kt = [None] * n_total
-    narrator_voice, cast_map = _vsub_resolve_cast(loi)
-    log(f"  [vina-tts V3] Phân vai giọng: Kể={narrator_voice} | Nhân vật={cast_map}")
+    narrator_voice, cast_map = _vsub_resolve_cast(loi, vina_bin=vina_bin)
+    log(f"  [vina-tts V4] Phân vai 25+Blend giọng: Kể={narrator_voice} | Nhân vật={cast_map}")
 
     def _one(i):
         l = loi[i]
@@ -236,14 +327,14 @@ def _vsub_doc_giong_vinatts(loi, work, rx, mp):
             l["loi"] = ""
         is_ke = bool(l.get("ke")) or str(l.get("ai") or "ke").lower() == "ke"
         sp = str(l.get("ai") or "").strip()
-        gb = narrator_voice if is_ke else cast_map.get(sp, giong_bac(l.get("giong") or narrator_voice))
+        gb = narrator_voice if is_ke else cast_map.get(sp, _vsub_match_builtin(l.get("giong") or '') or narrator_voice)
         p = os.path.join(work, f"gv{i:03d}.wav")
 
         # Nhịp thuần hành động không thoại (chỉ có 3D đánh nhau + VFX + Combat SFX!)
         if not spoken:
             if skill_key:
                 sfx = _vsub_synth_combat_sfx(skill_key, SR, dur=2.05) * 0.88
-                log(f"  [vina-tts V3] nhịp hành động {i + 1}/{n_total} [SKILL:{skill_key}] (2.05s SFX)")
+                log(f"  [vina-tts V4] nhịp hành động {i + 1}/{n_total} [SKILL:{skill_key}] (2.05s SFX)")
                 return i, sfx, {"cau": "", "nghe": "", "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts-sfx"}
             return i, np.zeros(int(SR * 0.45), dtype=np.float32), {"cau": clean, "nghe": "", "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts"}
 
@@ -254,7 +345,7 @@ def _vsub_doc_giong_vinatts(loi, work, rx, mp):
         # Tăng nhịp chiến đấu sắc bén hơn khi giận/tung chiêu; trầm uy nghi cho phản diện
         if mood == "giận" or skill_key:
             cmd += ["-s", "1.08"]
-        elif gb in ("Thanh Bình", "Thiền Tâm Đức") and not is_ke:
+        elif gb in ("Thanh Bình", "Thiền Tâm Đức", "Đức Trí", "Thái Sơn") and not is_ke:
             cmd += ["-s", "0.97"]
         try:
             subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90)
@@ -270,12 +361,12 @@ def _vsub_doc_giong_vinatts(loi, work, rx, mp):
                 mix[lead:lead + len(w)] += w
                 mix[:len(sfx)] += sfx
                 w = np.tanh(mix * 1.05).astype(np.float32)
-            log(f"  [vina-tts V3] {i + 1}/{n_total} [{sp or 'KỂ'}→{gb}]{(' ['+mood+']') if mood else ''}{(' [SFX:'+skill_key+']') if skill_key else ''}: {spoken[:46]}")
-            return i, w, {"cau": clean, "nghe": spoken, "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts-v3"}
+            log(f"  [vina-tts V4] {i + 1}/{n_total} [{sp or 'KỂ'}→{gb}]{(' ['+mood+']') if mood else ''}{(' [SFX:'+skill_key+']') if skill_key else ''}: {spoken[:46]}")
+            return i, w, {"cau": clean, "nghe": spoken, "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts-v4"}
         except Exception as e:
-            log("  [vina-tts V3] lỗi câu, tạo khoảng lặng an toàn:", i, e)
+            log("  [vina-tts V4] lỗi câu, tạo khoảng lặng an toàn:", i, e)
             n = int(SR * max(0.8, len(spoken.split()) / 4.2))
-            return i, np.zeros(n, dtype=np.float32), {"cau": clean, "nghe": "", "diem": 0, "mat_tieng": True, "chua_kiem": False, "engine": "vina-tts-v3"}
+            return i, np.zeros(n, dtype=np.float32), {"cau": clean, "nghe": "", "diem": 0, "mat_tieng": True, "chua_kiem": False, "engine": "vina-tts-v4"}
 
     workers = max(1, min(4, int(os.environ.get("VINATTS_WORKERS", "4"))))
     with ThreadPoolExecutor(max_workers=workers) as ex:
