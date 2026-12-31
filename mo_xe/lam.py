@@ -44,6 +44,8 @@ if __name__ == '__main__':
         if A[0] == '--ghep': L.ghi(A[2], ghep(A[1], A[2])); sys.exit()
         them_tieng(); i = 1 if A[0] == '--giong' else 0; f = A[i]
         job = json.load(open(f, encoding='utf-8')) if f.endswith('.json') else {'script': open(f, encoding='utf-8').read()}
+        if 'phim' in next((d.lower() for d in job['script'].split('\n') if d.strip().upper().startswith('ĐỒ:')), ''):   # phim ngắn: đọc nhanh, dứt khoát
+            cu = L.nhanh; L.nhanh = lambda x, k, sr: cu(x, float(job.get('toc_do') or 1.2), sr)
         if i: L.giong(job, A[2]); sys.exit()
         tam = f'{A[1]}/_tam'
         for k in range(L.giong(job, tam)): L.phan(tam, k)

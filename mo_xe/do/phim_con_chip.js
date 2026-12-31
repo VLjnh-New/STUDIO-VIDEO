@@ -7,7 +7,7 @@ KHO.phim_con_chip={ten:'phim con chip',goi:['phim chip'],phim:1,bia:'lua',bung:[
  K.guongTo=[mesh(xf(lathe([[.24,0],[.5,.06],[.9,.24],[1.25,.52],[1.4,.72],[1.44,.7],[1.29,.48],[.92,.19],[.5,.0],[.24,-.05],[.24,0]],96),RY(PI/2)),M(0x6d6a94,1,.42)),mesh(xf(cat(...[...Array(16)].map((_,i)=>xf(rbox(.1,.05,.2,.012,.006),mul(RZ(i*PI/8),T(1.4,0,.62))))),RY(PI/2)),TOI)];
  K.voi=mesh(cat(xf(lathe([[0,0],[.05,0],[.09,.12],[.2,.2],[.2,.7],[0,.7]],40),RX(-PI/2))),THEP);K.hung=mesh(xf(lathe([[.0,-.6],[.2,-.6],[.24,-.1],[.21,-.1],[.17,-.55],[0,-.55]],40),RX(-PI/2)),TOI);
  K.tia1=mesh(xf(cyl(.022,0,1,.001,16),RY(PI/2)),sang_(0xff3b30,2.4));K.tia1q=mesh(xf(cyl(.07,0,1,.001,20),RY(PI/2)),sang_(0xff3b30,1.2,.28));
- K.cau=mesh(cau_(1,48),sang_(0xffe9c8,2.2));K.cau2=mesh(cau_(1,48),sang_(0xff8a3a,1.2,.34));K.cau3=mesh(cau_(1,48),sang_(0x9a6bff,1.1,.16));K.tan=mesh(cau_(.035,12),sang_(0xffb060,1.8));
+ K.cau=mesh(cau_(1,96),sang_(0xffe9c8,2.2));K.cau2=mesh(cau_(1,96),sang_(0xff8a3a,1.2,.34));K.cau3=mesh(cau_(1,96),sang_(0x9a6bff,1.1,.16));K.tan=mesh(cau_(.035,20),sang_(0xffb060,1.8));
  K.voong=mesh(xf(ring(1,0,.012,96),RY(PI/2)),sang_(0xb79bff,1.6));
  // rừng công tắc: 4 nhóm bật tắt lệch nhau
  {const de=[],than=[],dau=[[],[],[],[]];let h=5;const rd=()=>(h=(h*16807)%2147483647)/2147483647;for(let i=0;i<18;i++)for(let j=0;j<18;j++){const x=(i-8.5)*.5,z=(j-8.5)*.5;than.push(...xf(rbox(.15,.15,.34,.02,.01),mul(T(x,.17,z),RX(-PI/2))));de.push(...dat(rbox(.42,.05,.12,.01,.006),x,.03,z));dau[rd()*4|0].push(...xf(rbox(.19,.19,.09,.03,.02),mul(T(x,.39,z),RX(-PI/2))))}
