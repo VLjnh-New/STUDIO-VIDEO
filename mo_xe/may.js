@@ -39,7 +39,7 @@ const bo=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d'
 const timMon=s=>{const k=bo(s);return Object.keys(KHO).find(i=>[KHO[i].ten,...KHO[i].goi].some(x=>bo(x)===k))||Object.keys(KHO).find(i=>[KHO[i].ten,...KHO[i].goi].some(x=>k&&(k.includes(bo(x)))))};
 const timBo=(d,s)=>{const k=bo(s);return d.bo.find(b=>[b.ten,...b.goi].some(x=>bo(x)===k))};
 function docKB(s,o={}){const kb={ten:'',kieu:'ke',nhac:'tuoi_sang',loi:[],bao:[],bai:'',canh:[],mon:''};let giong=o.giongKe||'Thiện Minh',bai=0,cuoi=null;const dong=[];
- for(const[i,l0]of s.replace(/\r/g,'').split('\n').entries()){const l=l0.replace(/[*#`]/g,'').trim();if(bai){kb.bai+=l+'\n';continue}if(!l)continue;const m=l.match(/^([^:]{1,40}):\s*(.*)$/);
+ for(const[i,l0]of s.replace(/\r/g,'').split('\n').entries()){if(bai){if(!/^\s*```/.test(l0))kb.bai+=l0.trim()+'\n';continue}const l=l0.replace(/[*#`]/g,'').trim();if(!l)continue;const m=l.match(/^([^:]{1,40}):\s*(.*)$/);
   if(!m){kb.bao.push(`Dòng ${i+1}: thiếu dấu hai chấm, máy bỏ qua "${l.slice(0,40)}"`);continue}const k=bo(m[1]),v=m[2].trim();
   if(k==='ten')kb.ten=v;else if(k==='do'||k==='mon'||k==='mon do'){kb.mon=timMon(v)||'';if(!kb.mon)kb.bao.push(`Dòng ${i+1}: chưa có món "${v}" trong kho`)}
   else if(k==='giong'){if(!o.giongKe&&v)giong=v}else if(k==='nhac')kb.nhac=bo(v).replace(/ /g,'_');else if(k==='bai dang'){bai=1;kb.bai=v?v+'\n':''}else dong.push([i+1,k,m[1].trim(),v])}
@@ -128,6 +128,6 @@ function veChu(t,VP,vt){const L=TL_,d=L.d,X=80;
  if(aT>0){cx.font=chu(98,800);let co=98,r=canBang(L.kb.ten,MW-2*X);while(r.length>3&&co>60){co-=6;cx.font=chu(co,800);r=canBang(L.kb.ten,MW-2*X)}r.forEach((x,i)=>viet(x,X,300+i*co*1.16,co,800,i===r.length-1&&r.length>1?CAM:NGA,aT))}
  L.cau.forEach(c=>{if(c===mo1||t<c.a-.1||t>c.b+.6)return;const lo=c.g.loai,xem=lo==='xem',xep=lo==='bung'||lo==='rap'&&t<L.tN+.5,co=xem?50:xep?48:66,y0=xem?414:xep?176:300,P=c.chu||(c.chu=chuNoi(c,co,MW-2*X-(xem?20:0),xem?3:xep?2:4));
   if(c.c.to){const A=io(c.a-.05,c.b+.05);viet(c.c.to,X,330,150,800,CAM,A);const r=chuNoi({...c},50,MW-2*X,3)[0].r;r.forEach((x,i)=>viet(x,X,414+i*64,50,700,NGA,A));return}
-  P.forEach((p,j)=>{const A=io(p.a-.05,p.b-(j<P.length-1?.12:-.08),.18);if(A<=0)return;cx.font=chu(co,700);p.r.forEach((x,i)=>viet(x,X,y0+i*co*1.28,co,700,xem?NHAT:NGA,A))})})}
+  P.forEach((p,j)=>{const A=io(lo==='rap'?Math.max(p.a-.05,L.tR+.8):p.a-.05,p.b-(j<P.length-1?.12:-.08),.18);if(A<=0)return;cx.font=chu(co,700);p.r.forEach((x,i)=>viet(x,X,y0+i*co*1.28,co,700,xem?NHAT:NGA,A))})})}
 function biaKB(){const t=Math.max(.6,Math.min(1.2,TL_.tB-.5));const c=document.createElement('canvas');veKB(0.005+t*0);c.width=C.width;c.height=C.height;c.getContext('2d').drawImage(C,0,0);return c}
 const san=()=>document.fonts.load('800 50px T','ấ').then(()=>1);
