@@ -9,7 +9,7 @@ import numpy as np
 O = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(O, '..', 'ke_chuyen'))
 from playwright.sync_api import sync_playwright
 # VSUB_SPEED_V2
-FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = int(os.environ.get('ANIME_FPS', '24')); KHUC = float(os.environ.get('GIAY_KHUC', '3'))
+FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = max(24, int(os.environ.get('ANIME_FPS', '24')))  # tra fps goc 24, workflow cu con env 16; KHUC = float(os.environ.get('GIAY_KHUC', '3'))
 log = lambda *a: print(*a, flush=True)
 def mo(p):
     a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb']; mt = dict(os.environ); mesa = glob.glob('/usr/share/vulkan/icd.d/lvp_icd*.json')
