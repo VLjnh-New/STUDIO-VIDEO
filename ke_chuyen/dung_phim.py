@@ -43,33 +43,84 @@ def giong_bac(g):
         if k.lower() == g.lower(): return v
     return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
 
-# VSUB_VINATTS_ENGINE_V1
+# VSUB_VINATTS_ENGINE_V2
+_VSUB_MOOD_RE = __import__('re').compile(r'\[\s*(vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường)\s*\]', __import__('re').IGNORECASE)
+_VSUB_STRIP_TAG_RE = __import__('re').compile(r'\[\s*(?:vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường|cười|thở dài|hắng giọng|skill\s*:[^\]]*)\s*\]', __import__('re').IGNORECASE)
+_VSUB_EN_PRON = (
+    (r'\bAvengers\b', 'Ơ ven giơ'),
+    (r'\bDoomsday\b', 'Đum đây'),
+    (r'\bDoctor\s+Doom\b', 'Đóc tơ Đum'),
+    (r'\bDoctor\s+Strange\b', 'Đóc tơ Trên'),
+    (r'\bDoom\b', 'Đum'),
+    (r'\bMarvel\b', 'Ma vồ'),
+    (r'\bRobert\s+Downey\s+Jr\.?\b', 'Rô bớt Đao ni Giu ni ơ'),
+    (r'\bRobert\s+Downey\b', 'Rô bớt Đao ni'),
+    (r'\bIron\s+Man\b', 'Ai ơn Men'),
+    (r'\bThor\b', 'Tho'),
+    (r'\bThanos\b', 'Tha nốt'),
+    (r'\bLoki\b', 'Lô ki'),
+    (r'\bLatveria\b', 'Lát vê ri a'),
+    (r'\bMultiverse\b', 'Đa vũ trụ'),
+    (r'\bCyberpunk\b', 'Xai bơ păng'),
+)
+
+def _vsub_prep_text_and_mood(raw_line, rx, mp):
+    import re
+    s = str(raw_line or '')
+    m = _VSUB_MOOD_RE.search(s)
+    mood = m.group(1).lower().strip() if m else ''
+    if mood == 'bình thường':
+        mood = ''
+    # Gỡ sạch mọi thẻ [vui]/[giận]/[SKILL: ...] trước khi sach() để KHÔNG BAO GIỜ bị đọc thành lời!
+    clean = _VSUB_STRIP_TAG_RE.sub(' ', s)
+    for pat, rep in _VSUB_EN_PRON:
+        clean = re.sub(pat, rep, clean, flags=re.IGNORECASE)
+    clean = re.sub(r'\s+', ' ', clean).strip()
+    spoken = sach(clean, rx, mp)
+    return spoken, clean, mood
+
 def _vsub_doc_giong_vinatts(loi, work, rx, mp):
-    """Đọc giọng siêu tốc bằng vina-tts (Rust) với 5 sắc thái cảm xúc & cache chuẩn 44.1kHz."""
+    """Đọc giọng siêu tốc 4 luồng song song bằng vina-tts (Rust) với --mood thật, không đọc thẻ."""
     import shutil, subprocess
+    from concurrent.futures import ThreadPoolExecutor
     vina_bin = shutil.which("vina-tts") or os.path.expanduser("~/.local/bin/vina-tts")
     if not vina_bin or not os.path.isfile(vina_bin):
         return None
-    ra, kt = [], []
-    for i, l in enumerate(loi):
+    n_total = len(loi)
+    ra = [None] * n_total
+    kt = [None] * n_total
+
+    def _one(i):
+        l = loi[i]
         raw_line = str(l.get("loi") or "")
-        chu = sach(raw_line, rx, mp)
+        spoken, clean, mood = _vsub_prep_text_and_mood(raw_line, rx, mp)
+        # Làm sạch luôn l['loi'] để nếu caller dùng cho phụ đề thì sạch 100%
+        if clean:
+            l["loi"] = clean
         gb = giong_bac(l.get("giong") or "Thiện Minh")
         p = os.path.join(work, f"gv{i:03d}.wav")
-        cmd = [vina_bin, "speak", chu, "-v", gb, "-o", p]
+        if not spoken:
+            return i, np.zeros(int(SR * 0.4), dtype=np.float32), {"cau": clean, "nghe": "", "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts"}
+        cmd = [vina_bin, "speak", spoken, "-v", gb, "-o", p]
+        if mood:
+            cmd += ["--mood", mood]
         try:
             subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90)
             if not co_tieng(p):
                 raise RuntimeError("vina-tts trả âm lượng rỗng")
             w = doc_wav(p)
-            ra.append(w)
-            kt.append({"cau": raw_line, "nghe": chu, "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts"})
-            log(f"  [vina-tts] giọng {i + 1}/{len(loi)} {gb}: {chu[:50]}")
+            log(f"  [vina-tts] giọng {i + 1}/{n_total} {gb}{(' ['+mood+']') if mood else ''}: {spoken[:52]}")
+            return i, w, {"cau": clean, "nghe": spoken, "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts"}
         except Exception as e:
             log("  [vina-tts] lỗi câu, tạo khoảng lặng an toàn:", i, e)
-            n = int(SR * max(0.8, len(chu.split()) / 4.2))
-            ra.append(np.zeros(n, dtype=np.float32))
-            kt.append({"cau": raw_line, "nghe": "", "diem": 0, "mat_tieng": True, "chua_kiem": False, "engine": "vina-tts"})
+            n = int(SR * max(0.8, len(spoken.split()) / 4.2))
+            return i, np.zeros(n, dtype=np.float32), {"cau": clean, "nghe": "", "diem": 0, "mat_tieng": True, "chua_kiem": False, "engine": "vina-tts"}
+
+    workers = max(1, min(4, int(os.environ.get("VINATTS_WORKERS", "4"))))
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for idx, wav_arr, info in ex.map(_one, range(n_total)):
+            ra[idx] = wav_arr
+            kt[idx] = info
     return ra, kt
 
 def doc_giong(loi, work):
