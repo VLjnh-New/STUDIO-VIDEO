@@ -6,6 +6,7 @@ import PH_PAGE from './phim_hay.html';
 import KT_PAGE from './kich_tinh.html';
 import DT_PAGE from './doi_that.html';
 import AM_PAGE from './anime.html';
+import MX_PAGE from './mo_xe.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 
@@ -13,6 +14,7 @@ const WF = 'render.yml';
 const KC_WF = 'ke-chuyen.yml';        // phim người que (kênh Chuyện du học)
 const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kenhgt247/Phim-hay
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
+const MX_WF = 'mo-xe.yml';            // video "Mổ xẻ 3D" (bung linh kiện), máy dựng ở mo_xe/
 const DT_WF = 'doi-that.yml';         // phim "Đời thật" (du học, xã hội), máy dựng ở phim_bo/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
 const enc = new TextEncoder();
@@ -310,6 +312,9 @@ export default {
     if (p === '/anime' || p === '/anime/') {
       return trang(AM_PAGE);
     }
+    if (p === '/mo-xe' || p === '/mo-xe/') {
+      return trang(MX_PAGE);
+    }
     if (p === '/doi-that' || p === '/doi-that/') {
       return trang(DT_PAGE);
     }
@@ -496,6 +501,37 @@ export default {
         if (rel) {
           await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
           await gh(env, `/git/refs/tags/am-${id}`, { method: 'DELETE' });
+        }
+        return json({ ok: true });
+      }
+      // ---------- MỔ XẺ 3D ----------
+      let mx = p.match(/^\/mx\/((?:do\/)?[a-z0-9_]+\.js|mau\/[a-z0-9_]+\.txt)$/);
+      if (mx) {
+        const r = await rawFile(env, 'mo_xe/' + mx[1]);
+        if (!r.ok) return new Response('Không có', { status: 404 });
+        return new Response(r.body, { headers: { 'content-type': (mx[1].endsWith('.js') ? 'text/javascript' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, max-age=60' } });
+      }
+      if (p === '/api/mx/tao' && req.method === 'POST') {
+        const d = await req.json(), script = String(d.script || '');
+        if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
+        if (script.length > 8000) return err('Kịch bản quá dài. Kiểu này hợp nhất từ 45 giây đến 2 phút.');
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const job = JSON.stringify({ id, script, nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, giong_ke: String(d.giong_ke || '').slice(0, 30) });
+        const r = await gh(env, `/actions/workflows/${MX_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
+        return json({ ok: true, id });
+      }
+      mx = p.match(/^\/api\/mx\/trangthai\/([a-z0-9]+)$/);
+      if (mx) return json(await status(env, mx[1], 'mx', MX_WF));
+      mx = p.match(/^\/mx\/v\/([a-z0-9]+)(?:\/(tai|bia))?$/);
+      if (mx) return videoProxy(req, env, mx[1], mx[2] === 'tai' ? '1' : mx[2] || '', 'mx');
+      if (p === '/api/mx/ds') return json(await dsPhim(env, new URL(req.url), 'mx-', i => ({ bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [] })));
+      if (p === '/api/mx/xoa' && req.method === 'POST') {
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        const rel = id && await ghJson(env, `/releases/tags/mx-${id}`);
+        if (rel) {
+          await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
+          await gh(env, `/git/refs/tags/mx-${id}`, { method: 'DELETE' });
         }
         return json({ ok: true });
       }
