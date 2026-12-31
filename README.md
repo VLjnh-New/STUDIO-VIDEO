@@ -257,3 +257,13 @@ Hãy tham khảo cách chia thư mục của kho https://github.com/kenhgt247/vi
 Bạn có thể chép kho về để học và dùng thử cho riêng mình. Kho chưa gắn giấy phép mã nguồn mở, nên nếu muốn dùng mã hoặc hình để kinh doanh hay phát hành lại, hãy mở một **Issue** để hỏi trước.
 
 Khi đăng video của bạn, hãy thay tên và logo Du Học Hải Dương, Bùi Văn Bắc bằng của bạn (xem Bước 6).
+
+## Dựng video người thật (AI Editor)
+
+Trang `/dung-video`: chọn video quay thô, máy tự cắt chỗ lặng và câu nói lặp, làm phụ đề, chèn hình thật Đài Loan hoặc Hàn Quốc, thêm đồ họa, chỉnh màu, xử lý tiếng, rồi mở timeline để sửa tay và xuất MP4.
+
+- **Video không rời máy người dùng.** Dựng và xuất chạy trong trình duyệt (WebCodecs). Chỉ phần tiếng 16 kHz và chữ được gửi tới Cloudflare Workers AI để chép lời và đọc hiểu.
+- **Cần Chrome hoặc Edge trên máy tính** để dùng thư mục `AI_EDITOR_ANH_TOAN` và xuất H.264 + AAC.
+- **Hình minh họa** lấy từ Wikimedia Commons, chỉ nhận giấy phép CC0, CC BY, CC BY-SA hoặc phạm vi công cộng, và chỉ tự chèn khi tọa độ, danh mục hoặc tên trường xác nhận đúng nơi. Tên tác giả và giấy phép hiện trên hình.
+- **Mã nguồn** ở `dung_video/`: `may.js` (đọc, ghi MP4, tiếng, dò mặt, vẽ), `loi.js` (7 kỹ năng), `giao_dien.js`, `khung.html`. Sửa xong chạy `python3 dung_video/ghep.py` để ghép thành `web/src/dung_video.html`.
+- Dò khuôn mặt dùng dữ liệu LBP của OpenCV (giấy phép BSD), đường biên bản đồ của Natural Earth.
