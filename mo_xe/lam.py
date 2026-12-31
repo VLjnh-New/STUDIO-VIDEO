@@ -16,8 +16,13 @@ def them_tieng():
     def quat(d):
         n = int(d * D.SR); t = np.arange(n) / D.SR; y = D.on(d, 180, 1500) * .055 * (1 + .25 * np.sin(2 * np.pi * 19 * t)) + np.sin(2 * np.pi * 95 * t) * .016
         k = min(int(.9 * D.SR), n // 3); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); return y
-    D.tieng = lambda ten: lach() if ten == 'lach' else t0(ten)
-    D.nen_tieng = lambda loai, d: quat(d) if loai == 'quat' else n0(loai, d)
+    def ru():  # điện thoại rung trên bàn
+        t = D.t_(.5); v = np.minimum(1, t / .03) * np.minimum(1, (.5 - t) / .05); return (np.sin(2 * np.pi * 172 * t) * .4 + np.sign(np.sin(2 * np.pi * 172 * t)) * .1 + D.on(.5, 300, 1400) * .12) * v * .8
+    def u_u(d):  # quạt kẹt, chỉ kêu ù
+        n = int(d * D.SR); t = np.arange(n) / D.SR; y = (np.sin(2 * np.pi * 100 * t) + .5 * np.sin(2 * np.pi * 200 * t) + .25 * np.sin(2 * np.pi * 300 * t)) * .035 * (1 + .15 * np.sin(2 * np.pi * 1.3 * t))
+        k = min(int(.15 * D.SR), n // 3); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); return y
+    D.tieng = lambda ten: lach() if ten == 'lach' else ru() if ten == 'ru' else t0(ten)
+    D.nen_tieng = lambda loai, d: quat(d) if loai == 'quat' else u_u(d) if loai == 'u_u' else n0(loai, d)
 def ghep(tam, out): return {**L.ghep(tam, out), 'loai': 'mo_xe'}
 if __name__ == '__main__':
     A = sys.argv[1:]

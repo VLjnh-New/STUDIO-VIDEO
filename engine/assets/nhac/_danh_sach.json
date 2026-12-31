@@ -16,5 +16,11 @@
   "mo_ta": "Nền dày, chậm. Hợp video lưu ý, cảnh báo, chuyện thật.",
   "giay": 54.9,
   "tu_soan": true
+ },
+ "tinh_nghich": {
+  "ten": "Tinh nghịch",
+  "mo_ta": "Dây gảy ngắt tiếng, búng tay nhẹ. Hợp video giải thích vui, kiểu điều tra.",
+  "giay": 35.6,
+  "tu_soan": true
  }
 }

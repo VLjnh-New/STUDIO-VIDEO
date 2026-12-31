@@ -11,11 +11,14 @@ KHO.dien_thoai={ten:'điện thoại',goi:['smartphone','điện thoại thông 
  {id:'cam',ten:'Camera',goi:['máy ảnh','cụm camera'],z:-.06,y:.3,ben:-1,tam:[-.26,.55],xem:{d:4.1,p:.36,g:.55,y:.22,lat:1,ho:2.2,ho2:1}},
  {id:'pin',ten:'Pin',goi:['viên pin','cục pin'],z:-.02,y:-.12,ben:1,tam:[-.07,-.27],xem:{d:4.8,p:.72,g:.4,ho:1.9,ho2:.6}},
  {id:'loa',ten:'Loa',goi:['loa ngoài'],z:-.02,y:-.56,ben:1,tam:[.27,-.86],xem:{d:2.5,p:.62,g:.35,ho:1.7,ho2:.5}},
- {id:'rung',ten:'Mô-tơ rung',goi:['motor rung','mô tơ rung','cục rung'],z:-.02,y:-.56,ben:-1,tam:[-.3,-.86],xem:{d:2.1,p:.66,g:.3,ho:1.7,ho2:.5}},
+ {id:'rung',ten:'Mô-tơ rung',goi:['motor rung','mô tơ rung','cục rung'],z:-.02,y:-.56,ben:-1,tam:[-.3,-.86],xem:{d:2.1,p:.66,g:.3,y:.05,ho:1.7,ho2:.5}},
  {id:'sac',ten:'Cổng sạc',goi:['cổng','cổng usb'],z:-.02,y:-1.0,ben:-1,tam:[0,-.92],xem:{d:2.2,p:.42,g:.35,ho:1.7,ho2:.5}},
  {id:'cuon',ten:'Cuộn sạc không dây',nhan:'Cuộn sạc',goi:['cuộn sạc','sạc không dây'],z:-.046,y:-1.4,ben:1,tam:[0,-.22],xem:{d:4.2,p:.74,g:.4,lat:1,ho:1.9,ho2:.6}},
  {id:'lung',ten:'Nắp lưng',goi:['lưng máy','mặt lưng'],z:-.058,y:-1.85,ben:-1,tam:[0,0],xem:{d:7,p:.66,g:.4,lat:1,ho:1.9}}],
- dong(id,m,w,tl){if(id==='rung'&&w>.6)m=mul(m,T(.004*S(tl*70),0,0));return m},
+ tt:'MỞ ĐẦU: rung = lúc đầu điện thoại rung bần bật',
+ nhip:t=>t>.12&&t<.62||t>.86&&t<1.36||t>3.1&&t<3.6||t>3.84&&t<4.34,
+ am(L,am){if(/rung/.test(L.kb.tt||''))for(const t of[.12,.86,3.1,3.84])if(t<L.tB-.4)am('ru',t,1)},
+ dong(id,m,w,tl,st){if(st&&/rung/.test(st.L.kb.tt||'')&&st.t<st.L.tB-.3&&this.nhip(st.t))m=mul(T(.016*S(st.t*97),.005*S(st.t*131),0),mul(m,RZ(.007*S(st.t*113))));if(id==='rung'&&w>.6)m=mul(m,T(.004*S(tl*70),0,0));return m},
  dung(){
  const M_=(h,a,b,o)=>M(h,a,b,o),VANG=M_(0xd9b36a,1,.32),DEN=M_(0x101416,0,.3),THEP=M_(0xb9c1c4,1,.38),KH=M_(0xe3cfae,1,.3),SAN=M_(0xe8502a,0,.24),HOP=M_(0x2a3236,1,.42),P={};
  const tr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
@@ -66,7 +69,7 @@ KHO.dien_thoai={ten:'điện thoại',goi:['smartphone','điện thoại thông 
  P.loa=[{...mesh(dat(rbox(.34,.17,.044,.025,.007),.27,-.86,-.018),M_(0x20272a,0,.42)),dan:lg}];
  const lx=(x)=>{const p=[];for(let i=0;i<=60;i++){const a=i/60*2*PI*5;p.push([x+(i/60-.5)*.045,-.86+.03*CO(a),-.018+.013*S(a)])}return tube(p,.003,5)};
  P.rung=[mesh(cat(dat(rbox(.28,.14,.006,.02,.002),-.3,-.86,-.038),dat(khung(.28,.14,.034,.02,.008,.003),-.3,-.86,-.02)),THEP),{...mesh(dat(rbox(.13,.1,.024,.012,.005),-.3,-.86,-.019),VANG),cu:(m,w,tl)=>mul(m,T(.022*w*S(tl*26),0,0))},mesh(cat(lx(-.405),lx(-.195)),THEP),
-  {...mesh(dat(rbox(.28,.14,.005,.02,.002),-.3,-.86,.0),THEP),tach:[0,.0,.16]}];
+  {...mesh(dat(rbox(.28,.14,.005,.02,.002),-.3,-.86,.0),THEP),tach:[0,.0,.085]}];
  // cổng sạc: miệng cổng hướng xuống cạnh dưới (-y)
  {const d=mul(T(0,-.945,-.016),RX(PI/2));P.sac=[mesh(xf(khung(.18,.066,.12,.032,.008,.004),d),THEP),mesh(cat(xf(rbox(.12,.018,.09,.006,.003),d),xf(rbox(.16,.05,.01,.02,.002),mul(T(0,-.89,-.016),RX(PI/2)))),DEN),
   mesh(cat(...[...Array(8)].map((_,i)=>cat(xf(rbox(.007,.003,.06,.001,.0005),mul(T(-.045+i*.0129,-.955,-.0055),RX(PI/2)))))),VANG),mesh(dat(rbox(.3,.14,.01,.02,.002),0,-.815,-.03),M_(0x0c4a55,0,.45)),mesh(cat(...[-.1,-.05,.0,.05,.1].map((x,i)=>dat(rbox(.028,.02+.01*(i%2),.014,.003,.002),x,-.8,-.02))),DEN)]}
