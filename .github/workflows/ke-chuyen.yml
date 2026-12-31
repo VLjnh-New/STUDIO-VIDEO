@@ -55,7 +55,7 @@ jobs:
       - name: Cai phong chu, ffmpeg
         run: |
           for i in 1 2 3; do sudo timeout -k 5 90 apt-get update -qq && sudo timeout -k 5 240 apt-get install -y -qq ffmpeg fonts-noto-cjk && break; sleep 10; done
-      # VSUB_VINATTS_ENGINE_V2
+      # VSUB_VINATTS_ENGINE_V4
       - name: Nho vina-tts (Rust TTS sieu toc)
         uses: actions/cache@v4
         with:
