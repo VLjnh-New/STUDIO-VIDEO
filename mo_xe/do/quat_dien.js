@@ -16,9 +16,10 @@ KHO.quat_dien={ten:'quạt điện',goi:['quạt','quạt bàn','cái quạt'],r
  {id:'gear',ten:'Hộp số lắc',goi:['hộp số','tuốc năng','túp năng'],z:-.76,y:-1.15,ben:-1,tam:[0,0],xem:{d:2.9,p:-.5,g:-.68}},
  {id:'cap',ten:'Tụ điện',goi:['tụ'],theo:'gear',x:.33,z:-.76,y:-1.15,ben:1,tam:[.2,0],xem:{d:2.7,p:.3,g:.75}},
  {id:'shell',ten:'Vỏ sau',goi:['vỏ'],z:-.7,y:-1.64,ben:-1,tam:[0,0],xem:{d:4.2,p:.4,ho:1.2}}],
- quay(st){const L=st.L,w=38,a=L.tB-1.1,b=L.tB+.5,c=L.tN+1.35,v=t=>t<a?w:t<b?w*Math.pow(1-(t-a)/(b-a),2):t<c?0:w*Math.pow(cl((t-c)/1.7),1.6);let g=0;for(let x=0;x<st.t;x+=1/120)g+=v(x)/120;return[g,v(st.t)]},
+ tt:'MỞ ĐẦU: hỏng = lúc đầu quạt chỉ kêu ù ù, không quay',
+ quay(st){const L=st.L,hong=/hong/.test(L.kb.tt||''),w0=hong?0:38,w=38,a=L.tB-1.1,b=L.tB+.5,c=L.tN+1.35,v=t=>t<a?w0:t<b?w0*Math.pow(1-(t-a)/(b-a),2):t<c?0:w*Math.pow(cl((t-c)/1.7),1.6);let g=0;for(let x=0;x<st.t;x+=1/120)g+=v(x)/120;return[g+(hong&&st.t<a?.012*S(st.t*88):0),v(st.t)]},
  dong(id,m,w,tl,st){st.nhoe=0;if(id==='blade'||id==='nut'||id==='rotor'){const[g,v]=st.v||(st.v=this.quay(st));if(id==='blade')st.nhoe=v>6?v/38*12:0;m=mul(m,RZ(-g-(w>0?w*Math.max(0,tl-.4)*(id==='rotor'?2.2:id==='blade'?1.1:-1.6):0)))}return m},
- nen:L=>[{t0:0,t1:L.tB+.4,amb:'quat'},{t0:L.tN+1.3,t1:L.T,amb:'quat'}],
+ nen:L=>[{t0:0,t1:L.tB+(/hong/.test(L.kb.tt||'')?-.3:.4),amb:/hong/.test(L.kb.tt||'')?'u_u':'quat'},{t0:L.tN+1.3,t1:L.T,amb:'quat'}],
  dung(){
 const P={};
 { // grilles

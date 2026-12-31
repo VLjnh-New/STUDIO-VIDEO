@@ -38,11 +38,11 @@ const LD=nrm([-.55,1.0,.75]);
 const bo=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const timMon=s=>{const k=bo(s);return Object.keys(KHO).find(i=>[KHO[i].ten,...KHO[i].goi].some(x=>bo(x)===k))||Object.keys(KHO).find(i=>[KHO[i].ten,...KHO[i].goi].some(x=>k&&(k.includes(bo(x)))))};
 const timBo=(d,s)=>{const k=bo(s);return d.bo.find(b=>[b.ten,...b.goi].some(x=>bo(x)===k))};
-function docKB(s,o={}){const kb={ten:'',kieu:'ke',nhac:'tuoi_sang',loi:[],bao:[],bai:'',canh:[],mon:''};let giong=o.giongKe||'Thiện Minh',bai=0,cuoi=null;const dong=[];
+function docKB(s,o={}){const kb={ten:'',kieu:'ke',nhac:'tinh_nghich',loi:[],bao:[],bai:'',canh:[],mon:''};let giong=o.giongKe||'Adam bựa',bai=0,cuoi=null;const dong=[];
  for(const[i,l0]of s.replace(/\r/g,'').split('\n').entries()){if(bai){if(!/^\s*```/.test(l0))kb.bai+=l0.trim()+'\n';continue}const l=l0.replace(/[*#`]/g,'').trim();if(!l)continue;const m=l.match(/^([^:]{1,40}):\s*(.*)$/);
   if(!m){kb.bao.push(`Dòng ${i+1}: thiếu dấu hai chấm, máy bỏ qua "${l.slice(0,40)}"`);continue}const k=bo(m[1]),v=m[2].trim();
   if(k==='ten')kb.ten=v;else if(k==='do'||k==='mon'||k==='mon do'){kb.mon=timMon(v)||'';if(!kb.mon)kb.bao.push(`Dòng ${i+1}: chưa có món "${v}" trong kho`)}
-  else if(k==='giong'){if(!o.giongKe&&v)giong=v}else if(k==='nhac')kb.nhac=bo(v).replace(/ /g,'_');else if(k==='bai dang'){bai=1;kb.bai=v?v+'\n':''}else dong.push([i+1,k,m[1].trim(),v])}
+  else if(k==='giong'){if(!o.giongKe&&v)giong=v}else if(k==='mo dau'||k==='trang thai')kb.tt=bo(v);else if(k==='nhac')kb.nhac=bo(v).replace(/ /g,'_');else if(k==='bai dang'){bai=1;kb.bai=v?v+'\n':''}else dong.push([i+1,k,m[1].trim(),v])}
  if(!kb.mon){kb.mon='dien_thoai';if(!/thiếu|chưa có món/.test(kb.bao.join()))kb.bao.push('Thiếu dòng ĐỒ:, máy lấy tạm điện thoại')}
  const d=KHO[kb.mon];let doan=0;
  for(const[n,k,goc,v]of dong){let loai={mo:'mo',bung:'bung',rap:'rap',ket:'ket'}[k],b=null;if(!loai){b=timBo(d,goc);if(!b){kb.bao.push(`Dòng ${n}: ${d.ten} không có bộ phận "${goc}"`);continue}loai='xem'}
@@ -52,6 +52,9 @@ function docKB(s,o={}){const kb={ten:'',kieu:'ke',nhac:'tuoi_sang',loi:[],bao:[]
  if(kb.loi.length&&!kb.loi.some(l=>l.loai==='xem'))kb.bao.push('Chưa có câu nào nói về bộ phận');return kb}
 
 let TL_=null;var ENV_=null;
+// nói nhiều câu về một bộ phận: mỗi câu đổi một góc máy, để hình không đứng yên quá lâu
+const goc=(k,e,ga,pt,z=1,them=0)=>{const g=[[1,0,1],[.74,.5,.8],[.62,-.35,1.15],[.86,.25,.7]][Math.max(0,k)%4];return[pt[1],e.d*g[0]*z,ga+g[1]+them,e.p*g[2],pt[0],pt[2]]};
+const doiGoc=(g,L,e,ga,pt)=>g.i.slice(1).flatMap((i,k)=>{const t=L.noi[i].t;return[[t-.12,...goc(k,e,ga,pt,.97,.04)],[t+.45,...goc(k+1,e,ga,pt)]]});
 function dungKB(kb,dai){const d=lay(kb.mon),n=d.bung.length,L={kb,d,cau:[],xem:[],am:[],noi:[]};let t=.35;
  const nhom=[];kb.loi.forEach((l,i)=>{const c=nhom[nhom.length-1];c&&c.loai===l.loai&&c.bo===l.bo?c.i.push(i):nhom.push({loai:l.loai,bo:l.bo,i:[i]})});
  for(const x of['bung','rap','ket'])if(!nhom.some(g=>g.loai===x)){const g={loai:x,i:[]},v=['mo','bung','xem','rap','ket'].indexOf(x);let k=nhom.findIndex(q=>['mo','bung','xem','rap','ket'].indexOf(q.loai)>v);nhom.splice(k<0?nhom.length:k,0,g)}
@@ -65,12 +68,12 @@ function dungKB(kb,dai){const d=lay(kb.mon),n=d.bung.length,L={kb,d,cau:[],xem:[
  const s=d.stack,ys=d.bo.map(b=>b.y),tr=Math.max(...ys),du=Math.min(...ys,d.than?d.than.day:9),kd=(d.r||1)*2*S(s.p)*.8,cao=tr-du+kd+.25,D=cao/(1330/1920)/.4987,tam=(tr+du)/2+.05*cao;
  const q=L.cam=[[0,d.dau.y,d.dau.d*1.05,d.dau.g[0],.1],[Math.max(1,L.tB-.05),d.dau.y,d.dau.d,d.dau.g[1],.12],[L.tB+1.5,tam,D*.97,s.g-.06,s.p],[L.tB+2.6,tam,D,s.g,s.p],[L.tX-.05,tam,D,s.g+.06,s.p]].map(x=>[...x,0,0]);
  for(const g of L.xem){const b=d.bo.find(x=>x.id===g.bo),e=b.xem,pt=[b.tam[0]+(b.x||0),b.y+(e.y||0),-b.tam[1]];g.b=b;const ga=e.g??s.g;
-  q.push([g.t0+.85,pt[1],e.d,ga,e.p,pt[0],pt[2]],[g.t1-.05,pt[1],e.d*.95,ga+.05*Math.min(5,g.t1-g.t0),e.p,pt[0],pt[2]])}
+  q.push([g.t0+.85,pt[1],e.d,ga,e.p,pt[0],pt[2]],...doiGoc(g,L,e,ga,pt),[g.t1-.05,...goc(g.i.length-1,e,ga,pt,.95,.06)])}
  q.push([L.tR+.9,tam,D,s.g,s.p,0,0],[L.tAE-.3,tam*.5,D*.92,s.g-.15,s.p*.85,0,0],[L.tN+1.35,d.dau.y,d.dau.d*1.04,d.ket[0],.12,0,0],[L.T-.8,d.dau.y,d.dau.d,d.ket[1]-.05,.1,0,0],[L.T,d.dau.y+.002,d.dau.d,d.ket[1],.1,0,0]);
  // tiếng động
  const am=(ten,t,to)=>L.am.push({ten,t,to});am('vut',L.tB+.1,.9);d.bung.forEach((_,i)=>am('vut_nhe',L.tB+.75+i*.11,.55));L.xem.forEach(g=>{am('vut_nhe',g.t0+.05,.8);am('bup',g.t0+.5,.45)});am('vut',L.tR,.7);
  for(let i=0;i<n;i++)am('lach',L.tA+i*.28+.42,.75);am('vut',L.tN+.1,.7);am('dau',L.tN+1.1,.45);am('ting',L.tN+1.5,.7);
- L.shots=[];L.canh=d.nen?d.nen(L):[];TL_=L;return L}
+ if(d.am)d.am(L,am);L.shots=[];L.canh=d.nen?d.nen(L):[];TL_=L;return L}
 
 // ================= VẼ MỘT KHUNG HÌNH =================
 function mayQuay(q,t){let i=0;while(i<q.length-2&&t>q[i+1][0])i++;const a=q[i],b=q[i+1];let u=cl((t-a[0])/(b[0]-a[0]));const giu=Math.abs(a[1]-b[1])<.001&&Math.abs(a[5]-b[5])<.001;if(!giu)u=u*u*(3-2*u);return[1,2,3,4,5,6].map(k=>k===2?a[2]*Math.pow(b[2]/a[2],u):mix(a[k],b[k],u))}

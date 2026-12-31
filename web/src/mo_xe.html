@@ -54,7 +54,7 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <label style="margin-bottom:6px">Các bộ phận có trong máy</label><div id=bophan></div>
 <div class=ds><button id=dungmau class=chinh>Dùng kịch bản có sẵn<small>Có thể dựng luôn, hoặc sửa lại lời cho hợp ý bạn.</small></button></div>
 <label style="margin-top:18px">Muốn kịch bản khác? Ghi ý của bạn (có thể để trống)<textarea id=y rows=2 placeholder="Ví dụ: nói về cách giữ pin bền, giọng hài hước"></textarea></label>
-<label>Video dài<select id=dai><option value=45>Khoảng 45 giây</option><option value=60 selected>Khoảng 1 phút</option><option value=90>Khoảng 1 phút rưỡi</option></select></label>
+<label>Video dài<select id=dai><option value=45 selected>Khoảng 45 giây</option><option value=60>Khoảng 1 phút</option><option value=90>Khoảng 1 phút rưỡi</option></select></label>
 <div class=ds><button id=l1>Chép câu lệnh cho ChatGPT<small>Dán vào ChatGPT, nó viết kịch bản đúng dạng máy đọc được.</small></button></div>
 <div class="hang mo3"><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>Mở ChatGPT</a><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Gemini</a></div></section>
 <section data-b=2 id=sec2><h2>Kịch bản</h2><p>Mỗi dòng một câu đọc. Trước dấu hai chấm là tên bộ phận.</p>
@@ -65,8 +65,9 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <section data-b=3><h2>Xem thử rồi dựng video</h2><p>Chạm vào hình để chạy. Bản xem thử chưa có tiếng.</p>
 <div id=khungxem><button id=play aria-label="Chạy thử" tabindex=-1><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></button></div>
 <input type=range id=thanh min=0 max=1000 value=0 aria-label="Tua video"><div class=gio><span id=g1>0:00</span><span id=g2>0:00</span></div>
-<div class=hai><label>Giọng đọc<select id=giong><option value="">Theo kịch bản</option><option>Thiện Minh</option><option>Phạm Tuyên</option><option>Minh Đức</option><option>Thanh Bình</option><option>Hải Đăng</option><option>Ngọc Huyền</option><option>Mai Anh</option></select></label>
-<label>Nhạc nền<select id=nhac><option value="">Theo kịch bản</option><option value=tuoi_sang>Tươi sáng</option><option value=nhe_nhang>Nhẹ nhàng</option><option value=tram_lang>Trầm lắng</option><option value=tat>Không nhạc</option></select></label></div>
+<div class=hai><label>Giọng đọc<select id=giong><option value="">Theo kịch bản</option><option>Adam bựa</option><option>Thiện Minh</option><option>Phạm Tuyên</option><option>Minh Đức</option><option>Thanh Bình</option><option>Hải Đăng</option><option>Ngọc Huyền</option><option>Mai Anh</option></select></label>
+<label>Nhạc nền<select id=nhac><option value="">Theo kịch bản</option><option value=tinh_nghich>Tinh nghịch</option><option value=tuoi_sang>Tươi sáng</option><option value=nhe_nhang>Nhẹ nhàng</option><option value=tram_lang>Trầm lắng</option><option value=tat>Không nhạc</option></select></label></div>
+<label>Nhạc to nhỏ<select id=vol><option value=16 selected>Rất nhỏ, chỉ lót nền</option><option value=32>Nhỏ</option><option value=50>Vừa</option></select></label>
 <button class="chinh rong to" id=go disabled>Dựng video</button></section>
 <section data-b=4><h2>Video của bạn</h2><p class=maytinh>Video dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
@@ -81,28 +82,35 @@ $('lf').onsubmit=async e=>{e.preventDefault();try{await api('/api/login',{pw:$('
 sang(1);if(!co){if(!document.createElement('canvas').getContext('webgl2'))$('ds').textContent='Trình duyệt này chưa vẽ được 3D. Hãy cập nhật trình duyệt, hoặc mở trên điện thoại.';else $('login').hidden=false;return}
 C.id='c';datCo(.4);$('khungxem').prepend(C);let mon=Object.keys(KHO)[0],KB=null,TL=null,tt=0,lan=0,dang=false
 const ph=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),hoa=s=>s[0].toUpperCase()+s.slice(1)
-const luu=()=>{try{localStorage.setItem('mxweb',JSON.stringify({mon,y:$('y').value,dai:$('dai').value,kb:$('kb').value,nhac:$('nhac').value,giong:$('giong').value}))}catch{}}
+const luu=()=>{try{localStorage.setItem('mxweb',JSON.stringify({mon,y:$('y').value,dai:$('dai').value,kb:$('kb').value,nhac:$('nhac').value,giong:$('giong').value,vol:$('vol').value}))}catch{}}
 const chonMon=k=>{mon=KHO[k]?k:mon;for(const b of $('mon').children)b.setAttribute('aria-pressed',b.dataset.k===mon);$('bophan').replaceChildren(...KHO[mon].bo.map(b=>el('span','',b.ten)));luu()}
 for(const k in KHO){const b=el('button','',hoa(KHO[k].ten));b.dataset.k=k;b.onclick=()=>chonMon(k);$('mon').append(b)}
-const lenh=()=>{const d=KHO[mon],g=+$('dai').value,y=$('y').value.trim(),c=Math.round(g*3.9);return `Bạn là biên kịch video ngắn TikTok về khoa học đời thường. Hãy viết MỘT kịch bản giải thích bên trong ${d.ten}. Hình trong video là mô hình 3D: món đồ bung ra từng linh kiện, máy quay lại gần từng phần, rồi ráp lại.
+const lenh=()=>{const d=KHO[mon],g=+$('dai').value,y=$('y').value.trim(),c=Math.round(g*3.9);return `Bạn là biên kịch video ngắn TikTok, viết khoa học đời thường mà vui như kể chuyện cho bạn thân. Hãy viết MỘT kịch bản về ${d.ten}. Hình trong video là mô hình 3D: món đồ bung ra từng linh kiện, máy quay lại gần từng phần, rồi ráp lại.
 ${y?'\nÝ CỦA TÔI (bắt buộc dùng): '+y+'\n':''}
 BỘ PHẬN MÁY CÓ SẴN (chỉ dùng đúng các tên này): ${d.bo.map(b=>b.ten).join(', ')}.
 
-ĐỘ DÀI: tổng ${c-15} đến ${c+10} chữ, chọn ${g<60?'5 đến 6':g<90?'7 đến 9':'9 đến 12'} bộ phận thú vị nhất, không cần nói hết.
+ĐỘ DÀI: tổng ${c-15} đến ${c+10} chữ, chỉ dùng ${g<60?'3 đến 4':g<90?'4 đến 5':'5 đến 7'} bộ phận.
 
-CÁCH VIẾT
-- Câu MỞ đầu tiên phải khiến người lướt dừng tay: một sự thật lạ, một con số bất ngờ hoặc một thắc mắc ai cũng từng có. Không chào hỏi.
-- Mỗi câu 6 đến 20 chữ, tiếng Việt đời thường miền Bắc, nghe một lần là hiểu. Nói nó LÀM GÌ, không đọc tên kỹ thuật khô khan.
-- Mỗi bộ phận 1 đến 2 câu. Có ít nhất một mẹo dùng được ngay hoặc một dấu hiệu hỏng dễ nhận ra.
-- Sự thật phải đúng. Con số, năm tháng, tên người phải tra ở nguồn tin cậy; không chắc thì bỏ, đừng đoán. Không nêu tên hãng.
+QUAN TRỌNG NHẤT: MỘT VIDEO, MỘT CÂU HỎI
+- Không liệt kê từng bộ phận. Chọn một thắc mắc ai cũng từng gặp ngoài đời (vì sao nó kêu, nóng, rung, hỏng, chai) rồi cả video đi tìm câu trả lời.
+- Kể như phá án: loại dần vài bộ phận vô can bằng một câu đùa có lý do, rồi lôi ra thủ phạm. Thủ phạm được 3 đến 4 câu, các đứa khác 1 câu.
+- Cho bộ phận tính cách như người: anh Pin to xác nằm im, anh Loa to mồm. Đùa phải khớp với việc nó làm thật.
+- Câu MỞ đầu tiên nói thẳng việc lạ đang xảy ra, có hình dung được ngay. Không hỏi kiểu "bạn có biết", không chào.
+- Có đúng một con số làm người ta giật mình, so với thứ quen thuộc.
+- Câu KẾT có một cú bẻ lái hoặc câu đùa cuối, rồi hỏi một câu dễ trả lời từ chuyện của chính họ.
+
+LỜI VĂN
+- Tiếng Việt nói miệng miền Bắc: đấy, phết, nhỉ, thôi. Câu 5 đến 18 chữ. Đọc to lên thấy giống sách giáo khoa thì viết lại.
+- Không tục, không chê bai người xem.
+- Sự thật phải đúng. Con số, năm tháng phải tra ở nguồn tin cậy; không chắc thì bỏ, đừng đoán. Không nêu tên hãng. Việc nguy hiểm về điện phải nhắc rút phích.
 - Viết số có đơn vị bằng chữ (tám mi li mét). Không dùng dấu gạch ngang dài, không dùng dấu ba chấm.
 
 DẠNG BẮT BUỘC, mỗi dòng một câu đọc, đúng thứ tự này:
-TÊN: tên video, 5 đến 9 chữ
+TÊN: câu hỏi của video, 5 đến 9 chữ
 ĐỒ: ${d.ten}
-GIỌNG: Thiện Minh
-NHẠC: tuoi_sang
-MỞ: câu gây tò mò
+GIỌNG: Adam bựa
+NHẠC: tinh_nghich${d.tt?'\n'+d.tt.replace(' = ',' (chỉ thêm dòng này khi hợp chuyện: ')+')':''}
+MỞ: việc lạ đang xảy ra
 MỞ: câu thứ hai. Muốn hiện một con số thật to thì thêm vào cuối dòng: | 1882
 BUNG: câu nói lúc món đồ bung ra
 Tên bộ phận: câu nói về bộ phận đó
@@ -121,17 +129,17 @@ const nutGo=()=>{$('go').disabled=dang||!KB||!KB.loi.length;$('go').textContent=
 function doclai(){const s=$('kb').value;luu();if(!s.trim()){KB=TL=null;$('dem').textContent='Chưa có kịch bản.';$('bao').replaceChildren();$('suabao').hidden=true;nutGo();return}
  KB=docKB(s);try{TL=KB.loi.length?dungKB(KB,KB.loi.map(l=>Math.max(.8,l.loi.split(/\s+/).length/4.7))):null}catch(e){console.error(e);TL=null;noi('Máy này chưa vẽ được 3D')}
  $('dem').textContent=TL?`${KB.loi.length} câu, ${TL.xem.length} bộ phận, dài khoảng ${ph(TL.T)}`:'Chưa có câu nào máy đọc được';$('bao').replaceChildren(...KB.bao.slice(0,12).map(b=>el('li','',b)));$('suabao').hidden=!KB.bao.length;tt=TL?Math.min(tt,TL.T-.1):0;ve();nutGo()}
-let hen;$('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,500)};for(const i of['y','dai','nhac','giong'])$(i).onchange=luu
+let hen;$('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,500)};for(const i of['y','dai','nhac','giong','vol'])$(i).onchange=luu
 $('dan').onclick=async()=>{try{const s=await navigator.clipboard.readText();if(!s.trim())throw 0;$('kb').value=s.replace(/^```\w*\n|\n```[\s\S]*$/g,'');tt=0;doclai();noi('Đã dán')}catch{$('kb').focus();noi('Chạm giữ vào ô rồi chọn Dán')}}
 $('xoa').onclick=()=>{if(!$('kb').value.trim()||confirm('Xóa hết kịch bản?')){$('kb').value='';doclai()}}
 const layMau=async()=>{const r=await fetch('/mx/mau/'+mon+'.txt');if(!r.ok)throw Error('Chưa tải được kịch bản mẫu');$('kb').value=await r.text();tt=0;doclai()}
-$('dungmau').onclick=async()=>{if(!$('kb').value.trim()||KB&&/Bên trong/.test(KB.ten)||confirm('Thay kịch bản đang có bằng kịch bản có sẵn?'))try{await layMau();noi('Đã đưa kịch bản vào');if(innerWidth<761)sang(2)}catch(e){noi(e.message)}}
+$('dungmau').onclick=async()=>{if(!$('kb').value.trim()||KB&&/^(Bên trong|Đứa nào|Quạt kêu)/.test(KB.ten)||confirm('Thay kịch bản đang có bằng kịch bản có sẵn?'))try{await layMau();noi('Đã đưa kịch bản vào');if(innerWidth<761)sang(2)}catch(e){noi(e.message)}}
 $('suabao').onclick=()=>chep('Máy dựng video báo các lỗi sau trong kịch bản. Hãy sửa đúng các chỗ này, giữ nguyên phần còn lại, rồi đưa lại cả kịch bản trong một khối mã:\n'+KB.bao.join('\n'))
 $('sang3').onclick=()=>sang(3);$('thanh').oninput=()=>{dung_();if(TL){tt=$('thanh').value/1000*TL.T;ve()}}
 $('khungxem').onclick=()=>{if(!TL)return;if(chay){dung_();return}if(tt>TL.T-.2)tt=0;const me=chay=performance.now(),t0=me-tt*1000;$('play').hidden=true;const b=()=>{if(chay!==me)return;tt=(performance.now()-t0)/1000;if(tt>=TL.T){tt=TL.T-.05;ve();dung_();return}ve();requestAnimationFrame(b)};b()}
 // ================= DỰNG =================
 let hent;const viec=(a,b,k)=>{$('viec').hidden=!a;$('viect').textContent=a||'';$('viecs').textContent=b||'';$('viec').querySelector('i').hidden=!!k}
-$('go').onclick=async()=>{if(!KB)return;$('go').disabled=true;try{const{id}=await api('/api/mx/tao',{script:$('kb').value,nhac:$('nhac').value,giong_ke:$('giong').value});localStorage.setItem('mxjob',id);noi('Đã gửi, máy đang dựng');sang(4);theo(id)}catch(e){noi(e.message);nutGo()}}
+$('go').onclick=async()=>{if(!KB)return;$('go').disabled=true;try{const{id}=await api('/api/mx/tao',{script:$('kb').value,nhac:$('nhac').value,giong_ke:$('giong').value,nhac_vol:$('vol').value});localStorage.setItem('mxjob',id);noi('Đã gửi, máy đang dựng');sang(4);theo(id)}catch(e){noi(e.message);nutGo()}}
 async function theo(id){clearTimeout(hent);dang=true;nutGo();try{const s=await api('/api/mx/trangthai/'+id);if(s.state==='xong'||s.state==='loi'){localStorage.removeItem('mxjob');dang=false;nutGo();if(s.state==='xong'){viec();noi('Video đã xong');dsphim()}else viec('Video chưa dựng được',s.error,1);return}viec('Đang dựng video','Thường xong sau 5 đến 10 phút. Bạn tắt trang cũng được.')}catch(e){viec('Đang dựng video','Mạng chập chờn, đang thử lại.')}hent=setTimeout(()=>theo(id),8000)}
 const PLAY='<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>'
 const xemTo=u=>{const o=el('div','xemto'),b=el('button','','Đóng'),v=el('video');v.src=u;v.controls=v.autoplay=v.playsInline=true;b.onclick=()=>{v.pause();o.remove()};o.append(b,v);document.body.append(o)}
@@ -140,7 +148,7 @@ async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListen
  const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));const h=el('div','hang'),a=el('a','nut chinh','Lưu vào máy');a.href=g+'/tai';h.append(a);t.append(h);if(i.cau_mat_tieng.length){const q=el('p','','Câu bị mất tiếng, cần dựng lại: '+i.cau_mat_tieng.join(' / '));q.style.cssText='color:#b3131f;font-weight:600';t.append(q)}
  const d=el('details');d.append(el('summary','','Thêm'));if(i.bai){const q=el('div','baichu',i.bai),c=el('button','nho','Chép bài đăng');c.onclick=()=>chep(i.bai);d.append(q,c)}const cr=i.doc_chua_ro.filter(x=>!i.cau_mat_tieng.includes(x));if(cr.length)d.append(el('p','','Nên nghe lại: '+cr.join(' / ')));const h2=el('div','hang'),N=(n,f)=>{const x=el('button','',n);x.onclick=f;h2.append(x)}
  N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('kb').value=i.script;tt=0;doclai();sang(2)}});N('Xóa video',async()=>{if(confirm('Xóa video '+i.title+'? Không lấy lại được.')){await api('/api/mx/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
-;(async()=>{let s={};try{s=JSON.parse(localStorage.getItem('mxweb')||'{}')}catch{}for(const k of['y','dai','nhac','giong'])if(s[k])$(k).value=s[k];chonMon(s.mon||mon)
- dsphim();const j=localStorage.getItem('mxjob');if(j)theo(j);await san();if(s.kb){$('kb').value=s.kb;doclai()}else await layMau()})().catch(e=>noi(e.message))
+;(async()=>{let s={};try{s=JSON.parse(localStorage.getItem('mxweb')||'{}')}catch{}for(const k of['y','dai','nhac','giong','vol'])if(s[k])$(k).value=s[k];chonMon(s.mon||mon)
+ dsphim();const j=localStorage.getItem('mxjob');if(j)theo(j);await san();if(s.kb&&!/^TÊN: Bên trong chiếc (điện thoại|quạt điện) có gì\?\n[\s\S]*(Thứ bạn đang cầm|Nhà nào cũng có)/.test(s.kb)){$('kb').value=s.kb;doclai()}else await layMau()})().catch(e=>noi(e.message))
 })()
 </script></html>
