@@ -1,0 +1,176 @@
+# VSUB_ANIME2D_RIG_V2
+name: Dung phim Hoat Hoa 2D Xuong Khop (Anime2D)
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan_path:
+        description: "Duong dan file *.anime2d.json trong repo"
+        required: true
+      assets_tag:
+        description: "Tag prerelease chua assets.zip (sprites + bgs + refs)"
+        required: false
+        default: ""
+      map_bgs_dir:
+        description: "Thu muc nen AI 2D trong repo (du phong neu khong dung assets_tag)"
+        required: false
+        default: ""
+      char_refs_dir:
+        description: "Thu muc char_refs cho Skill Cut-In (du phong)"
+        required: false
+        default: ""
+      ten_file:
+        description: "Ten file MP4 dau ra"
+        required: false
+        default: "anime2d_tap_1"
+      ma:
+        description: "Tag Release GitHub"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  am_thanh:
+    name: "1. Vina-TTS Da Giong (Chuan Mood) + Lip-Sync 24Hz"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Nho vina-tts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/bin/vina-tts
+            ~/.vina-tts
+          key: vsub-vinatts-v3-${{ runner.os }}
+      - name: Cai vina-tts & imageio-ffmpeg
+        run: |
+          bash .github/cai_vinatts.sh
+          pip install -q numpy imageio-ffmpeg
+      - name: Tao giong Vina-TTS + Lip-Sync RMS + Am thanh 48kHz
+        env:
+          PATH: /home/runner/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          VINATTS_WORKERS: "4"
+        run: |
+          mkdir -p work_audio
+          python3 anime2d/render_audio.py "${{ inputs.plan_path }}" work_audio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a2d-audio-${{ inputs.ma }}
+          path: |
+            work_audio/timeline.json
+            work_audio/master_audio.wav
+          retention-days: 1
+
+  dung_2d:
+    name: "2. Hoat Hoa Xuong Khop 2D + Sprite Manhwa (${{ matrix.shard }})"
+    needs: am_thanh
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: a2d-audio-${{ inputs.ma }}
+          path: work_audio
+      - name: Cache Font Noto Tieng Viet & @napi-rs/canvas
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/vsub_manju
+            anime2d/node_modules
+          key: vsub-anime2d-skia-v1-${{ runner.os }}
+      - name: Tai assets.zip (sprites + nen AI + khoa mat)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p work_assets/bgs work_assets/refs work_assets/sprites
+          ATAG="${{ inputs.assets_tag }}"
+          if [ -n "$ATAG" ]; then
+            gh release download "$ATAG" -p "assets.zip" -D work_assets --clobber
+            python3 -c "import zipfile; zipfile.ZipFile('work_assets/assets.zip').extractall('work_assets')"
+          fi
+      - name: Cai Rust Skia Canvas 2D & imageio-ffmpeg (2 giay, khong apt-get)
+        run: |
+          mkdir -p ~/.cache/vsub_manju
+          if [ ! -s ~/.cache/vsub_manju/NotoSans-Bold.ttf ]; then
+            curl -fsSL --retry 2 --max-time 20 -o ~/.cache/vsub_manju/NotoSans-Bold.ttf "https://raw.githubusercontent.com/notofonts/latin-greek-cyrillic/main/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf" || true
+          fi
+          if [ ! -d anime2d/node_modules/@napi-rs/canvas ]; then
+            (cd anime2d && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund @napi-rs/canvas)
+          fi
+          pip install -q imageio-ffmpeg
+      - name: Render Hoat Hoa Xuong Khop 2D 1280x720 24fps CFR
+        run: |
+          FFBIN=$(python3 -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
+          BGS="work_assets/bgs"
+          REFS="work_assets/refs"
+          SPR="work_assets/sprites"
+          if [ -z "$(ls -A "$BGS" 2>/dev/null)" ] && [ -n "${{ inputs.map_bgs_dir }}" ] && [ -d "${{ inputs.map_bgs_dir }}" ]; then
+            BGS="${{ inputs.map_bgs_dir }}"
+          fi
+          if [ -z "$(ls -A "$REFS" 2>/dev/null)" ] && [ -n "${{ inputs.char_refs_dir }}" ] && [ -d "${{ inputs.char_refs_dir }}" ]; then
+            REFS="${{ inputs.char_refs_dir }}"
+          fi
+          mkdir -p work_clips
+          node anime2d/render_scene.js work_audio/timeline.json "$BGS" "$REFS" work_clips ${{ matrix.shard }} 8 "$FFBIN" "$SPR"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a2d-clips-${{ inputs.ma }}-s${{ matrix.shard }}
+          path: work_clips/*.mp4
+          retention-days: 1
+
+  ghep_phim:
+    name: "3. Ghep Chuyen Canh + Loudnorm + Phat Hanh MP4"
+    needs: [am_thanh, dung_2d]
+    if: ${{ always() && !cancelled() && needs.am_thanh.result == 'success' && needs.dung_2d.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: a2d-audio-${{ inputs.ma }}
+          path: work_audio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a2d-clips-${{ inputs.ma }}-s*
+          path: work_clips
+          merge-multiple: true
+      - name: Cai OpenCV & imageio-ffmpeg
+        run: pip install -q opencv-python-headless numpy imageio-ffmpeg
+      - name: Ghep phim hoan chinh 1280x720 24fps CFR
+        run: |
+          mkdir -p output
+          SAFE_NAME=$(echo "${{ inputs.ten_file }}" | tr -cd 'a-zA-Z0-9_-')
+          if [ -z "$SAFE_NAME" ]; then SAFE_NAME="anime2d_tap"; fi
+          python3 anime2d/merge_episode.py work_audio/timeline.json work_clips work_audio/master_audio.wav "output/${SAFE_NAME}.mp4"
+          ls -lh output/
+      - name: Dang GitHub Release & Don assets tam
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.ma }}"
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          gh release create "$TAG" output/*.mp4 --title "$TAG" --notes "Hoat Hoa 2D Xuong Khop + Sprite Manhwa (1280x720 24fps CFR · Lip-Sync Vina-TTS · AI Parallax BG)"
+          ATAG="${{ inputs.assets_tag }}"
+          if [ -n "$ATAG" ]; then
+            gh release delete "$ATAG" --yes --cleanup-tag 2>/dev/null || true
+          fi
