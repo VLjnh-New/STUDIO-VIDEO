@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# VSUB_ANIME2D_RIG_V5
-"""anime2d/render_audio.py — Fixed Vina-TTS Multi-Voice (English --mood + Fail-Loud Guard) + 24Hz Lip-Sync RMS + Cinema Audio."""
+# VSUB_ANIME2D_RIG_V6_30FPS
+"""anime2d/render_audio.py — Fixed Vina-TTS Multi-Voice (English --mood + Fail-Loud Guard) + 30Hz Lip-Sync RMS + Cinema Audio."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 SR_OUT = 48000
-FPS = 24
+FPS = 30
 
 ALL_BUILTIN_VOICES = {
     "thiện minh": "Thiện Minh", "thien minh": "Thiện Minh",
