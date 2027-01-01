@@ -1,5 +1,5 @@
 # 🎨 KHO TÀI SẢN & PROMPT MẪU ĐIỆN ẢNH (ASSET VAULT BIBLE)
-_Cập nhật: 2027-01-02 02:46:04 · 65 Nhân vật · 67 Bản đồ/Bối cảnh · 39 Đạo cụ & Chiêu thức_
+_Cập nhật: 2027-01-02 02:46:26 · 65 Nhân vật · 67 Bản đồ/Bối cảnh · 39 Đạo cụ & Chiêu thức_
 
 > Mọi prompt tiếng Anh bên dưới đã chuẩn hóa khóa khuôn mặt/trang phục/ánh sáng — có thể dùng trực tiếp cho **Flux, Midjourney, SDXL, Kling, Seedance, Nano Banana** hoặc để VSub **tự vẽ 3D tự động**!
 
