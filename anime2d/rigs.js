@@ -1,0 +1,1447 @@
+// VSUB_ANIME2D_RIG_V2
+'use strict';
+
+const INK = '#0a0e16';
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function lerp(a, b, t) { return a + (b - a) * clamp(t, 0, 1); }
+
+function shadeHex(hex, factor) {
+  const h = String(hex || '#334155').replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return '#1e293b';
+  const r = clamp(Math.round(parseInt(h.slice(0, 2), 16) * factor), 0, 255);
+  const g = clamp(Math.round(parseInt(h.slice(2, 4), 16) * factor), 0, 255);
+  const b = clamp(Math.round(parseInt(h.slice(4, 6), 16) * factor), 0, 255);
+  return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+/** 2-bone analytical Inverse Kinematics in 2D space (returns joint & end points). */
+function solveIK2(x0, y0, tx, ty, L1, L2, bendDir) {
+  const dx = tx - x0, dy = ty - y0;
+  const dist = Math.max(1e-3, Math.hypot(dx, dy));
+  const maxD = Math.max(1e-3, (L1 + L2) * 0.995);
+  const minD = Math.abs(L1 - L2) + 1e-3;
+  const d = clamp(dist, minD, maxD);
+  const baseAng = Math.atan2(dy, dx);
+  const cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+  const ang1 = baseAng + (bendDir >= 0 ? 1 : -1) * Math.acos(cosA);
+  const jx = x0 + Math.cos(ang1) * L1;
+  const jy = y0 + Math.sin(ang1) * L1;
+  const ex = x0 + (dx / dist) * d;
+  const ey = y0 + (dy / dist) * d;
+  return { jx, jy, ex, ey, ang1, ang2: Math.atan2(ey - jy, ex - jx) };
+}
+
+/** Draw a tapered anime cel-shaded limb capsule between (x0,y0) and (x1,y1). */
+function drawTaperedLimb(ctx, x0, y0, x1, y1, w0, w1, color, rimColor) {
+  const dx = x1 - x0, dy = y1 - y0;
+  const len = Math.max(1, Math.hypot(dx, dy));
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.rotate(ang);
+  const dark = shadeHex(color, 0.66);
+  const grd = ctx.createLinearGradient(0, -w0, 0, w0);
+  grd.addColorStop(0, color);
+  grd.addColorStop(0.58, color);
+  grd.addColorStop(0.60, dark);
+  grd.addColorStop(1, dark);
+
+  ctx.beginPath();
+  ctx.moveTo(0, -w0);
+  ctx.lineTo(len, -w1);
+  ctx.arc(len, 0, w1, -Math.PI / 2, Math.PI / 2);
+  ctx.lineTo(0, w0);
+  ctx.arc(0, 0, w0, Math.PI / 2, -Math.PI / 2);
+  ctx.closePath();
+  ctx.fillStyle = grd;
+  ctx.fill();
+  if (rimColor) {
+    ctx.strokeStyle = rimColor;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(2, -w0 + 1.5);
+    ctx.lineTo(len - 2, -w1 + 1.5);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.6;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Draw held prop attached to hand at (hx, hy) rotated by ang. */
+function drawProp(ctx, prop, hx, hy, ang, t, swingVel) {
+  if (!prop) return;
+  const p = String(prop).toLowerCase();
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(ang);
+
+  if (p === 'torch' || p === 'flare') {
+    const isFlare = p === 'flare';
+    // Pine branch / flare handle
+    ctx.fillStyle = isFlare ? '#b91c1c' : '#4a2c18';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(-6, -48, 12, 58, 4);
+    ctx.fill();
+    ctx.stroke();
+    // Roaring live layered soft glowing anime fire!
+    const fy = -52;
+    const flick = Math.sin(t * 26) * 5 + Math.cos(t * 39) * 3;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const rg = ctx.createRadialGradient(0, fy - 14, 4, 0, fy - 12, isFlare ? 92 : 76);
+    rg.addColorStop(0, 'rgba(255, 246, 190, 0.94)');
+    rg.addColorStop(0.32, 'rgba(255, 138, 22, 0.60)');
+    rg.addColorStop(0.7, 'rgba(234, 65, 12, 0.24)');
+    rg.addColorStop(1, 'rgba(220, 38, 12, 0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(0, fy - 12, isFlare ? 92 : 76, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3 soft glowing layered flame tongues (no hard polygon edge)
+    for (const [ox, w, h, a] of [[-5, 15, 42, 0.72], [5, 14, 38, 0.70], [0, 17, 56, 0.94]]) {
+      const sw = flick * (h / 50) + ox * 0.3;
+      const fg = ctx.createRadialGradient(ox, fy - h * 0.3, 2, ox, fy - h * 0.45, h * 0.85);
+      fg.addColorStop(0, `rgba(255, 252, 210, ${a})`);
+      fg.addColorStop(0.45, `rgba(255, 130, 18, ${a * 0.85})`);
+      fg.addColorStop(1, 'rgba(234, 58, 10, 0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(ox - w, fy + 6);
+      ctx.bezierCurveTo(ox - w * 1.1, fy - h * 0.45, ox - w * 0.3 + sw, fy - h * 0.85, ox + sw, fy - h);
+      ctx.bezierCurveTo(ox + w * 0.3 + sw, fy - h * 0.85, ox + w * 1.1, fy - h * 0.45, ox + w, fy + 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    // Rising sparks
+    for (let i = 0; i < 7; i++) {
+      const sp = ((t * 2.8 + i * 0.37) % 1);
+      const sx = Math.sin(t * 9 + i * 2.1) * 20 * sp;
+      const sy = fy - 20 - sp * 62;
+      ctx.fillStyle = sp < 0.5 ? '#fef08a' : '#ff7b00';
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(1.2, (1 - sp) * 3.6), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (p === 'sword' || p === 'ice_blade' || p === 'plasma_blade') {
+    const col = p === 'ice_blade' ? '#38bdf8' : (p === 'plasma_blade' ? '#ff9100' : '#cbd5e1');
+    const glow = p === 'ice_blade' ? 'rgba(56,189,248,0.55)' : (p === 'plasma_blade' ? 'rgba(255,145,0,0.6)' : 'rgba(226,232,240,0.35)');
+    // Smear arc if swinging fast
+    if (Math.abs(swingVel || 0) > 0.35) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = glow;
+      ctx.lineWidth = 26;
+      ctx.beginPath();
+      ctx.arc(0, 0, 88, -Math.PI * 0.85, -Math.PI * 0.15);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // Hilt
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.fillRect(-4, -8, 8, 22);
+    ctx.strokeRect(-4, -8, 8, 22);
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(-14, -12, 28, 6);
+    ctx.strokeRect(-14, -12, 28, 6);
+    // Tapered blade
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(-6, -12);
+    ctx.lineTo(-4, -108);
+    ctx.lineTo(0, -124);
+    ctx.lineTo(5, -108);
+    ctx.lineTo(6, -12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -16);
+    ctx.lineTo(0, -112);
+    ctx.stroke();
+  } else if (p === 'serum') {
+    // Glowing emerald immortal regeneration vial
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const rg = ctx.createRadialGradient(0, -16, 2, 0, -16, 36);
+    rg.addColorStop(0, 'rgba(74, 222, 128, 0.85)');
+    rg.addColorStop(1, 'rgba(74, 222, 128, 0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(0, -16, 36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-8, -32, 16, 32, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(-5, -26, 10, 20);
+    ctx.fillStyle = '#bbf7d0';
+    ctx.fillRect(-3, -24, 3, 16);
+  } else if (p === 'gun' || p === 'laser') {
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(-8, -14, 52, 16, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(10, -10, 26, 5);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-6, 0, 12, 16);
+    ctx.strokeRect(-6, 0, 12, 16);
+  }
+  ctx.restore();
+}
+
+/** Expressive Anime/Manhwa Head with blinking, 10 emotions & real 6-shape Vina-TTS audio lip-sync! */
+function drawHumanHead(ctx, cfg, pose, t, lipOpen, blink) {
+  const skin = cfg.skin || '#f0c4a0';
+  const skinDark = shadeHex(skin, 0.78);
+  const hair = cfg.hair || '#151922';
+  const hairHi = shadeHex(hair, 1.48);
+  const eyeCol = cfg.eye || '#b45309';
+  const em = String(pose.emotion || 'normal').toLowerCase();
+  const isFem = Boolean(cfg.female);
+  const isOld = Boolean(cfg.old);
+
+  ctx.save();
+  ctx.rotate(pose.headTilt || 0);
+
+  // 1. Back hair layer swaying with wind / velocity
+  const sway = Math.sin(t * 5.2 + (pose.seed || 0)) * 3.5 - clamp((pose.vx || 0) * 0.03, -8, 8);
+  ctx.fillStyle = shadeHex(hair, 0.72);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  if (isFem) {
+    ctx.moveTo(-22, -26);
+    ctx.quadraticCurveTo(-30 + sway, 14, -22 + sway * 1.4, 48);
+    ctx.lineTo(14 + sway, 46);
+    ctx.quadraticCurveTo(24 + sway * 0.6, 8, 22, -24);
+  } else {
+    ctx.moveTo(-24, -22);
+    ctx.lineTo(-27 + sway, 6);
+    ctx.lineTo(-16 + sway * 0.5, 16);
+    ctx.lineTo(16, 12);
+    ctx.lineTo(20, -24);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 2. Sculpted Manhwa V-jaw head (3/4 heroic view facing right)
+  ctx.beginPath();
+  ctx.moveTo(-18, -26);
+  ctx.quadraticCurveTo(-22, -4, -18, 12);
+  ctx.quadraticCurveTo(-8, 26, 6, 28); // sharp Manhwa chin
+  ctx.quadraticCurveTo(20, 22, 22, 4);
+  ctx.quadraticCurveTo(23, -16, 16, -28);
+  ctx.quadraticCurveTo(0, -34, -18, -26);
+  ctx.closePath();
+  ctx.fillStyle = skin;
+  ctx.fill();
+  // Cel-shaded left cheek shadow
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = skinDark;
+  ctx.beginPath();
+  ctx.ellipse(-18, 6, 15, 28, 0.12, 0, Math.PI * 2);
+  ctx.fill();
+  // Pale dread gradient when shocked or cold
+  if (em === 'shock' || em === 'cold') {
+    const pg = ctx.createLinearGradient(0, -32, 0, 2);
+    pg.addColorStop(0, 'rgba(30, 58, 110, 0.45)');
+    pg.addColorStop(1, 'rgba(30, 58, 110, 0)');
+    ctx.fillStyle = pg;
+    ctx.fillRect(-28, -36, 56, 38);
+  }
+  // Subtle warm orange bounce light from chest furnace lamp on chin!
+  if (cfg.chestCore) {
+    const cg = ctx.createRadialGradient(4, 30, 2, 4, 24, 26);
+    cg.addColorStop(0, 'rgba(255, 145, 30, 0.42)');
+    cg.addColorStop(1, 'rgba(255, 145, 30, 0)');
+    ctx.fillStyle = cg;
+    ctx.fillRect(-24, 0, 52, 34);
+  }
+  ctx.restore();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+
+  // Ear
+  ctx.fillStyle = skinDark;
+  ctx.beginPath();
+  ctx.ellipse(-18, 1, 4.5, 7, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Chin scar or combat blood streak
+  if (cfg.scar || em === 'pain') {
+    ctx.strokeStyle = em === 'pain' ? '#dc2626' : '#9a5b42';
+    ctx.lineWidth = em === 'pain' ? 2.2 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(10, 8);
+    ctx.lineTo(13, 16);
+    ctx.stroke();
+  }
+
+  // 3. Detailed Anime Eyes (3/4 perspective: left eye slightly narrower, right eye larger)
+  const drawEye = (ex, ey, ew, eh) => {
+    ctx.save();
+    ctx.translate(ex, ey);
+    if (em === 'pain') {
+      // Squeezed >< wince eyes
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-ew, -3);
+      ctx.lineTo(0, 1);
+      ctx.lineTo(-ew, 5);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    const openH = eh * (1 - clamp(blink, 0, 1) * 0.92) * (em === 'cold' ? 0.65 : (em === 'shock' ? 1.22 : 1.0));
+    if (openH < 1.8) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-ew, 1);
+      ctx.quadraticCurveTo(0, 4, ew, 1);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    // Sclera
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, ew, openH, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Iris & Pupil
+    ctx.save();
+    ctx.clip();
+    const irisR = em === 'shock' ? openH * 0.45 : openH * 0.84;
+    const jitter = em === 'shock' ? Math.sin(t * 55) * 0.9 : 0;
+    const irisCol = em === 'glow' ? (cfg.glowEye || '#38bdf8') : eyeCol;
+    ctx.fillStyle = irisCol;
+    ctx.beginPath();
+    ctx.arc(1.2 + jitter, 0.5, Math.max(2.2, irisR), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(1.3 + jitter, 0.6, Math.max(1.2, irisR * 0.48), 0, Math.PI * 2);
+    ctx.fill();
+    // Specular anime catchlights
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(3.0, -openH * 0.35, Math.max(1.1, irisR * 0.28), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Glowing aura trail when em === 'glow'
+    if (em === 'glow') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const eg = ctx.createRadialGradient(1, 0, 1, 1, 0, 18);
+      eg.addColorStop(0, cfg.glowEye || '#38bdf8');
+      eg.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = eg;
+      ctx.beginPath();
+      ctx.arc(1, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // Thick upper anime lash
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = isFem ? 3.2 : 2.8;
+    ctx.beginPath();
+    ctx.moveTo(-ew - 1, -openH * 0.15);
+    ctx.quadraticCurveTo(0, -openH * 1.25, ew + 1.5, -openH * 0.15);
+    ctx.stroke();
+    ctx.restore();
+  };
+  drawEye(-2, -3, 6.2, 5.2);
+  drawEye(13.5, -3, 5.5, 5.2);
+
+  // Glasses if old / merchant
+  if (cfg.glasses) {
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(-2, -3, 7.5, 0, Math.PI * 2);
+    ctx.moveTo(5.5, -3);
+    ctx.lineTo(7.5, -3);
+    ctx.arc(13.5, -3, 7.0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Expressive Eyebrows
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = 'round';
+  const browTilt = em === 'angry' ? 4.5 : (em === 'sad' || em === 'pain' ? -3.2 : (em === 'shock' ? -4.0 : (em === 'cold' ? 2.2 : 1.0)));
+  const browY = em === 'shock' ? -13.5 : -10.5;
+  ctx.beginPath();
+  ctx.moveTo(-9, browY - browTilt * 0.6);
+  ctx.lineTo(4, browY + browTilt * 0.7);
+  ctx.moveTo(8, browY + browTilt * 0.7);
+  ctx.lineTo(19, browY - browTilt * 0.5);
+  ctx.stroke();
+
+  // Sharp anime nose
+  ctx.strokeStyle = shadeHex(skin, 0.58);
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(7.5, 2);
+  ctx.lineTo(10.5, 7);
+  ctx.lineTo(7.5, 8.2);
+  ctx.stroke();
+
+  // 4. REAL 6-SHAPE AUDIO LIP-SYNC MOUTH driven by Vina-TTS RMS!
+  const lo = clamp(lipOpen || 0, 0, 1);
+  ctx.save();
+  ctx.translate(6.5, 16);
+  if (em === 'angry' && lo < 0.25) {
+    // Gritted teeth snarl
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.roundRect(-6, -3, 13, 6, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-6, 0); ctx.lineTo(7, 0);
+    ctx.stroke();
+  } else if (em === 'smirk' && lo < 0.2) {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-5, 1);
+    ctx.quadraticCurveTo(2, 2.5, 8, -2);
+    ctx.stroke();
+  } else if (lo < 0.10 && em !== 'shock') {
+    // Closed expressive mouth
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-5, 0.5);
+    ctx.quadraticCurveTo(1, em === 'pain' ? -1.5 : 1.5, 6.5, 0);
+    ctx.stroke();
+  } else {
+    // Open speaking / shouting / gasping mouth!
+    const mh = em === 'shock' ? Math.max(7.5, lo * 11) : Math.max(2.6, lo * 10.5);
+    const mw = 5.5 + lo * 4.5;
+    ctx.fillStyle = '#5c1220';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.ellipse(0.5, 0, mw, mh, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Upper teeth & tongue inside open mouth
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-mw, -mh, mw * 2, Math.min(3.5, mh * 0.55));
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath();
+    ctx.ellipse(0.5, mh * 0.72, mw * 0.7, mh * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Elderly silver beard
+  if (isOld) {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(-6, 18);
+    ctx.quadraticCurveTo(6, 42, 16, 20);
+    ctx.quadraticCurveTo(6, 26, -6, 18);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Anime sweat drop (shock/pain) or anger vein
+  if (em === 'shock' || em === 'pain') {
+    const dy = (t * 18) % 8;
+    ctx.fillStyle = '#7dd3fc';
+    ctx.strokeStyle = '#0369a1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-13, -12 + dy);
+    ctx.quadraticCurveTo(-17, -4 + dy, -13, -2 + dy);
+    ctx.quadraticCurveTo(-9, -4 + dy, -13, -12 + dy);
+    ctx.fill();
+    ctx.stroke();
+  } else if (em === 'angry') {
+    const p = 0.85 + 0.25 * Math.sin(t * 22);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2.2;
+    ctx.save();
+    ctx.translate(-12, -16);
+    ctx.scale(p, p);
+    ctx.beginPath();
+    ctx.moveTo(-4, -1); ctx.lineTo(-1, -1); ctx.lineTo(-1, -4);
+    ctx.moveTo(4, -1); ctx.lineTo(1, -1); ctx.lineTo(1, -4);
+    ctx.moveTo(-4, 2); ctx.lineTo(-1, 2); ctx.lineTo(-1, 5);
+    ctx.moveTo(4, 2); ctx.lineTo(1, 2); ctx.lineTo(1, 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 5. Layered Spiky Anime Front Hair & Bangs (Manhwa Solo-Leveling silhouette!)
+  ctx.fillStyle = hair;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-24, -14);
+  ctx.quadraticCurveTo(-26, -34, -6, -38);
+  ctx.quadraticCurveTo(14, -40, 24, -22);
+  // Spiky front bangs
+  ctx.lineTo(28 + sway * 0.4, -10);
+  ctx.lineTo(18, -14);
+  ctx.lineTo(21 + sway * 0.3, -4);
+  ctx.lineTo(11, -14);
+  ctx.lineTo(8 + sway * 0.2, -2);
+  ctx.lineTo(1, -15);
+  ctx.lineTo(-6 + sway * 0.2, -3);
+  ctx.lineTo(-12, -14);
+  ctx.lineTo(-19 + sway * 0.3, 0);
+  ctx.lineTo(-22, -10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Hair rim highlight + frost snow dust speckles!
+  ctx.strokeStyle = hairHi;
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(-12, -30);
+  ctx.quadraticCurveTo(2, -34, 15, -26);
+  ctx.stroke();
+  if (cfg.frostHair !== false) {
+    ctx.fillStyle = '#e0f2fe';
+    for (const [fx, fy, fr] of [[-10, -32, 2.0], [2, -34, 2.2], [12, -29, 1.8], [-16, -24, 1.6], [17, -18, 1.5]]) {
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Visible freezing breath puff in snow scenes!
+  if (cfg.coldBreath !== false) {
+    const bp = (t * 0.55 + (pose.seed || 0) * 0.3) % 1;
+    if (bp < 0.55) {
+      const k = bp / 0.55;
+      ctx.fillStyle = `rgba(224, 242, 254, ${(1 - k) * 0.42})`;
+      ctx.beginPath();
+      ctx.arc(14 + k * 28, 16 - k * 10, 5 + k * 14, 0, Math.PI * 2);
+      ctx.arc(22 + k * 36, 13 - k * 14, 4 + k * 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/** Draw an AI-painted Manhwa cutout head sprite mounted on the head bone with real lip-sync & anime FX overlays! */
+function drawSpriteHead(ctx, cfg, pose, t, lipOpen, blink, sprites) {
+  const em = String(pose.emotion || 'normal').toLowerCase();
+  const lo = clamp(lipOpen || 0, 0, 1);
+  const useOpen = Boolean(sprites.head_open && (lo > 0.16 || em === 'shock' || (em === 'angry' && lo > 0.08)));
+  const img = useOpen ? sprites.head_open : sprites.head;
+  const targetH = cfg.female ? 72 : 76;
+  const aspect = img.width / Math.max(1, img.height);
+  const dw = targetH * aspect;
+  const dh = targetH;
+  const talkStretch = 1 + lo * 0.045;
+  const talkBob = lo * 2.2;
+
+  ctx.save();
+  ctx.rotate((pose.headTilt || 0) + Math.sin(t * 9) * lo * 0.045);
+  ctx.scale(1 / Math.sqrt(talkStretch), talkStretch);
+  ctx.drawImage(img, -dw * 0.50, -dh * 0.58 + talkBob, dw, dh);
+
+  // Glowing eye aura when em === 'glow'
+  if (em === 'glow') {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const eg = ctx.createRadialGradient(dw * 0.14, -dh * 0.02, 2, dw * 0.14, -dh * 0.02, 26);
+    eg.addColorStop(0, cfg.glowEye || 'rgba(56, 224, 255, 0.90)');
+    eg.addColorStop(1, 'rgba(56, 224, 255, 0)');
+    ctx.fillStyle = eg;
+    ctx.beginPath();
+    ctx.arc(dw * 0.14, -dh * 0.02, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Anime sweat drop (shock / pain) or pulsing anger vein
+  if (em === 'shock' || em === 'pain') {
+    const dy = (t * 18) % 9;
+    ctx.fillStyle = '#7dd3fc';
+    ctx.strokeStyle = '#0369a1';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-dw * 0.36, -dh * 0.24 + dy);
+    ctx.quadraticCurveTo(-dw * 0.43, -dh * 0.10 + dy, -dw * 0.36, -dh * 0.06 + dy);
+    ctx.quadraticCurveTo(-dw * 0.29, -dh * 0.10 + dy, -dw * 0.36, -dh * 0.24 + dy);
+    ctx.fill();
+    ctx.stroke();
+  } else if (em === 'angry') {
+    const p = 0.85 + 0.25 * Math.sin(t * 22);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2.4;
+    ctx.save();
+    ctx.translate(-dw * 0.32, -dh * 0.28);
+    ctx.scale(p, p);
+    ctx.beginPath();
+    ctx.moveTo(-5, -1); ctx.lineTo(-1, -1); ctx.lineTo(-1, -5);
+    ctx.moveTo(5, -1); ctx.lineTo(1, -1); ctx.lineTo(1, -5);
+    ctx.moveTo(-5, 2); ctx.lineTo(-1, 2); ctx.lineTo(-1, 6);
+    ctx.moveTo(5, 2); ctx.lineTo(1, 2); ctx.lineTo(1, 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Visible freezing breath vapor in outdoor snow scenes
+  if (cfg.coldBreath !== false && !cfg.isHolo) {
+    const bp = (t * 0.55 + (pose.seed || 0) * 0.3) % 1;
+    if (bp < 0.55) {
+      const k = bp / 0.55;
+      ctx.fillStyle = `rgba(224, 242, 254, ${(1 - k) * 0.38})`;
+      ctx.beginPath();
+      ctx.arc(dw * 0.34 + k * 28, dh * 0.20 - k * 10, 5 + k * 13, 0, Math.PI * 2);
+      ctx.arc(dw * 0.44 + k * 36, dh * 0.16 - k * 14, 4 + k * 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/** Full 16-Bone Articulated Anime/Manhwa Human Rig (Hybrid AI-Sprite Head & Torso + 2-Bone IK Limbs & Props!). */
+function drawHumanRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
+  const sc = cfg.scale || 1.24;
+  const coat = cfg.coat || '#243c4c';
+  const pants = cfg.pants || '#1b222c';
+  const accent = cfg.accent || '#ff7a1a';
+  const fur = cfg.fur || '#94a3b8';
+  const sp = sprites || {};
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale((facing >= 0 ? 1 : -1) * sc, sc);
+
+  // Soft ground shadow directly beneath boots
+  ctx.fillStyle = 'rgba(5, 10, 20, 0.42)';
+  ctx.beginPath();
+  ctx.ellipse(0, 4, 44, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Body base posture offsets from pose (pelvis height ~ -108 above feet at y=0)
+  const bodyRot = pose.bodyRot || 0;
+  const hipX = pose.hipX || 0;
+  const hipY = (pose.hipY !== undefined ? pose.hipY : -108);
+  const torsoLen = 76;
+  const shX = hipX + Math.sin(bodyRot) * torsoLen;
+  const shY = hipY - Math.cos(bodyRot) * torsoLen;
+
+  // Flowing tattered cape / parka tail behind character
+  if (cfg.cape) {
+    const wf = Math.sin(t * 9.5) * 14 + Math.cos(t * 6.2) * 8;
+    ctx.fillStyle = shadeHex(coat, 0.65);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(shX - 8, shY + 6);
+    ctx.quadraticCurveTo(hipX - 45 + wf * 0.5, hipY - 12, hipX - 78 + wf, hipY + 75);
+    ctx.lineTo(hipX - 24 + wf * 0.6, hipY + 86);
+    ctx.quadraticCurveTo(hipX - 10, hipY + 18, shX + 6, shY + 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Foot IK targets (relative to ground y=0)
+  const fLX = pose.footLX !== undefined ? pose.footLX : -18;
+  const fLY = pose.footLY !== undefined ? pose.footLY : 0;
+  const fRX = pose.footRX !== undefined ? pose.footRX : 20;
+  const fRY = pose.footRY !== undefined ? pose.footRY : 0;
+
+  // Back leg (IK bent forward for natural knee!)
+  const legB = solveIK2(hipX - 6, hipY + 4, fLX, fLY - 10, 52, 52, -1);
+  drawTaperedLimb(ctx, hipX - 6, hipY + 4, legB.jx, legB.jy, 14, 11, shadeHex(pants, 0.80));
+  drawTaperedLimb(ctx, legB.jx, legB.jy, legB.ex, legB.ey, 11, 9, shadeHex(pants, 0.72));
+  ctx.fillStyle = '#111827';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(legB.ex - 10, legB.ey - 4, 28, 14, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Back arm (IK bent backward for natural elbow!)
+  const hBX = pose.handBX !== undefined ? pose.handBX : shX + 26;
+  const hBY = pose.handBY !== undefined ? pose.handBY : shY + 58;
+  const armB = solveIK2(shX + 6, shY + 10, hBX, hBY, 42, 40, 1);
+  drawTaperedLimb(ctx, shX + 6, shY + 10, armB.jx, armB.jy, 12, 9.5, shadeHex(coat, 0.76));
+  drawTaperedLimb(ctx, armB.jx, armB.jy, armB.ex, armB.ey, 9.5, 8, shadeHex(coat, 0.72));
+  if (pose.propBack) drawProp(ctx, pose.propBack, armB.ex, armB.ey, armB.ang2 + 1.3, t, pose.swingVel);
+  ctx.fillStyle = '#292524';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(armB.ex, armB.ey, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Front leg
+  const legF = solveIK2(hipX + 8, hipY + 4, fRX, fRY - 10, 52, 52, -1);
+  drawTaperedLimb(ctx, hipX + 8, hipY + 4, legF.jx, legF.jy, 14.5, 11.5, pants);
+  drawTaperedLimb(ctx, legF.jx, legF.jy, legF.ex, legF.ey, 11.5, 9.5, shadeHex(pants, 0.90));
+  ctx.fillStyle = '#1f2937';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(legF.ex - 10, legF.ey - 4, 29, 14, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Torso (AI Manhwa Sprite Torso OR procedural survival parka fallback!)
+  ctx.save();
+  ctx.translate(hipX, hipY);
+  ctx.rotate(bodyRot);
+
+  if (sp.torso) {
+    const th = 104;
+    const tw = th * (sp.torso.width / Math.max(1, sp.torso.height));
+    ctx.drawImage(sp.torso, -tw * 0.50, -torsoLen - 14, tw, th);
+    // Live pulsing chest furnace aura right over the sprite's chest core lamp!
+    if (cfg.chestCore && !cfg.isHolo) {
+      const lp = 0.85 + 0.15 * Math.sin(t * 11);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const rg = ctx.createRadialGradient(8, -torsoLen + 30, 2, 8, -torsoLen + 30, 44 * lp);
+      rg.addColorStop(0, 'rgba(255, 220, 120, 0.55)');
+      rg.addColorStop(0.45, 'rgba(255, 122, 26, 0.25)');
+      rg.addColorStop(1, 'rgba(255, 122, 26, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(8, -torsoLen + 30, 44 * lp, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  } else {
+    const grd = ctx.createLinearGradient(-24, -torsoLen, 26, 10);
+    grd.addColorStop(0, shadeHex(coat, 0.72));
+    grd.addColorStop(0.42, coat);
+    grd.addColorStop(1, shadeHex(coat, 1.18));
+    ctx.fillStyle = grd;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(-22, -torsoLen + 4);
+    ctx.lineTo(24, -torsoLen + 4);
+    ctx.lineTo(20, 12);
+    ctx.lineTo(-22, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(6, -torsoLen + 8);
+    ctx.lineTo(6, 12);
+    ctx.stroke();
+    ctx.fillStyle = '#292524';
+    ctx.fillRect(-21, -8, 42, 10);
+    ctx.strokeRect(-21, -8, 42, 10);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(1, -7, 10, 8);
+
+    if (cfg.furCollar !== false) {
+      ctx.fillStyle = fur;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-26, -torsoLen + 10);
+      ctx.quadraticCurveTo(-28, -torsoLen - 12, -10, -torsoLen - 10);
+      ctx.quadraticCurveTo(6, -torsoLen - 14, 24, -torsoLen - 4);
+      ctx.quadraticCurveTo(28, -torsoLen + 12, 16, -torsoLen + 14);
+      ctx.quadraticCurveTo(0, -torsoLen + 18, -26, -torsoLen + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (cfg.chestCore) {
+      const lp = 0.85 + 0.15 * Math.sin(t * 11);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const rg = ctx.createRadialGradient(8, -torsoLen + 32, 3, 8, -torsoLen + 32, 52 * lp);
+      rg.addColorStop(0, 'rgba(255, 220, 120, 0.92)');
+      rg.addColorStop(0.4, 'rgba(255, 122, 26, 0.45)');
+      rg.addColorStop(1, 'rgba(255, 122, 26, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(8, -torsoLen + 32, 52 * lp, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 5.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Luminous emerald DNA regeneration veins on shoulder when healing!
+  if (pose.woundGlow > 0) {
+    const wg = clamp(pose.woundGlow, 0, 1);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = `rgba(74, 222, 128, ${0.9 * wg})`;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-14, -torsoLen + 12);
+    ctx.lineTo(-4, -torsoLen + 24);
+    ctx.lineTo(-12, -torsoLen + 38);
+    ctx.moveTo(-4, -torsoLen + 24);
+    ctx.lineTo(6, -torsoLen + 18);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Neck + Animated Head (AI Manhwa Sprite Head OR procedural fallback)
+  ctx.fillStyle = shadeHex(cfg.skin || '#f0c4a0', 0.82);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.0;
+  ctx.fillRect(-7, -torsoLen - 14, 14, 16);
+  ctx.strokeRect(-7, -torsoLen - 14, 14, 16);
+  ctx.save();
+  ctx.translate(2, -torsoLen - 34);
+  if (sp.head) {
+    drawSpriteHead(ctx, cfg, pose, t, lipOpen, blink, sp);
+  } else {
+    drawHumanHead(ctx, cfg, pose, t, lipOpen, blink);
+  }
+  ctx.restore();
+  ctx.restore(); // end torso transform
+
+  // Front arm (with IK & held weapon/torch!)
+  const hFX = pose.handFX !== undefined ? pose.handFX : shX - 18;
+  const hFY = pose.handFY !== undefined ? pose.handFY : shY + 58;
+  const armF = solveIK2(shX - 12, shY + 12, hFX, hFY, 42, 40, 1);
+  drawTaperedLimb(ctx, shX - 12, shY + 12, armF.jx, armF.jy, 12.5, 10, coat, accent);
+  drawTaperedLimb(ctx, armF.jx, armF.jy, armF.ex, armF.ey, 10, 8.5, shadeHex(coat, 0.94));
+  if (pose.prop) drawProp(ctx, pose.prop, armF.ex, armF.ey, pose.propAng !== undefined ? pose.propAng : (armF.ang2 + 1.45), t, pose.swingVel);
+  ctx.fillStyle = '#292524';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(armF.ex, armF.ey, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/** TRUE 4-Legged Giant Frost Wolf Rig (Hybrid AI Manhwa Pose-Swap + Squash-Stretch/Leap + Fixed Procedural Fallback)! */
+function drawWolfRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
+  const sc = cfg.scale || 1.24;
+  const fur = cfg.coat || '#e2f1ff';
+  const furDark = shadeHex(fur, 0.68);
+  const ice = cfg.accent || '#38bdf8';
+  const pitch = pose.bodyRot || 0;
+  const cy = pose.hipY !== undefined ? pose.hipY : -105;
+  const jawOpen = clamp(Math.max(pose.jawOpen || 0, (lipOpen || 0) * 0.85), 0, 1);
+  const phase = pose.stridePhase || 0;
+  const strideAmp = pose.strideAmp || 0;
+  const sp = sprites || {};
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale((facing >= 0 ? 1 : -1) * sc, sc);
+
+  // Ground shadow (scales down when wolf leaps into air!)
+  const leapH = Math.max(0, -(pose.leapY || 0));
+  const shScale = clamp(1 - leapH / 320, 0.45, 1.0);
+  ctx.fillStyle = `rgba(4, 10, 22, ${0.46 * shScale})`;
+  ctx.beginPath();
+  ctx.ellipse(0, 6 + leapH, 102 * shScale, 16 * shScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (sp.pose_run || sp.pose_snarl) {
+    const roaring = (jawOpen > 0.36 || (lipOpen || 0) > 0.16);
+    const img = (roaring && sp.pose_snarl) ? sp.pose_snarl : (sp.pose_run || sp.pose_snarl);
+    const gallop = strideAmp > 0 ? Math.sin(phase) : 0;
+    const bounceY = strideAmp > 0 ? -Math.abs(Math.sin(phase)) * Math.min(24, strideAmp * 0.48) : Math.sin(t * 3.5) * 3;
+    const stretchX = 1 + gallop * 0.065 + (jawOpen > 0.6 ? 0.04 : 0);
+    const stretchY = 1 - gallop * 0.055 + (lipOpen || 0) * 0.03;
+    const targetW = roaring ? 305 : 275;
+    const dw = targetW;
+    const dh = targetW * (img.height / Math.max(1, img.width));
+
+    ctx.save();
+    ctx.translate(0, bounceY);
+    ctx.rotate(pitch + gallop * 0.075);
+    ctx.scale(stretchX, stretchY);
+    ctx.drawImage(img, -dw * 0.50, -dh + 6, dw, dh);
+
+    // Blazing cyan alpha eye glint & frost breath when snarling/speaking!
+    if (roaring) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const eg = ctx.createRadialGradient(dw * 0.37, -dh * 0.64, 2, dw * 0.37, -dh * 0.64, 30);
+      eg.addColorStop(0, 'rgba(103, 232, 249, 0.90)');
+      eg.addColorStop(1, 'rgba(6, 182, 212, 0)');
+      ctx.fillStyle = eg;
+      ctx.beginPath();
+      ctx.arc(dw * 0.37, -dh * 0.64, 30, 0, Math.PI * 2);
+      ctx.fill();
+      const bp = (t * 1.6) % 1;
+      ctx.fillStyle = `rgba(186, 230, 253, ${(1 - bp) * 0.55})`;
+      ctx.beginPath();
+      ctx.arc(dw * 0.48 + bp * 58, -dh * 0.44 - bp * 16, 10 + bp * 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
+
+  const drawWolfLeg = (hipX, hipY, ph, isFront, darkMul) => {
+    const swing = Math.sin(ph) * strideAmp;
+    const lift = Math.max(0, -Math.cos(ph)) * strideAmp * 0.55;
+    const tx = hipX + swing;
+    // Ground is at +(-cy) in torso-local space!
+    const ty = (-cy) - 8 - lift + (pose.leapY || 0) * 0.15;
+    const ik = solveIK2(hipX, hipY, tx, ty, 52, 52, isFront ? 1 : -1);
+    const c = shadeHex(fur, darkMul);
+    drawTaperedLimb(ctx, hipX, hipY, ik.jx, ik.jy, 16, 11, c);
+    drawTaperedLimb(ctx, ik.jx, ik.jy, ik.ex, ik.ey, 11, 8, shadeHex(c, 0.88));
+    // Clawed paw
+    ctx.fillStyle = shadeHex(c, 0.78);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(ik.ex + 6, ik.ey + 2, 13, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  };
+
+  ctx.save();
+  ctx.translate(0, cy);
+  ctx.rotate(pitch);
+
+  // Far legs (back depth)
+  drawWolfLeg(-64, 18, phase + 2.6, false, 0.70);
+  drawWolfLeg(52, 16, phase + 0.5, true, 0.72);
+
+  // Fluffy whipping tail
+  const tw = Math.sin(t * 7.5 + phase) * 18;
+  ctx.fillStyle = furDark;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(-78, -6);
+  ctx.quadraticCurveTo(-125, -24 + tw, -148, -6 + tw * 1.4);
+  ctx.quadraticCurveTo(-122, 16 + tw * 0.6, -74, 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Muscular furry body
+  const bg = ctx.createLinearGradient(0, -36, 0, 34);
+  bg.addColorStop(0, fur);
+  bg.addColorStop(0.62, fur);
+  bg.addColorStop(0.65, furDark);
+  bg.addColorStop(1, furDark);
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3.0;
+  ctx.beginPath();
+  ctx.moveTo(-82, -10);
+  ctx.quadraticCurveTo(-30, -40, 32, -38);
+  ctx.quadraticCurveTo(78, -34, 86, -4);
+  ctx.quadraticCurveTo(74, 30, 22, 28);
+  ctx.quadraticCurveTo(-36, 26, -76, 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Translucent Jagged Cyan CRYSTAL ICE SPIKES along back spine!
+  if (cfg.iceSpikes !== false) {
+    ctx.fillStyle = ice;
+    ctx.strokeStyle = '#0c4a6e';
+    ctx.lineWidth = 2.2;
+    for (const [sx, sy, sh, rot] of [[-52, -26, 32, -0.55], [-24, -34, 42, -0.35], [4, -36, 48, -0.18], [32, -34, 40, 0.08], [54, -26, 30, 0.28]]) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.moveTo(-10, 8);
+      ctx.lineTo(0, -sh);
+      ctx.lineTo(10, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -sh + 5); ctx.lineTo(-2, 4);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Near legs (foreground)
+  drawWolfLeg(-54, 20, phase + 3.1, false, 0.96);
+  drawWolfLeg(62, 18, phase, true, 1.0);
+
+  // Fierce Articulated Wolf Head + HINGED LOWER JAW!
+  ctx.save();
+  ctx.translate(82, -24);
+  ctx.rotate(pose.headTilt || 0);
+
+  // Hinged Lower Jaw (opens wide when snarling/biting/speaking!)
+  ctx.save();
+  ctx.translate(8, 12);
+  ctx.rotate(jawOpen * 0.58);
+  ctx.fillStyle = furDark;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(-10, -4);
+  ctx.lineTo(44, 2);
+  ctx.lineTo(36, 15);
+  ctx.lineTo(-8, 14);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Lower fangs
+  ctx.fillStyle = '#ffffff';
+  for (const fx of [18, 28, 37]) {
+    ctx.beginPath();
+    ctx.moveTo(fx - 3, 2); ctx.lineTo(fx, -8); ctx.lineTo(fx + 3, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Inner dark mouth when jaw opens
+  if (jawOpen > 0.08) {
+    ctx.fillStyle = '#4c0519';
+    ctx.beginPath();
+    ctx.moveTo(6, 4);
+    ctx.lineTo(46, 2);
+    ctx.lineTo(38, 12 + jawOpen * 22);
+    ctx.lineTo(4, 16);
+    ctx.closePath();
+    ctx.fill();
+    // Icy cyan breath vapor exhaling from jaws!
+    const bp = (t * 1.4) % 1;
+    ctx.fillStyle = `rgba(186, 230, 253, ${(1 - bp) * 0.5})`;
+    ctx.beginPath();
+    ctx.arc(46 + bp * 42, 8 - bp * 12, 8 + bp * 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Pointed ears
+  ctx.fillStyle = fur;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(-16, -24); ctx.lineTo(-26, -54); ctx.lineTo(-2, -32);
+  ctx.moveTo(-4, -26); ctx.lineTo(-8, -56); ctx.lineTo(12, -30);
+  ctx.fill();
+  ctx.stroke();
+
+  // Upper snout & skull
+  ctx.fillStyle = fur;
+  ctx.beginPath();
+  ctx.moveTo(-26, -12);
+  ctx.quadraticCurveTo(-18, -36, 12, -30);
+  ctx.lineTo(54, -10);
+  ctx.lineTo(52, 6);
+  ctx.lineTo(10, 12);
+  ctx.lineTo(-22, 16);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Black wolf nose & razor upper fangs
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.ellipse(52, -6, 6, 4.5, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  for (const fx of [24, 34, 44]) {
+    ctx.beginPath();
+    ctx.moveTo(fx - 3.5, 5); ctx.lineTo(fx, 16); ctx.lineTo(fx + 3.5, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Blazing Glowing Cyan Alpha Eye!
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const eg = ctx.createRadialGradient(18, -14, 2, 18, -14, 28);
+  eg.addColorStop(0, 'rgba(103, 232, 249, 0.95)');
+  eg.addColorStop(0.5, 'rgba(6, 182, 212, 0.45)');
+  eg.addColorStop(1, 'rgba(6, 182, 212, 0)');
+  ctx.fillStyle = eg;
+  ctx.beginPath();
+  ctx.arc(18, -14, 28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#67e8f9';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(9, -15);
+  ctx.lineTo(22, -19);
+  ctx.lineTo(25, -11);
+  ctx.lineTo(13, -10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore(); // head
+  ctx.restore(); // torso
+  ctx.restore();
+}
+
+/** TRUE Mechanical Boiler Robot Rig (Hybrid AI Manhwa Boiler Body Sprite + Articulated IK Clamp/Hammer Arms & Piston Legs)! */
+function drawRobotBoilerRig(ctx, cfg, x, y, facing, pose, t, lipOpen, sprites) {
+  const sc = cfg.scale || 1.20;
+  const steel = cfg.coat || '#5b5248';
+  const darkSteel = shadeHex(steel, 0.65);
+  const rust = '#7c3f1d';
+  const bob = Math.abs(Math.sin((pose.stridePhase || 0))) * -8 + Math.sin(t * 4) * 2;
+  const sp = sprites || {};
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale((facing >= 0 ? 1 : -1) * sc, sc);
+
+  // Heavy ground shadow
+  ctx.fillStyle = 'rgba(4, 10, 20, 0.48)';
+  ctx.beginPath();
+  ctx.ellipse(0, 6, 76, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const stride = Math.sin(pose.stridePhase || 0) * (pose.strideAmp || 0);
+  // Piston legs
+  for (const [lx, off, mul] of [[-28, -stride, 0.78], [28, stride, 1.0]]) {
+    const fy = -Math.max(0, off * 0.4);
+    drawTaperedLimb(ctx, lx, -68 + bob, lx + off * 0.5, -12 + fy, 18, 16, shadeHex(steel, mul));
+    ctx.fillStyle = shadeHex(darkSteel, mul);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.roundRect(lx + off * 0.5 - 24, -18 + fy, 52, 22, 6);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Back clamp arm
+  const hBX = pose.handBX !== undefined ? pose.handBX : 82;
+  const hBY = pose.handBY !== undefined ? pose.handBY : -98 + bob;
+  const armB = solveIK2(48, -148 + bob, hBX, hBY, 54, 52, 1);
+  drawTaperedLimb(ctx, 48, -148 + bob, armB.jx, armB.jy, 16, 14, darkSteel);
+  drawTaperedLimb(ctx, armB.jx, armB.jy, armB.ex, armB.ey, 14, 12, steel);
+  const pinch = 0.25 + 0.25 * Math.sin(t * 6) + (pose.grabClose ? -0.2 : 0);
+  ctx.save();
+  ctx.translate(armB.ex, armB.ey);
+  ctx.rotate(armB.ang2);
+  ctx.fillStyle = '#475569';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.4;
+  for (const dir of [-1, 1]) {
+    ctx.save();
+    ctx.rotate(dir * (0.28 + pinch));
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(24, dir * 10); ctx.lineTo(34, 0); ctx.lineTo(18, dir * 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Main Boiler Torso (AI Manhwa Cutout Sprite OR Procedural Riveted Boiler)
+  ctx.save();
+  ctx.translate(0, -125 + bob);
+  ctx.rotate(pose.bodyRot || 0);
+
+  // Steam puff from top chimney
+  const spu = (t * 1.6) % 1;
+  ctx.fillStyle = `rgba(226, 232, 240, ${(1 - spu) * 0.42})`;
+  ctx.beginPath();
+  ctx.arc(-6 - spu * 22, -98 - spu * 48, 8 + spu * 18, 0, Math.PI * 2);
+  ctx.fill();
+
+  const eyePulse = 0.85 + (lipOpen || 0) * 0.45 + 0.1 * Math.sin(t * 14);
+  if (sp.body) {
+    const bh = 186;
+    const bw = bh * (sp.body.width / Math.max(1, sp.body.height));
+    ctx.drawImage(sp.body, -bw * 0.50, -bh * 0.54, bw, bh);
+    // Live flickering furnace glow over belly grate + volumetric yellow searchlight beam!
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const fg = ctx.createRadialGradient(bw * 0.22, bh * 0.16, 4, bw * 0.22, bh * 0.16, 48 + Math.sin(t * 22) * 8);
+    fg.addColorStop(0, 'rgba(255, 220, 100, 0.55)');
+    fg.addColorStop(0.5, 'rgba(255, 110, 20, 0.25)');
+    fg.addColorStop(1, 'rgba(255, 80, 0, 0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.arc(bw * 0.22, bh * 0.16, 52, 0, Math.PI * 2); ctx.fill();
+
+    const beam = ctx.createLinearGradient(bw * 0.24, -bh * 0.16, 280, 10);
+    beam.addColorStop(0, `rgba(253, 224, 71, ${0.38 * eyePulse})`);
+    beam.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(bw * 0.24, -bh * 0.24);
+    ctx.lineTo(280, -135);
+    ctx.lineTo(280, 48);
+    ctx.lineTo(bw * 0.24, -bh * 0.06);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  } else {
+    const tg = ctx.createLinearGradient(-64, 0, 64, 0);
+    tg.addColorStop(0, darkSteel);
+    tg.addColorStop(0.45, steel);
+    tg.addColorStop(1, darkSteel);
+    ctx.fillStyle = tg;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.roundRect(-62, -52, 124, 118, 22);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = rust;
+    ctx.beginPath();
+    ctx.ellipse(-36, -18, 16, 10, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(38, 28, 14, 9, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#2a0f04';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.0;
+    ctx.beginPath(); ctx.roundRect(-34, -18, 68, 62, 10); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = steel;
+    ctx.beginPath(); ctx.arc(0, -52, 40, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(10, -72, 13.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Front forging hammer arm
+  const hFX = pose.handFX !== undefined ? pose.handFX : -64;
+  const hFY = pose.handFY !== undefined ? pose.handFY : -80 + bob;
+  const armF = solveIK2(-54, -145 + bob, hFX, hFY, 54, 52, 1);
+  drawTaperedLimb(ctx, -54, -145 + bob, armF.jx, armF.jy, 17, 14, steel);
+  drawTaperedLimb(ctx, armF.jx, armF.jy, armF.ex, armF.ey, 14, 13, darkSteel);
+  ctx.save();
+  ctx.translate(armF.ex, armF.ey);
+  ctx.rotate(armF.ang2);
+  ctx.fillStyle = '#64748b';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.roundRect(-8, -22, 34, 44, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+/** Floating Amber AI Hologram Woman Rig (MẸ - Lõi Nhiệt Mẫu) with 3D spinning data rings, AI sprites & lip-sync! */
+function drawHologramRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
+  const floatY = Math.sin(t * 2.8) * 12;
+  ctx.save();
+  ctx.translate(x, y + floatY);
+  ctx.globalAlpha = 0.90 + 0.06 * Math.sin(t * 19);
+
+  // Ambient orange hologram aura
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const rg = ctx.createRadialGradient(0, -155, 14, 0, -155, 155);
+  rg.addColorStop(0, 'rgba(255, 165, 45, 0.50)');
+  rg.addColorStop(0.55, 'rgba(255, 110, 20, 0.22)');
+  rg.addColorStop(1, 'rgba(255, 90, 0, 0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath();
+  ctx.arc(0, -155, 155, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Back half of 2 tilted rotating hologram data rings (positioned around waist/lower torso so face stays 100% clear!)
+  const drawRing = (ry, rx, tilt, speed, backHalf) => {
+    ctx.save();
+    ctx.translate(0, ry);
+    ctx.rotate(tilt);
+    ctx.strokeStyle = 'rgba(255, 196, 86, 0.85)';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, rx * 0.22, 0, backHalf ? Math.PI : 0, backHalf ? Math.PI * 2 : Math.PI);
+    ctx.stroke();
+    for (let k = 0; k < 6; k++) {
+      const a = t * speed + k * (Math.PI / 3);
+      const isBack = Math.sin(a) < 0;
+      if (isBack !== backHalf) continue;
+      const dx = Math.cos(a) * rx, dy = Math.sin(a) * rx * 0.22;
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(dx, dy, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  drawRing(-72, 94, 0.12, 1.8, true);
+  drawRing(-126, 78, -0.15, -2.4, true);
+
+  const holoCfg = {
+    ...cfg,
+    female: true,
+    isHolo: true,
+    skin: '#ffe0b5',
+    hair: '#ff9526',
+    eye: '#fde047',
+    coat: cfg.coat || '#2a180d',
+    pants: '#1c1008',
+    accent: '#ffb03a',
+    furCollar: false,
+    chestCore: false,
+    frostHair: false,
+    coldBreath: false,
+    cape: false,
+    scale: cfg.scale || 1.18,
+  };
+  drawHumanRig(ctx, holoCfg, 0, 0, facing, { ...pose, emotion: pose.emotion || 'normal' }, t, lipOpen, blink, sprites);
+
+  // Front half of spinning hologram data rings + subtle scanlines
+  drawRing(-72, 94, 0.12, 1.8, false);
+  drawRing(-126, 78, -0.15, -2.4, false);
+  ctx.strokeStyle = 'rgba(255, 210, 120, 0.14)';
+  ctx.lineWidth = 1.1;
+  for (let sy = -280; sy < -10; sy += 9) {
+    ctx.beginPath();
+    ctx.moveTo(-62, sy + ((t * 28) % 9));
+    ctx.lineTo(62, sy + ((t * 28) % 9));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** Giant Articulated Rusted Steel Robot Hand smashing UP out of ice chasm to grab & drag Luc Han! */
+function drawGiantRobotHand(ctx, x, y, riseProgress, clampAmount, t) {
+  const p = clamp(riseProgress, 0, 1);
+  const cl = clamp(clampAmount, 0, 1);
+  ctx.save();
+  ctx.translate(x, y + (1 - p) * 260);
+  ctx.rotate(-0.18 + Math.sin(t * 9) * 0.03);
+
+  // Orange furnace glow radiating from inside palm
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const rg = ctx.createRadialGradient(8, -110, 10, 8, -110, 115);
+  rg.addColorStop(0, 'rgba(255, 165, 35, 0.85)');
+  rg.addColorStop(0.5, 'rgba(255, 95, 10, 0.35)');
+  rg.addColorStop(1, 'rgba(255, 95, 10, 0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath();
+  ctx.arc(8, -110, 115, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Heavy steel wrist & forearm
+  ctx.fillStyle = '#475569';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.roundRect(-48, -60, 96, 260, 14);
+  ctx.fill();
+  ctx.stroke();
+  // Wrist hydraulic piston & rust
+  ctx.fillStyle = '#7c3f1d';
+  ctx.fillRect(-44, -20, 32, 60);
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(-52, -72, 104, 24);
+  ctx.strokeRect(-52, -72, 104, 24);
+
+  // Mechanical Palm
+  ctx.fillStyle = '#52525b';
+  ctx.beginPath();
+  ctx.roundRect(-56, -152, 112, 86, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  // 4 Articulated Steel Fingers curling tightly as clampAmount increases!
+  for (let i = 0; i < 4; i++) {
+    const fx = -42 + i * 28;
+    const baseRot = (-0.28 + i * 0.16) * (1 - cl * 0.55);
+    const curl = cl * 0.85;
+    ctx.save();
+    ctx.translate(fx, -148);
+    ctx.rotate(baseRot);
+    drawTaperedLimb(ctx, 0, 0, 0, -48, 12, 10, '#64748b');
+    ctx.translate(0, -48);
+    ctx.rotate(curl * (i < 2 ? 0.9 : -0.9));
+    drawTaperedLimb(ctx, 0, 0, 0, -38, 10, 7, '#475569');
+    ctx.restore();
+  }
+  // Opposable Thumb closing inward!
+  ctx.save();
+  ctx.translate(54, -106);
+  ctx.rotate(0.75 - cl * 0.95);
+  drawTaperedLimb(ctx, 0, 0, 46, -24, 13, 9, '#64748b');
+  ctx.restore();
+
+  ctx.restore();
+}
+
+module.exports = {
+  INK,
+  clamp,
+  lerp,
+  shadeHex,
+  solveIK2,
+  drawHumanRig,
+  drawWolfRig,
+  drawRobotBoilerRig,
+  drawHologramRig,
+  drawGiantRobotHand,
+};
