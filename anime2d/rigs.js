@@ -1,4 +1,4 @@
-// VSUB_ANIME2D_RIG_V3
+// VSUB_ANIME2D_RIG_V4
 'use strict';
 
 const INK = '#0a0e16';
@@ -1586,6 +1586,247 @@ function drawGiantRobotHand(ctx, x, y, riseProgress, clampAmount, t) {
   ctx.restore();
 }
 
+/** PRO V17: 100% Cohesive AI-Painted Full-Body Sprite Actor (ZERO vector sticks! Squash/stretch, anticipation, 2-frame sprint cycle, speed afterimages, rim light & snow dust!) */
+function drawFullSpriteActor(ctx, cfg, x, y, facing, pose, t, u, lipOpen, blink, sp, hasWarmLight) {
+  const act = String(pose.action || 'idle_shiver').toLowerCase();
+  const rig = String(cfg.rig || 'human').toLowerCase();
+  const em = String(pose.emotion || 'normal').toLowerCase();
+  const sc = cfg.scale || 1.24;
+  const dir = facing >= 0 ? 1 : -1;
+
+  // Pick the exact AI-painted full-body pose sprite for this action & timing phase!
+  let img = sp.idle || sp.run_1 || sp.attack;
+  let sx = 1.0, sy = 1.0, rot = 0, offX = 0, offY = 0;
+  let afterimages = 0;
+  let snowDust = false;
+
+  if (act === 'run' || act === 'sprint_escape' || act === 'walk') {
+    const freq = act === 'sprint_escape' ? 11.0 : (act === 'run' ? 8.8 : 5.2);
+    const ph = t * freq + (pose.seed || 0);
+    const cycle = Math.floor(ph / Math.PI) % 2;
+    if (act === 'walk') {
+      img = (cycle === 0 && sp.run_1) ? sp.run_1 : (sp.idle || sp.run_1);
+    } else {
+      img = (cycle === 0 ? sp.run_1 : (sp.run_2 || sp.run_1)) || sp.idle;
+      afterimages = act === 'sprint_escape' ? 2 : 1;
+    }
+    const bounce = Math.abs(Math.sin(ph));
+    offY = -bounce * (act === 'walk' ? 10 : 22);
+    rot = act === 'walk' ? 0.04 : 0.11;
+    sx = 1 + Math.sin(ph) * 0.055;
+    sy = 1 - Math.sin(ph) * 0.045;
+    snowDust = true;
+  } else if (act === 'swing_torch' || act === 'fire_ring_cast' || act === 'slash_lunge' || act === 'attack') {
+    if (u < 0.20) {
+      // Anticipation crouch squash!
+      const k = u / 0.20;
+      img = sp.idle || sp.attack;
+      sx = 1 + k * 0.10;
+      sy = 1 - k * 0.12;
+      rot = -0.10 * k;
+    } else if (u < 0.62) {
+      // Explosive attack lunge!
+      const k = clamp((u - 0.20) / 0.24, 0, 1);
+      img = sp.attack || sp.idle;
+      offX = Math.sin(k * Math.PI * 0.5) * 46;
+      offY = -Math.sin(k * Math.PI) * 16;
+      sx = 1.08;
+      sy = 0.95;
+      rot = 0.07;
+      afterimages = 2;
+      snowDust = true;
+    } else {
+      img = sp.attack || sp.idle;
+      offX = 28;
+      sy = 1 + Math.sin(t * 5) * 0.02;
+    }
+  } else if (act === 'fall_crash') {
+    if (u < 0.24) {
+      const k = (u / 0.24) ** 2;
+      img = sp.hurt || sp.idle;
+      offY = lerp(-360, 0, k);
+      rot = -0.45 + k * 0.35;
+    } else {
+      const dt = (u - 0.24) / 0.76;
+      const sq = Math.exp(-dt * 9) * 0.28;
+      img = sp.kneel || sp.hurt || sp.idle;
+      sx = 1 + sq;
+      sy = 1 - sq;
+      snowDust = dt < 0.35;
+    }
+  } else if (act === 'kneel_pant' || act === 'crawl_dig' || act === 'strike_flint' || act === 'wound_regen') {
+    img = sp.kneel || sp.idle;
+    const br = Math.sin(t * (act === 'crawl_dig' ? 12 : 4.5));
+    sy = 1 + br * 0.032;
+    sx = 1 - br * 0.02;
+    if (act === 'crawl_dig' || act === 'strike_flint') {
+      offX = Math.sin(t * 16) * 5;
+      snowDust = true;
+    }
+  } else if (act === 'knockback_fly' || act === 'wolf_recoil' || act === 'hand_grab_drag' || act === 'dodge_roll') {
+    img = sp.hurt || sp.kneel || sp.idle;
+    if (act === 'hand_grab_drag') {
+      const drag = clamp((u - 0.32) / 0.68, 0, 1);
+      offY = drag * 95 + Math.sin(t * 24) * 5;
+      rot = -0.22 + Math.sin(t * 22) * 0.08;
+    } else if (act === 'dodge_roll') {
+      const k = clamp(u * 1.4, 0, 1);
+      offY = -Math.sin(k * Math.PI) * 70;
+      rot = k * Math.PI * 2;
+      afterimages = 2;
+    } else {
+      const k = clamp(u * 1.35, 0, 1);
+      offY = -Math.sin(k * Math.PI) * 65;
+      rot = -0.18 * (1 - k);
+      afterimages = 1;
+      snowDust = true;
+    }
+  } else if (act === 'wolf_lunge' || act === 'wolf_bite') {
+    if (u < 0.22) {
+      img = sp.idle || sp.run_1 || sp.attack;
+      sx = 1.12; sy = 0.86;
+    } else {
+      const k = clamp((u - 0.22) / 0.56, 0, 1);
+      img = sp.attack || sp.run_1 || sp.idle;
+      offY = -Math.sin(k * Math.PI) * 140;
+      rot = lerp(-0.22, 0.18, k);
+      sx = 1.08; sy = 0.94;
+      afterimages = 3;
+    }
+  } else if (act === 'wolf_prowl') {
+    const ph = t * 5.2 + (pose.seed || 0);
+    img = (Math.floor(ph / Math.PI) % 2 === 0 ? sp.idle : (sp.run_1 || sp.idle));
+    offY = -Math.abs(Math.sin(ph)) * 8;
+    sx = 1 + Math.sin(ph) * 0.03;
+    snowDust = true;
+  } else if (act === 'robot_emerge' || act === 'robot_stomp') {
+    img = (act === 'robot_stomp' && Math.sin(t * 5) > 0.3 && sp.attack) ? sp.attack : (sp.idle || sp.attack);
+    const emg = act === 'robot_emerge' ? clamp(u * 1.5, 0, 1) : 1.0;
+    offY = (1 - emg) * 190 - Math.abs(Math.sin(t * 5.2)) * 8;
+  } else {
+    // idle_shiver / talk_intense: subtle breathing + speaking pulse!
+    img = sp.idle || sp.run_1 || sp.attack;
+    const lo = clamp(lipOpen || 0, 0, 1);
+    sy = 1 + Math.sin(t * 3.0 + (pose.seed || 0)) * 0.016 + lo * 0.024;
+    sx = 1 / Math.sqrt(sy);
+    if (act === 'idle_shiver') offX = Math.sin(t * 26) * 2.0;
+  }
+
+  // Natural grounded height matching Solo Leveling heroic proportions!
+  const baseH = (rig === 'beast') ? 245 : (rig === 'robot' ? 305 : (rig === 'hologram' ? 320 : 335));
+  const dh = baseH * (img === sp.kneel ? 0.78 : 1.0) * (sc / 1.22);
+  const dw = dh * (img.width / Math.max(1, img.height));
+  const floatH = rig === 'hologram' ? (-28 + Math.sin(t * 2.8) * 14) : 0;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Ground shadow
+  const airH = Math.max(0, -(offY + floatH));
+  const shSc = clamp(1 - airH / 340, 0.35, 1.0);
+  ctx.fillStyle = `rgba(4, 10, 22, ${0.46 * shSc})`;
+  ctx.beginPath();
+  ctx.ellipse(offX * dir, 6, Math.max(46, dw * 0.34) * shSc, 13 * shSc, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sakuga speed afterimages behind moving actor!
+  if (afterimages > 0) {
+    for (let g = afterimages; g >= 1; g--) {
+      ctx.save();
+      ctx.globalAlpha = 0.28 / g;
+      ctx.translate((offX - g * 32) * dir, offY + floatH);
+      ctx.scale(dir * sx, sy);
+      ctx.rotate(rot);
+      ctx.drawImage(img, -dw * 0.5, -dh + 6, dw, dh);
+      ctx.restore();
+    }
+  }
+
+  // Main 100% AI-Painted Full-Body Sprite with Anime Rim Lighting!
+  ctx.save();
+  ctx.translate(offX * dir, offY + floatH);
+  ctx.scale(dir * sx, sy);
+  ctx.rotate(rot);
+  if (rig === 'hologram') {
+    ctx.globalAlpha = 0.90 + 0.06 * Math.sin(t * 18);
+  }
+  ctx.shadowColor = hasWarmLight ? 'rgba(255, 155, 45, 0.60)' : (rig === 'hologram' ? 'rgba(255, 180, 60, 0.65)' : 'rgba(103, 232, 249, 0.45)');
+  ctx.shadowBlur = 14;
+  ctx.drawImage(img, -dw * 0.5, -dh + 6, dw, dh);
+  ctx.shadowBlur = 0;
+
+  // Live volumetric yellow searchlight beam from R-01's cyclops lamp eye!
+  if (rig === 'robot') {
+    const eyeP = 0.85 + (lipOpen || 0) * 0.45 + 0.1 * Math.sin(t * 14);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const bm = ctx.createLinearGradient(dw * 0.10, -dh * 0.78, dw * 0.10 + 310, -dh * 0.55);
+    bm.addColorStop(0, `rgba(253, 224, 71, ${0.42 * eyeP})`);
+    bm.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = bm;
+    ctx.beginPath();
+    ctx.moveTo(dw * 0.06, -dh * 0.84);
+    ctx.lineTo(dw * 0.06 + 320, -dh * 1.10);
+    ctx.lineTo(dw * 0.06 + 320, -dh * 0.20);
+    ctx.lineTo(dw * 0.06, -dh * 0.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Kicked-up snow dust under boots/paws during high-speed motion!
+  if (snowDust && airH < 25) {
+    for (let k = 0; k < 4; k++) {
+      const kp = ((t * 4.2 + k * 0.25) % 1);
+      ctx.fillStyle = `rgba(226, 244, 255, ${(1 - kp) * 0.52})`;
+      ctx.beginPath();
+      ctx.arc((-28 - kp * 68) * dir, -4 - kp * 18, 7 + kp * 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/** PRO V17: Pixel-Locked Waist-Up Anime Bust Portrait (Blinking + Lip-Sync + Angry/Shock Cuts + Rim Light!) */
+function drawBustSprite(ctx, cfg, cx, bottomY, targetH, facing, em, t, lipOpen, blink, sp, hasWarmLight, isDimmed) {
+  const e = String(em || 'normal').toLowerCase();
+  const lo = clamp(lipOpen || 0, 0, 1);
+  let img = sp.bust_closed || sp.bust_angry || sp.idle;
+  if (e === 'angry' && sp.bust_angry) {
+    img = sp.bust_angry;
+  } else if ((e === 'shock' || e === 'pain') && sp.bust_shock) {
+    img = sp.bust_shock;
+  } else if (blink > 0.45 && lo < 0.14 && sp.bust_blink) {
+    img = sp.bust_blink;
+  } else if (lo > 0.16 && (sp.bust_open || sp.bust_angry)) {
+    img = sp.bust_open || sp.bust_angry;
+  }
+  if (!img) return;
+  const baseRef = sp.bust_closed || img;
+  const aspect = baseRef.width / Math.max(1, baseRef.height);
+  const dh = targetH;
+  const dw = dh * aspect;
+  const breathY = 1 + Math.sin(t * 2.8) * 0.012 + lo * 0.018;
+  const nodRot = Math.sin(t * 8.5) * lo * 0.016;
+
+  ctx.save();
+  ctx.translate(cx, bottomY);
+  ctx.scale((facing >= 0 ? 1 : -1) * (1 / Math.sqrt(breathY)), breathY);
+  ctx.rotate(nodRot);
+  if (isDimmed) {
+    ctx.globalAlpha = 0.56;
+    ctx.filter = 'blur(3px) brightness(0.65)';
+  } else {
+    ctx.shadowColor = hasWarmLight ? 'rgba(255, 160, 48, 0.55)' : 'rgba(103, 232, 249, 0.48)';
+    ctx.shadowBlur = 18;
+  }
+  ctx.drawImage(img, -dw * 0.5, -dh + 12, dw, dh);
+  ctx.shadowBlur = 0;
+  ctx.filter = 'none';
+  ctx.restore();
+}
+
 module.exports = {
   INK,
   clamp,
@@ -1593,6 +1834,8 @@ module.exports = {
   shadeHex,
   solveIK2,
   drawCelFlame,
+  drawFullSpriteActor,
+  drawBustSprite,
   drawHumanRig,
   drawWolfRig,
   drawRobotBoilerRig,
