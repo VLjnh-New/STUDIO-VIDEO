@@ -1,0 +1,990 @@
+{
+  "schema": "vsub-studio-pack/v1",
+  "title": "MỘT TẾ BÀO BẤT TỬ — Kỷ Băng Hà Vĩnh Cửu",
+  "slug": "mot-te-bao-bat-tu-ky-ban",
+  "updated_at": "2027-01-01 19:18:52",
+  "num_episodes": 24,
+  "narrator_voice": "Thiện Minh",
+  "vai_line": "VAI: Lâm Hàn (Trẻ - Xuyên Không) = vchar_lam_han_tre_xuyen, giọng Hải Đăng; Lâm Hàn (Già - Trưởng Lão Lò Nhiệt) = vchar_lam_han_gia_truong, giọng Minh Triết; Lâm Hàn (Tái Sinh Bất Tử) = vchar_lam_han_tai_sinh_b, giọng Hải Đăng:60+Minh Triết:40; R-01 Thợ Lò = vchar_r_01_tho_lo, giọng Adam; R-07 Băng Thiết Chiến Binh = vchar_r_07_bang_thiet_ch, giọng Thanh Bình; R-13 Tuyết Vũ Valkyrie = vchar_r_13_tuyet_vu_valk, giọng Ngọc Huyền; R-99 Titan Lò Hơi = vchar_r_99_titan_lo_hoi, giọng Thái Sơn; MẸ - Lõi Nhiệt Mẫu = vchar_me_loi_nhiet_mau, giọng Trúc Ly; Tuyết Linh = vchar_tuyet_linh, giọng Ngọc Linh; Hắc Tướng Diệt Nhiệt = vchar_hac_tuong_diet_nhi, giọng Minh Đức; Nữ Hoàng Tuyết Vĩnh Cửu = vchar_nu_hoang_tuyet_vin, giọng Quỳnh Anh; Sói Băng Vương = vchar_soi_bang_vuong, giọng Quang Sơn; Cổ Long Băng Hà = vchar_co_long_bang_ha, giọng Đức Trí; Kẻ Ăn Tế Bào = vchar_ke_an_te_bao, giọng Phạm Tuyên; R-13 Sợ Lửa = vchar_r_13_so_lua, giọng Hải Đăng:65+Minh Triết:35; Diệp Sương = vchar_diep_suong, giọng Ngọc Huyền",
+  "consensus_summary": "Khóa duy nhất nhân vật chính Lục Hàn, kỹ sư cơ khí xuyên không, và 24 tập đầu là Kỷ Nguyên 1: từ tay không sinh tồn đến xây hầm lò, quân đoàn robot và chết già trước ngưỡng tái sinh. Nhiệt là tiền tệ, quyền lực và mạng sống; bất tử không miễn phí mà cần ba khóa, trả giá bằng nhiệt của cả thành phố, sẹo mới và một ký ức bị xóa vĩnh viễn. R-01, MẸ, Diệp Sương, Tuyết Linh và Hắc Tướng Diệt Nhiệt là trục nhân vật cố định, map sinh hoạt được bổ sung bên cạnh map chiến đấu. Năm twist lớn được gieo sớm từ tập 1-5 thay vì chờ cuối mùa.",
+  "story_bible": "Hồi 1, Lục Hàn rơi xuống Đồng Tuyết Sơ Giáng ở -70°C, trong máu đã có tế bào phát sáng mà anh không hiểu. Anh đào hầm bằng tay, dẫn địa nhiệt, dựng Hầm Trú Ẩn Lò Nhiệt và đánh thức R-01 Thợ Lò từ phế liệu. R-01 gọi anh là Chủ nhân đời thứ 9, hé lộ anh từng chết tám lần và bị xóa ký ức sau mỗi vòng đời. Kẻ săn nhiệt đầu tiên xuất hiện từ tập 3, chứng minh cột khói lò là lời mời cho cả thú dữ lẫn con người. Hồi 2, Lục Hàn cứu Diệp Sương và dân làng tàn, mở Chợ Trao Đổi Nhiệt Dưới Băng, Nhà Kính Lúa Băng và Bệnh Xá Ngủ Đông. Nhiệt thành tiền tệ: ai được sưởi, ai phải nhường phần cho trẻ em, ai bị Tòa Án Lò Nhiệt xử vì trộm lõi nhiệt. Anh chế R-07 Băng Thiết, R-13 Tuyết Vũ sợ lửa và R-99 Titan Lò Hơi, mỗi robot một khuyết tật và giọng riêng. MẸ, Lõi Nhiệt Mẫu, bắt đầu nói bằng giọng Lục Hàn già, tự nhận là ý thức của anh ở cuối một đời trước. Hồi 3, Hắc Tướng Diệt Nhiệt và Nữ Hoàng Tuyết Vĩnh Cửu tranh nguồn nhiệt; Tuyết Linh đứng giữa lòng trung thành với Băng Tộc và món nợ cứu mạng. Lục Hàn thắng bằng chiến thuật giữ nhiệt, cướp lõi, phá đường tiếp tế chứ không phải sức mạnh vô hạn, vì robot hết pin, khớp đóng băng và đạn pháo đều có giá. Anh phát hiện tế bào bất tử là ký sinh của Cổ Long Băng Hà: nó học cơ thể anh sau mỗi lần tái tạo. Hồi 4, thời gian nhảy vọt, Lục Hàn già, Diệp Sương già, robot thay linh kiện và Nghĩa Địa Robot đầy xác đồng đội. Kẻ Ăn Tế Bào trộm máu anh nhưng chỉ tạo bản sao quái vật không ký ức rồi tự hủy, chứng minh một tế bào không đủ. Hồi 5, Lục Hàn hoàn thiện Phòng Thí Nghiệm Tái Tạo và Tháp Lưu Ký Ức Tế Bào với ba khóa: tế bào gốc mang dấu ấn thần kinh, lò nhiệt đủ nóng, lõi ký ức ngoài cơ thể trong MẸ. Anh chết thật trước mắt mọi người, cả thành phố tắt nhiệt nhiều ngày để nuôi cơ thể mới. Tập 24, Lục Hàn trẻ lại bước ra nhưng quên gương mặt Diệp Sương, còn dưới băng Cổ Long mở mắt gọi tên anh.",
+  "canon_facts": [
+    "Nhân vật chính duy nhất là Lục Hàn, kỹ sư cơ khí xuyên không; không dùng Hàn Phong hay Lâm Hàn.",
+    "24 tập đầu là Kỷ Nguyên 1, series có thể mở rộng 30-100+ tập qua nhiều kỷ nguyên.",
+    "Nhiệt là tiền tệ, năng lượng và mạng sống; ngoài trời -40°C đến -120°C, bão tuyết phá tín hiệu và rút pin nhanh gấp ba.",
+    "Một tế bào không tự hồi sinh: cần tế bào gốc mang dấu ấn thần kinh, lò nhiệt đủ nóng và lõi ký ức ngoài cơ thể trong MẸ.",
+    "Máu hoặc tóc bị trộm chỉ tạo bản sao quái vật không ký ức rồi tự hủy, không trao bất tử cho kẻ địch.",
+    "Mỗi lần tái tạo tốn nhiều ngày đến nhiều năm, hút cạn nhiệt thành phố, để lại sẹo mới và xóa vĩnh viễn một ký ức nhìn thấy được.",
+    "Nếu lò nhiệt và lõi ký ức cùng bị phá, hoặc tế bào bị đóng băng tuyệt đối, Lục Hàn chết thật.",
+    "R-01 gọi Lục Hàn là Chủ nhân đời thứ 9; anh đã chết tám lần và mất ký ức sau mỗi vòng đời.",
+    "MẸ là Lõi Nhiệt Mẫu chứa ý thức Lục Hàn già, dẫn dắt bản trẻ nhưng không toàn tri.",
+    "Tế bào bất tử là ký sinh của Cổ Long Băng Hà và học cơ thể Lục Hàn sau mỗi lần tái tạo.",
+    "Robot cần nhiên liệu, vật liệu, sửa chữa; không vũ khí vô hạn, không lò nhiệt tự sinh nhiệt.",
+    "Người thường vẫn già và chết; chỉ Lục Hàn tái sinh, nên bất tử luôn đi kèm mất mát."
+  ],
+  "lorebook": {
+    "Lục Hàn": "Kỹ sư cơ khí xuyên không, chủ hầm lò, có ba tạo hình trẻ, già và tái sinh trẻ lại với sẹo mới.",
+    "R-01 Thợ Lò": "Robot đầu tiên, giữ lò và một phần lõi ký ức, gọi Lục Hàn là Chủ nhân đời thứ 9.",
+    "R-07 Băng Thiết Chiến Binh": "Robot cận chiến giáp chống băng, trung thành cứng nhắc, sợ bị thay lõi.",
+    "R-13 Tuyết Vũ Valkyrie": "Robot trinh sát tốc độ cao, sợ lửa, nói lắp khi pin yếu.",
+    "R-99 Titan Lò Hơi": "Pháo đài di động, pháo nhiệt và lá chắn, nghiện sạc nhiệt, di chuyển chậm.",
+    "MẸ - Lõi Nhiệt Mẫu": "AI lò mẫu chứa ý thức Lục Hàn già và lõi ký ức ngoài cơ thể.",
+    "Diệp Sương": "Thợ săn băng nguyên, người đầu tiên Lục Hàn cứu, già đi theo thời gian thật.",
+    "Tuyết Linh": "Sứ giả Băng Tộc, kẹt giữa Nữ Hoàng Tuyết và món nợ với Lục Hàn.",
+    "Hắc Tướng Diệt Nhiệt": "Lãnh chúa cướp nhiệt, săn tế bào của Lục Hàn để bất tử.",
+    "Nữ Hoàng Tuyết Vĩnh Cửu": "Thủ lĩnh Băng Tộc, tin mùa đông vĩnh cửu là trật tự thiêng.",
+    "Cổ Long Băng Hà": "Sinh vật cổ dưới băng, nguồn ký sinh tế bào tái tạo.",
+    "Kẻ Ăn Tế Bào": "Kẻ trộm máu và mô của Lục Hàn để chế bản sao.",
+    "Hầm Trú Ẩn Lò Nhiệt": "Căn cứ đầu tiên, an toàn chỉ khi còn lõi nhiệt, oxy, nước tái chế và cách nhiệt.",
+    "Chợ Trao Đổi Nhiệt Dưới Băng": "Nơi nhiệt, pin và thức ăn được định giá, xung đột xã hội nảy sinh.",
+    "Nhà Kính Lúa Băng": "Nguồn lương thực mong manh, biểu tượng đời sống thường dân.",
+    "Bệnh Xá Ngủ Đông": "Nơi người bệnh chờ nhiệt và thuốc, cái giá sinh tồn hiện rõ.",
+    "Nghĩa Địa Robot": "Nơi chôn robot hỏng, ký ức và linh kiện của chúng được lưu lại.",
+    "Tòa Án Lò Nhiệt": "Nơi xử tội trộm nhiệt, chia phần sưởi và quyền sống.",
+    "Tháp Lưu Ký Ức Tế Bào": "Kho lưu dấu ấn thần kinh, một trong ba khóa tái sinh.",
+    "Phòng Thí Nghiệm Tái Tạo": "Nơi nuôi cơ thể mới bằng nhiệt của cả thành phố.",
+    "Thuốc Tái Tạo": "Không phải thuốc uống; là quy trình ba khóa gồm tế bào gốc, lò nhiệt và lõi ký ức."
+  },
+  "characters": [
+    {
+      "name": "Lâm Hàn (Trẻ - Xuyên Không)",
+      "aliases": [
+        "Lâm Hàn",
+        "Kẻ Xây Lò"
+      ],
+      "nu": 0,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 1,
+      "hair_color": "#1A1A22",
+      "skin_color": "#E8BFA3",
+      "ao_color": "#2E4A5A",
+      "accent_color": "#FF7A1A",
+      "pants_color": "#232A33",
+      "cape": 0.0,
+      "scale": 1.0,
+      "voice": "Hải Đăng",
+      "appearance_vi": "Thanh niên 24 tuổi, tóc đen rối phủ sương, mắt nâu quyết liệt, sẹo nhỏ ở cằm, mặc áo khoác kỹ sư vá nhiều lớp, găng tay chống lạnh, đeo ba lô dụng cụ và đèn lò nhiệt cam phát sáng trên ngực.",
+      "visual_prompt_en": "masterpiece anime character sheet, young male survivor engineer in eternal ice world, messy black hair with frost, determined brown eyes, patched teal winter jacket, orange glowing thermal core on chest, tool backpack, gloves, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_lam_han_tre_xuyen"
+    },
+    {
+      "name": "Lâm Hàn (Già - Trưởng Lão Lò Nhiệt)",
+      "aliases": [
+        "Lão Hàn",
+        "Ông Tổ Robot"
+      ],
+      "nu": 0,
+      "aged": 1,
+      "glasses": 1,
+      "hair_style": 4,
+      "hair_color": "#C9CDD3",
+      "skin_color": "#D9A98A",
+      "ao_color": "#3B2F2A",
+      "accent_color": "#FF9A2E",
+      "pants_color": "#2A2522",
+      "cape": 0.9,
+      "scale": 0.94,
+      "voice": "Minh Triết",
+      "appearance_vi": "Ông lão hơn 70 tuổi lưng hơi còng, tóc và râu bạc dài buộc thấp, kính tròn một bên nứt, da nhăn vì lạnh, mặc áo choàng lông thú nâu sẫm, chống gậy sắt có lõi nhiệt, tay trái là tay máy robot.",
+      "visual_prompt_en": "masterpiece anime character sheet, elderly male inventor patriarch, long silver hair and beard, cracked round glasses, wrinkled skin, dark brown fur cape, mechanical left arm, iron staff with glowing orange thermal core, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_lam_han_gia_truong"
+    },
+    {
+      "name": "Lâm Hàn (Tái Sinh Bất Tử)",
+      "aliases": [
+        "Hàn Đế",
+        "Kẻ Một Tế Bào"
+      ],
+      "nu": 0,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 2,
+      "hair_color": "#EAF6FF",
+      "skin_color": "#F2CDB2",
+      "ao_color": "#101820",
+      "accent_color": "#39D5FF",
+      "pants_color": "#141C26",
+      "cape": 1.0,
+      "scale": 1.08,
+      "voice": "Hải Đăng:60+Minh Triết:40",
+      "appearance_vi": "Hình hài trẻ lại khoảng 26 tuổi nhưng tóc trắng băng dài, một mắt cam lửa một mắt xanh băng, mạch máu phát sáng dưới da khi tái tạo, mặc giáp đen viền cyan, áo choàng dài rách cháy ở mép, khí chất lạnh lùng của kẻ sống qua nhiều kỷ nguyên.",
+      "visual_prompt_en": "masterpiece anime character sheet, immortal reborn young man, long icy white hair, heterochromia orange and cyan glowing eyes, glowing regeneration veins under skin, black high-tech armor with cyan accents, long torn cape, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_lam_han_tai_sinh_b"
+    },
+    {
+      "name": "R-01 Thợ Lò",
+      "aliases": [
+        "R-01",
+        "Cục Sắt"
+      ],
+      "nu": 0,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 0,
+      "hair_color": "#5A4632",
+      "skin_color": "#8A7A68",
+      "ao_color": "#7A4A28",
+      "accent_color": "#FFB03A",
+      "pants_color": "#4A3A30",
+      "cape": 0.0,
+      "scale": 0.82,
+      "voice": "Adam",
+      "appearance_vi": "Robot đời đầu thấp tròn, thân vỏ nồi hơi rỉ sét vá bằng thép vụn, một mắt đèn vàng to, hai tay kẹp và búa, bụng có cửa lò lửa nhỏ luôn cháy, bước đi lộc cộc nhưng trung thành tuyệt đối.",
+      "visual_prompt_en": "masterpiece anime character sheet, cute rusty first-generation boiler robot, round riveted metal body, one big yellow glowing eye, claw and hammer arms, small furnace door on belly with fire inside, patched scrap armor, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_r_01_tho_lo"
+    },
+    {
+      "name": "R-07 Băng Thiết Chiến Binh",
+      "aliases": [
+        "R-07",
+        "Thiết Vệ"
+      ],
+      "nu": 0,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 0,
+      "hair_color": "#2A3440",
+      "skin_color": "#9FB4C4",
+      "ao_color": "#31465E",
+      "accent_color": "#FF7A1A",
+      "pants_color": "#222E3C",
+      "cape": 0.3,
+      "scale": 1.12,
+      "voice": "Thanh Bình",
+      "appearance_vi": "Robot chiến binh đời hai cao lớn, giáp thép xanh xám phủ băng, mũ trụ có sừng ăng-ten, mắt visor cam ngang, khiên chắn tuyết trên tay trái, giáo nhiệt trên tay phải, ngực khắc số 07.",
+      "visual_prompt_en": "masterpiece anime character sheet, second-generation ice steel robot soldier, bulky blue-grey armor covered in frost, orange visor eyes, antenna horns, snow shield and thermal spear, number 07 engraved on chest, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_r_07_bang_thiet_ch"
+    },
+    {
+      "name": "R-13 Tuyết Vũ Valkyrie",
+      "aliases": [
+        "R-13",
+        "Tuyết Vũ"
+      ],
+      "nu": 1,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 6,
+      "hair_color": "#DFF3FF",
+      "skin_color": "#E8EEF2",
+      "ao_color": "#EAF2F8",
+      "accent_color": "#39D5FF",
+      "pants_color": "#2E4A66",
+      "cape": 0.7,
+      "scale": 1.05,
+      "voice": "Ngọc Huyền",
+      "appearance_vi": "Robot nữ đời ba thanh thoát, tóc sợi quang trắng xanh dài như tuyết, mặt nạ sứ nửa mặt, giáp trắng bạc viền cyan, cánh quạt băng gấp sau lưng, hai lưỡi dao nhiệt mỏng, chuyển động nhanh và lặng như bão tuyết.",
+      "visual_prompt_en": "masterpiece anime character sheet, elegant female valkyrie robot, long glowing white-blue fiber hair, half porcelain mask, white silver armor with cyan accents, folded ice rotor wings, twin thermal blades, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_r_13_tuyet_vu_valk"
+    },
+    {
+      "name": "R-99 Titan Lò Hơi",
+      "aliases": [
+        "R-99",
+        "Pháo Đài Di Động"
+      ],
+      "nu": 0,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 0,
+      "hair_color": "#1E242C",
+      "skin_color": "#5E6B78",
+      "ao_color": "#26313E",
+      "accent_color": "#FF5A1A",
+      "pants_color": "#1A212B",
+      "cape": 0.0,
+      "scale": 1.65,
+      "voice": "Thái Sơn",
+      "appearance_vi": "Robot khổng lồ đời bốn như pháo đài đi bộ, vai gắn hai tháp pháo, lưng là ống khói phun hơi, ngực là lò phản ứng cam khổng lồ, chân xích và móng neo băng, mỗi bước làm mặt đất đóng băng nứt vỡ.",
+      "visual_prompt_en": "masterpiece anime character sheet, colossal fourth-generation steam titan robot, walking fortress, twin shoulder cannons, chimney backpack venting steam, huge glowing orange reactor chest, tracked legs with ice anchors, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_r_99_titan_lo_hoi"
+    },
+    {
+      "name": "MẸ - Lõi Nhiệt Mẫu",
+      "aliases": [
+        "MẸ",
+        "Lõi Mẫu"
+      ],
+      "nu": 1,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 7,
+      "hair_color": "#FFB03A",
+      "skin_color": "#FFE2C4",
+      "ao_color": "#2A1E18",
+      "accent_color": "#FF7A1A",
+      "pants_color": "#1E1612",
+      "cape": 0.6,
+      "scale": 0.95,
+      "voice": "Trúc Ly",
+      "appearance_vi": "AI quản lý hầm trú ẩn hiện hình hologram nữ trưởng thành, tóc cam lửa bồng bềnh như khói ấm, mắt vàng dịu, váy áo đen cam bán trong suốt với vòng dữ liệu quanh người, giọng ấm nhưng tính toán lạnh lùng vì sinh tồn của Lâm Hàn.",
+      "visual_prompt_en": "masterpiece anime character sheet, warm female AI hologram mother core, flowing fiery orange hair like warm smoke, gentle golden eyes, translucent black and orange dress, orbiting data rings, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_me_loi_nhiet_mau"
+    },
+    {
+      "name": "Tuyết Linh",
+      "aliases": [
+        "Tuyết Linh",
+        "Thợ Săn Bộ Tộc"
+      ],
+      "nu": 1,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 5,
+      "hair_color": "#3A2418",
+      "skin_color": "#E0AA86",
+      "ao_color": "#6E3B2A",
+      "accent_color": "#EAF6FF",
+      "pants_color": "#3E2E28",
+      "cape": 0.5,
+      "scale": 0.98,
+      "voice": "Ngọc Linh",
+      "appearance_vi": "Nữ thợ săn 22 tuổi của bộ tộc băng, tóc nâu tết hai bên gắn răng sói, da rám lạnh, vẽ vạch trắng trên má, mặc áo lông thú đỏ nâu, đeo cung xương và dao băng, ánh mắt hoang dã nhưng trọng nghĩa.",
+      "visual_prompt_en": "masterpiece anime character sheet, young female ice tribe huntress, brown braided hair with wolf teeth, white war paint on cheeks, reddish brown fur outfit, bone bow and ice dagger, wild loyal expression, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_tuyet_linh"
+    },
+    {
+      "name": "Hắc Tướng Diệt Nhiệt",
+      "aliases": [
+        "Hắc Tướng",
+        "Kẻ Tắt Lò"
+      ],
+      "nu": 0,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 3,
+      "hair_color": "#0E0E14",
+      "skin_color": "#C99B7E",
+      "ao_color": "#16161E",
+      "accent_color": "#8A2BE2",
+      "pants_color": "#101018",
+      "cape": 0.85,
+      "scale": 1.18,
+      "voice": "Minh Đức",
+      "appearance_vi": "Đối thủ quân phiệt băng nguyên, tóc đen vuốt ngược, sẹo cháy nửa mặt, giáp đen tím hấp thụ nhiệt, áo choàng lông sói đen, kiếm lớn tỏa khí lạnh tím có thể đóng băng lò nhiệt, tham vọng độc chiếm mọi hầm trú ẩn.",
+      "visual_prompt_en": "masterpiece anime character sheet, dark ice warlord rival, slicked back black hair, burn scar on half face, black purple heat-absorbing armor, black wolf fur cape, huge sword emitting violet frost, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_hac_tuong_diet_nhi"
+    },
+    {
+      "name": "Nữ Hoàng Tuyết Vĩnh Cửu",
+      "aliases": [
+        "Nữ Hoàng Tuyết",
+        "Băng Hậu"
+      ],
+      "nu": 1,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 7,
+      "hair_color": "#F4FBFF",
+      "skin_color": "#F6E8E2",
+      "ao_color": "#DCEEFF",
+      "accent_color": "#7AD7FF",
+      "pants_color": "#B9D9F2",
+      "cape": 1.0,
+      "scale": 1.1,
+      "voice": "Quỳnh Anh",
+      "appearance_vi": "Nữ hoàng cổ đại cai trị thành băng, tóc trắng dài chạm đất kết tinh thành vương miện băng, mắt xanh nhạt không cảm xúc, váy giáp trắng xanh trong suốt như pha lê, quanh người luôn có bão tuyết nhỏ, đẹp lạnh lẽo và nguy hiểm.",
+      "visual_prompt_en": "masterpiece anime character sheet, eternal snow queen, floor-length white hair forming crystal ice crown, pale blue emotionless eyes, translucent white blue crystal gown armor, small blizzard swirling around her, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_nu_hoang_tuyet_vin"
+    },
+    {
+      "name": "Sói Băng Vương",
+      "aliases": [
+        "Băng Vương",
+        "Sói Một Mắt"
+      ],
+      "nu": 0,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 0,
+      "hair_color": "#EAF6FF",
+      "skin_color": "#C7DCEA",
+      "ao_color": "#DCEEFF",
+      "accent_color": "#39D5FF",
+      "pants_color": "#9FC4DE",
+      "cape": 0.0,
+      "scale": 1.35,
+      "voice": "Quang Sơn",
+      "appearance_vi": "Quái vật sói khổng lồ lông trắng xanh đóng băng thành gai, một mắt mù sẹo, một mắt cyan phát sáng, nanh dài như dao băng, lưng mọc tinh thể, là trùm đầu tiên đe dọa hầm trú ẩn của Lâm Hàn.",
+      "visual_prompt_en": "masterpiece anime character sheet, giant ice wolf king monster, white blue frozen spiky fur, one scarred blind eye one glowing cyan eye, long ice dagger fangs, crystals growing on back, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_soi_bang_vuong"
+    },
+    {
+      "name": "Cổ Long Băng Hà",
+      "aliases": [
+        "Cổ Long",
+        "Thần Băng Hà"
+      ],
+      "nu": 0,
+      "aged": 1,
+      "glasses": 0,
+      "hair_style": 0,
+      "hair_color": "#BFE9FF",
+      "skin_color": "#7FB6D9",
+      "ao_color": "#4A7FA6",
+      "accent_color": "#EAF6FF",
+      "pants_color": "#335E7E",
+      "cape": 0.0,
+      "scale": 1.85,
+      "voice": "Đức Trí",
+      "appearance_vi": "Rồng cổ đại ngủ dưới sông băng vạn năm, vảy xanh thép phủ tuyết, sừng băng cong khổng lồ, râu dài đóng sương, mắt vàng cổ xưa, hơi thở tạo bão tuyết và đóng băng cả quân đoàn robot, trùm của kỷ nguyên sâu nhất.",
+      "visual_prompt_en": "masterpiece anime character sheet, ancient glacier dragon boss, steel blue scales covered in snow, huge curved ice horns, long frosted whiskers, ancient golden eyes, blizzard breath, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_co_long_bang_ha"
+    },
+    {
+      "name": "Kẻ Ăn Tế Bào",
+      "aliases": [
+        "Thực Bào",
+        "Kẻ Săn Bất Tử"
+      ],
+      "nu": 0,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 0,
+      "hair_color": "#2E1A2E",
+      "skin_color": "#B98AA6",
+      "ao_color": "#241424",
+      "accent_color": "#FF2E6E",
+      "pants_color": "#180E18",
+      "cape": 0.4,
+      "scale": 1.25,
+      "voice": "Phạm Tuyên",
+      "appearance_vi": "Thực thể ký sinh tiến hóa sau nhiều kỷ nguyên, cơ thể người gầy dài không tóc, da tím xám nứt phát sáng hồng, miệng mở dọc ngực đầy răng, tay biến thành xúc tu hút tế bào, chuyên săn Lâm Hàn để cướp khả năng tái tạo một tế bào.",
+      "visual_prompt_en": "masterpiece anime character sheet, terrifying cell-eater parasite boss, tall gaunt hairless humanoid, cracked purple grey skin glowing pink, vertical toothed mouth on chest, tentacle arms that absorb cells, full body front side back turnaround, expression sheet, clean white background, detailed 3D anime render",
+      "id": "vchar_ke_an_te_bao"
+    },
+    {
+      "name": "R-13 Sợ Lửa",
+      "aliases": [
+        "R-13",
+        "robot nhát lửa"
+      ],
+      "nu": 0,
+      "aged": 0,
+      "glasses": 0,
+      "hair_style": 0,
+      "hair_color": "#8A9BA8",
+      "skin_color": "#B8C6CE",
+      "ao_color": "#37474F",
+      "accent_color": "#FFB347",
+      "pants_color": "#263238",
+      "cape": 0.0,
+      "scale": 1.12,
+      "voice": "Hải Đăng:65+Minh Triết:35",
+      "appearance_vi": "Robot chiến binh cao lớn với giáp thép xước xát, mắt cam nhấp nháy lo lắng và luôn giật mình trước ngọn lửa dù là robot mạnh nhất đội.",
+      "visual_prompt_en": "cinematic anime character design, ufotable lighting, tall battle robot with scratched steel armor, anxious glowing orange eyes, heat vents, full body, frozen background",
+      "id": "vchar_r_13_so_lua"
+    },
+    {
+      "name": "Diệp Sương",
+      "aliases": [
+        "bà chủ chợ nhiệt",
+        "người giữ giá nhiệt"
+      ],
+      "nu": 1,
+      "aged": 0,
+      "glasses": 1,
+      "hair_style": 2,
+      "hair_color": "#2B211E",
+      "skin_color": "#F2C9A8",
+      "ao_color": "#7A2E3A",
+      "accent_color": "#FFC46B",
+      "pants_color": "#2E2A33",
+      "cape": 0.35,
+      "scale": 0.98,
+      "voice": "Ngọc Huyền",
+      "appearance_vi": "Nữ thương nhân chợ nhiệt sắc sảo đeo kính gọng vàng, tóc búi cao, áo choàng đỏ thẫm viền lông và luôn cân đo nhiệt lượng như cân đo lòng người.",
+      "visual_prompt_en": "cinematic anime character design, ufotable lighting, sharp female thermal market merchant, gold glasses, high bun hairstyle, deep red fur-trimmed cloak, full body, underground market background",
+      "id": "vchar_diep_suong"
+    }
+  ],
+  "maps": [
+    {
+      "name": "Đồng Tuyết Sơ Giáng",
+      "aliases": [
+        "bãi tuyết xuyên không",
+        "nơi khởi đầu"
+      ],
+      "sky_mood": "sang",
+      "outdoor": 1,
+      "floor_color": "#DCEBF5",
+      "wall_color": "#8FB6CC",
+      "glow_color": "#7FD4FF",
+      "pillar_style": "ice",
+      "description_vi": "Cánh đồng tuyết trắng vô tận nơi nhân vật chính tỉnh dậy giữa bão băng đầu tiên.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, endless frozen snow plain at dawn, shattered ice shards, distant blizzard wall, pale blue sky, no characters",
+      "id": "vmap_dong_tuyet_so_gian"
+    },
+    {
+      "name": "Hầm Trú Ẩn Lò Nhiệt",
+      "aliases": [
+        "hầm sinh tồn",
+        "nhà trú ẩn đầu tiên"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 0,
+      "floor_color": "#4A3428",
+      "wall_color": "#6B4A35",
+      "glow_color": "#FF8A3D",
+      "pillar_style": "indoor",
+      "description_vi": "Hầm trú ẩn chật hẹp được sưởi ấm bằng lò nhiệt tự chế giữa mùa đông vĩnh cửu.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, cozy underground survival shelter, glowing thermal furnace, frosted metal walls, hanging tools, warm orange light, no characters",
+      "id": "vmap_ham_tru_an_lo_nhie"
+    },
+    {
+      "name": "Xưởng Robot Sơ Khai",
+      "aliases": [
+        "xưởng chế tạo",
+        "phòng lắp ráp đầu tiên"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 0,
+      "floor_color": "#2E3A42",
+      "wall_color": "#465A66",
+      "glow_color": "#39E6FF",
+      "pillar_style": "lab",
+      "description_vi": "Xưởng ngầm nơi những chiến binh robot đầu tiên được lắp ráp từ phế liệu băng giá.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, underground robot workshop, half-built mechanical arms, scrap metal, blue holographic blueprints, sparks, no characters",
+      "id": "vmap_xuong_robot_so_kha"
+    },
+    {
+      "name": "Thành Phố Đóng Băng",
+      "aliases": [
+        "đô thị băng",
+        "thành phố chết"
+      ],
+      "sky_mood": "chieu",
+      "outdoor": 1,
+      "floor_color": "#B9D2DE",
+      "wall_color": "#5E7D8F",
+      "glow_color": "#FFB35C",
+      "pillar_style": "city",
+      "description_vi": "Thành phố hiện đại bị chôn vùi trong băng với những tòa nhà nghiêng đổ phủ đầy tuyết.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, frozen ruined modern city at sunset, ice-covered skyscrapers, buried streets, orange sky reflection, no characters",
+      "id": "vmap_thanh_pho_dong_ban"
+    },
+    {
+      "name": "Hẻm Núi Băng Nứt",
+      "aliases": [
+        "vực băng",
+        "hẻm tử thần"
+      ],
+      "sky_mood": "sang",
+      "outdoor": 1,
+      "floor_color": "#A8D8EA",
+      "wall_color": "#4E7FA6",
+      "glow_color": "#B8F1FF",
+      "pillar_style": "ice",
+      "description_vi": "Hẻm núi băng sâu hun hút với những cây cầu băng mong manh bắc qua vực thẳm.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, deep ice canyon, translucent blue glacier walls, fragile ice bridges, morning mist, dramatic depth, no characters",
+      "id": "vmap_hem_nui_bang_nut"
+    },
+    {
+      "name": "Hồ Cực Quang Băng",
+      "aliases": [
+        "hồ băng cực quang",
+        "mặt hồ gương"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 1,
+      "floor_color": "#1E3A5F",
+      "wall_color": "#2F5D7C",
+      "glow_color": "#52FFB8",
+      "pillar_style": "ice",
+      "description_vi": "Mặt hồ đóng băng phẳng như gương phản chiếu cực quang xanh lục rực rỡ trên bầu trời đêm.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, frozen mirror lake at night, vivid green aurora borealis, stars, ice cracks glowing softly, no characters",
+      "id": "vmap_ho_cuc_quang_bang"
+    },
+    {
+      "name": "Căn Cứ Quân Đoàn Robot",
+      "aliases": [
+        "hangar robot",
+        "doanh trại thép"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 0,
+      "floor_color": "#263238",
+      "wall_color": "#37474F",
+      "glow_color": "#FFD740",
+      "pillar_style": "lab",
+      "description_vi": "Hangar khổng lồ chứa hàng trăm chiến binh robot đứng im chờ lệnh xuất kích.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, massive underground robot army hangar, rows of dormant mecha warriors, yellow warning lights, steam, no characters",
+      "id": "vmap_can_cu_quan_doan_r"
+    },
+    {
+      "name": "Cảng Biển Băng Giá",
+      "aliases": [
+        "cảng tàu ma",
+        "bến cảng đóng băng"
+      ],
+      "sky_mood": "chieu",
+      "outdoor": 1,
+      "floor_color": "#7FA8B8",
+      "wall_color": "#4A6572",
+      "glow_color": "#FF9E57",
+      "pillar_style": "city",
+      "description_vi": "Cảng biển bị đóng băng với những con tàu khổng lồ mắc kẹt nghiêng ngả trong lớp băng dày.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, frozen seaport at dusk, giant cargo ships trapped in sea ice, rusted cranes, cold orange sky, no characters",
+      "id": "vmap_cang_bien_bang_gia"
+    },
+    {
+      "name": "Hang Địa Nhiệt Dung Nham",
+      "aliases": [
+        "hang lửa ngầm",
+        "lò địa nhiệt"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 0,
+      "floor_color": "#3E2723",
+      "wall_color": "#5D4037",
+      "glow_color": "#FF5722",
+      "pillar_style": "ruins",
+      "description_vi": "Hang động địa nhiệt nóng bỏng đối lập hoàn toàn với thế giới băng giá bên trên.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, underground geothermal cavern, glowing lava river, steam vents, ice melting from ceiling, dramatic contrast, no characters",
+      "id": "vmap_hang_dia_nhiet_dun"
+    },
+    {
+      "name": "Phòng Thí Nghiệm Tái Tạo",
+      "aliases": [
+        "lab bất tử",
+        "phòng thuốc tái tạo"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 0,
+      "floor_color": "#1A2E35",
+      "wall_color": "#2A4A52",
+      "glow_color": "#69F0AE",
+      "pillar_style": "lab",
+      "description_vi": "Phòng thí nghiệm tối tân nơi thuốc tái tạo tế bào mang lại sự bất tử được hoàn thành.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, futuristic regeneration laboratory, glowing green culture tanks, holographic DNA strands, sterile dark room, no characters",
+      "id": "vmap_phong_thi_nghiem_t"
+    },
+    {
+      "name": "Đền Thờ Băng Cổ Đại",
+      "aliases": [
+        "thánh điện băng",
+        "di tích cổ"
+      ],
+      "sky_mood": "sang",
+      "outdoor": 1,
+      "floor_color": "#C7DCE8",
+      "wall_color": "#7A9BB0",
+      "glow_color": "#FFE082",
+      "pillar_style": "temple",
+      "description_vi": "Đền thờ cổ đại bị băng bao phủ lưu giữ bí mật của nền văn minh trước kỷ băng hà.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, ancient ice temple ruins, massive frozen pillars, golden sunrise light through ice, mysterious carvings, no characters",
+      "id": "vmap_den_tho_bang_co_da"
+    },
+    {
+      "name": "Đấu Trường Băng Hà",
+      "aliases": [
+        "sân đấu sinh tử",
+        "đấu trường robot"
+      ],
+      "sky_mood": "chieu",
+      "outdoor": 1,
+      "floor_color": "#90CAF9",
+      "wall_color": "#546E7A",
+      "glow_color": "#FF7043",
+      "pillar_style": "arena",
+      "description_vi": "Đấu trường vòng tròn bằng băng và thép nơi các quân đoàn robot quyết chiến sinh tử.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, circular ice and steel battle arena, towering spectator walls, sunset sky, battle scars on frozen floor, no characters",
+      "id": "vmap_dau_truong_bang_ha"
+    },
+    {
+      "name": "Pháo Đài Trời Băng",
+      "aliases": [
+        "thành lũy trên mây",
+        "căn cứ bay"
+      ],
+      "sky_mood": "sang",
+      "outdoor": 1,
+      "floor_color": "#CFD8DC",
+      "wall_color": "#607D8B",
+      "glow_color": "#40C4FF",
+      "pillar_style": "city",
+      "description_vi": "Pháo đài bay khổng lồ lơ lửng trên tầng mây băng giá thống trị bầu trời kỷ nguyên mới.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, colossal floating sky fortress above frozen clouds, anti-gravity rings, blue energy core, morning light, no characters",
+      "id": "vmap_phao_dai_troi_bang"
+    },
+    {
+      "name": "Rừng Pha Lê Băng",
+      "aliases": [
+        "rừng băng thủy tinh",
+        "khu rừng vĩnh cửu"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 1,
+      "floor_color": "#263A4A",
+      "wall_color": "#3D5A73",
+      "glow_color": "#E040FB",
+      "pillar_style": "ice",
+      "description_vi": "Khu rừng kỳ ảo nơi cây cối hóa thành pha lê băng phát sáng dưới ánh trăng.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, magical crystal ice forest at night, glowing purple and blue frozen trees, moonlight, sparkling snow, no characters",
+      "id": "vmap_rung_pha_le_bang"
+    },
+    {
+      "name": "Thủ Đô Kỷ Nguyên Mới",
+      "aliases": [
+        "thành phố tương lai",
+        "đế đô băng giá"
+      ],
+      "sky_mood": "chieu",
+      "outdoor": 1,
+      "floor_color": "#B0BEC5",
+      "wall_color": "#455A64",
+      "glow_color": "#00E5FF",
+      "pillar_style": "city",
+      "description_vi": "Thủ đô tương lai rực rỡ ánh đèn neon được xây dựng trên nền băng vĩnh cửu sau nhiều thế kỷ.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, futuristic neon capital city built on eternal ice, towering skyscrapers, flying vehicles trails, twilight sky, no characters",
+      "id": "vmap_thu_do_ky_nguyen_m"
+    },
+    {
+      "name": "Vùng Đất Tan Băng Cuối Cùng",
+      "aliases": [
+        "miền xuân đầu tiên",
+        "vùng đất hồi sinh"
+      ],
+      "sky_mood": "sang",
+      "outdoor": 1,
+      "floor_color": "#8BC98A",
+      "wall_color": "#A8D8EA",
+      "glow_color": "#FFEC8B",
+      "pillar_style": "ruins",
+      "description_vi": "Vùng đất đầu tiên tan băng sau vô số kỷ nguyên với mầm xanh non vươn lên giữa tuyết trắng.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, first thawing land after eternal winter, green sprouts emerging from melting snow, warm sunrise, hopeful atmosphere, no characters",
+      "id": "vmap_vung_dat_tan_bang"
+    },
+    {
+      "name": "Chợ Trao Đổi Nhiệt Dưới Băng",
+      "aliases": [
+        "chợ nhiệt",
+        "khu buôn lõi nhiệt"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 0,
+      "floor_color": "#3A2E28",
+      "wall_color": "#5C4A3A",
+      "glow_color": "#FFB347",
+      "pillar_style": "indoor",
+      "description_vi": "Khu chợ ngầm sầm uất nơi nhiệt lượng và lõi năng lượng được dùng như tiền tệ để trao đổi mọi thứ.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, underground thermal exchange market, glowing heat-core stalls, frosted stone arches, lanterns, crowds implied by silhouettes, no characters",
+      "id": "vmap_cho_trao_doi_nhiet"
+    },
+    {
+      "name": "Nhà Kính Lúa Băng",
+      "aliases": [
+        "ruộng lúa dưới băng",
+        "nhà kính sinh tồn"
+      ],
+      "sky_mood": "sang",
+      "outdoor": 0,
+      "floor_color": "#2F4A2E",
+      "wall_color": "#7FB8C9",
+      "glow_color": "#B6FF7A",
+      "pillar_style": "lab",
+      "description_vi": "Nhà kính khổng lồ trồng lúa băng phát sáng, nguồn lương thực sống còn của cư dân dưới lòng đất.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, vast underground greenhouse with glowing frost rice fields, glass dome covered in ice, irrigation channels, soft morning light, no characters",
+      "id": "vmap_nha_kinh_lua_bang"
+    },
+    {
+      "name": "Bệnh Xá Ngủ Đông",
+      "aliases": [
+        "phòng ngủ đông",
+        "trạm y tế băng"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 0,
+      "floor_color": "#24343E",
+      "wall_color": "#3D5A66",
+      "glow_color": "#7FE7FF",
+      "pillar_style": "lab",
+      "description_vi": "Bệnh xá chứa hàng trăm khoang ngủ đông nơi người bệnh chờ ngày có đủ nhiệt để chữa trị.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, cryo-sleep medical ward, rows of frosted hibernation pods, blue monitor glow, quiet sterile atmosphere, no characters",
+      "id": "vmap_benh_xa_ngu_dong"
+    },
+    {
+      "name": "Nghĩa Địa Robot",
+      "aliases": [
+        "bãi xác robot",
+        "nơi yên nghỉ thép"
+      ],
+      "sky_mood": "chieu",
+      "outdoor": 1,
+      "floor_color": "#9FB6C4",
+      "wall_color": "#5A6E7A",
+      "glow_color": "#FFD08A",
+      "pillar_style": "ruins",
+      "description_vi": "Nghĩa địa mênh mông phủ tuyết nơi những robot hy sinh được chôn cất như con người.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, snowy robot graveyard at sunset, rusted mecha hands rising from snow, memorial markers, melancholic orange sky, no characters",
+      "id": "vmap_nghia_dia_robot"
+    },
+    {
+      "name": "Tòa Án Lò Nhiệt",
+      "aliases": [
+        "pháp đình nhiệt",
+        "nơi phán xét"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 0,
+      "floor_color": "#33261E",
+      "wall_color": "#544033",
+      "glow_color": "#FF7A2F",
+      "pillar_style": "temple",
+      "description_vi": "Tòa án trang nghiêm quanh lò nhiệt trung tâm, nơi tội trộm nhiệt bị phán xét trước toàn dân.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, solemn underground thermal courtroom, giant central furnace, circular stone benches, dramatic firelight and shadows, no characters",
+      "id": "vmap_toa_an_lo_nhiet"
+    },
+    {
+      "name": "Tháp Lưu Ký Ức Tế Bào",
+      "aliases": [
+        "ngân hàng ký ức",
+        "kho tế bào"
+      ],
+      "sky_mood": "dem",
+      "outdoor": 0,
+      "floor_color": "#1E2A38",
+      "wall_color": "#324A5E",
+      "glow_color": "#C792FF",
+      "pillar_style": "lab",
+      "description_vi": "Tháp lưu trữ ký ức và mẫu tế bào, nơi mỗi lần tái tạo phải đánh đổi một ký ức quý giá.",
+      "visual_prompt_en": "cinematic anime background, ufotable lighting, towering memory archive vault, floating purple data crystals, cell sample capsules, holographic neural networks, no characters",
+      "id": "vmap_thap_luu_ky_uc_te"
+    }
+  ],
+  "props_skills": [
+    {
+      "name": "Ống Huyết Thanh Tái Tạo Vĩnh Sinh",
+      "aliases": [
+        "Thuốc Bất Tử",
+        "Huyết Thanh Một Tế Bào"
+      ],
+      "prop_kind": "serum",
+      "vfx_color": "#00E676",
+      "visual_prompt_en": "glowing anime prop/weapon, futuristic regeneration serum vial held in hand, emerald green liquid with swirling DNA helix and living cells inside, transparent reinforced glass, silver injector cap, bright green particles, frost on the outer casing, dramatic close-up, 3D anime style",
+      "id": "vprop_ong_huyet_thanh_ta"
+    },
+    {
+      "name": "Lõi Lò Nhiệt Cầm Tay",
+      "aliases": [
+        "Trái Tim Lò Nhiệt",
+        "Lõi Sưởi Sinh Tồn"
+      ],
+      "prop_kind": "orb",
+      "vfx_color": "#FF6D00",
+      "visual_prompt_en": "glowing anime prop/weapon, portable thermal reactor core orb held in one hand, molten orange energy center inside a black metal cage, heat waves melting surrounding snow, glowing vents and warning lights, steam rising, 3D anime style",
+      "id": "vprop_loi_lo_nhiet_cam_t"
+    },
+    {
+      "name": "Súng Laser Băng Giá",
+      "aliases": [
+        "Súng Đóng Băng",
+        "Pháo Tuyết Laser"
+      ],
+      "prop_kind": "gun",
+      "vfx_color": "#00E5FF",
+      "visual_prompt_en": "glowing anime prop/weapon, futuristic ice laser gun, white and dark blue metal body, cyan cryo energy coils, crystal ice barrel, freezing vapor and snow particles bursting from the muzzle, sharp angular sci-fi design, 3D anime style",
+      "id": "vprop_sung_laser_bang_gi"
+    },
+    {
+      "name": "Kiếm Plasma Nhiệt Robot",
+      "aliases": [
+        "Đao Plasma Lò Nhiệt",
+        "Kiếm Nhiệt Quân Đoàn"
+      ],
+      "prop_kind": "sword",
+      "vfx_color": "#FF9100",
+      "visual_prompt_en": "glowing anime prop/weapon, robot plasma thermal sword, black mechanical hilt with orange reactor core, superheated plasma blade glowing orange-white, sparks and melting ice droplets along the edge, futuristic battle weapon, 3D anime style",
+      "id": "vprop_kiem_plasma_nhiet"
+    },
+    {
+      "name": "Khiên Năng Lượng Từ Trường",
+      "aliases": [
+        "Khiên Băng Từ",
+        "Màn Chắn Sinh Tồn"
+      ],
+      "prop_kind": "shield",
+      "vfx_color": "#2979FF",
+      "visual_prompt_en": "glowing anime prop/weapon, handheld energy shield projector, hexagonal blue magnetic force field expanding from a compact metal wrist device, electric arcs and frost crystals forming on the shield surface, sci-fi anime armor technology, 3D anime style",
+      "id": "vprop_khien_nang_luong_t"
+    },
+    {
+      "name": "Trượng Điều Khiển Quân Đoàn Robot",
+      "aliases": [
+        "Quyền Trượng Chỉ Huy",
+        "Trượng Tín Hiệu Robot"
+      ],
+      "prop_kind": "staff",
+      "vfx_color": "#AA00FF",
+      "visual_prompt_en": "glowing anime prop/weapon, futuristic robot command staff, tall black metal staff topped with a violet holographic control orb, floating robot icons and signal rings around the crystal, purple energy lines running down the shaft, 3D anime style",
+      "id": "vprop_truong_dieu_khien"
+    },
+    {
+      "name": "Súng Phun Nhiệt Dung Nham",
+      "aliases": [
+        "Súng Lửa Lò Nhiệt",
+        "Pháo Nhiệt Hủy Băng"
+      ],
+      "prop_kind": "gun",
+      "vfx_color": "#FF1744",
+      "visual_prompt_en": "glowing anime prop/weapon, heavy thermal magma gun, industrial red and gunmetal body, glowing lava canister, heated barrel releasing flames and molten sparks, snow instantly evaporating around it, powerful sci-fi survival weapon, 3D anime style",
+      "id": "vprop_sung_phun_nhiet_du"
+    },
+    {
+      "name": "Kiếm Băng Vĩnh Cửu",
+      "aliases": [
+        "Đao Băng Kỷ Nguyên",
+        "Kiếm Sương Giá"
+      ],
+      "prop_kind": "sword",
+      "vfx_color": "#B3E5FC",
+      "visual_prompt_en": "glowing anime prop/weapon, eternal ice sword forged from transparent blue crystal, frost patterns spreading through the blade, silver futuristic hilt with a cyan energy core, cold mist and snowflakes swirling around the weapon, elegant anime fantasy sci-fi design, 3D anime style",
+      "id": "vprop_kiem_bang_vinh_cuu"
+    },
+    {
+      "name": "Quả Cầu Tế Bào Gốc Bất Tử",
+      "aliases": [
+        "Hạt Giống Tái Sinh",
+        "Lõi Một Tế Bào"
+      ],
+      "prop_kind": "orb",
+      "vfx_color": "#76FF03",
+      "visual_prompt_en": "glowing anime prop/weapon, immortal stem cell core orb floating above an open hand, translucent green sphere containing one radiant golden living cell, branching veins of light, regeneration particles and tiny DNA strands orbiting it, mysterious futuristic biotechnology, 3D anime style",
+      "id": "vprop_qua_cau_te_bao_goc"
+    },
+    {
+      "name": "Khiên Lò Nhiệt Phản Chấn",
+      "aliases": [
+        "Khiên Nhiệt Đối Lưu",
+        "Tường Lửa Cầm Tay"
+      ],
+      "prop_kind": "shield",
+      "vfx_color": "#FFD600",
+      "visual_prompt_en": "glowing anime prop/weapon, handheld thermal shockwave shield, circular golden-orange energy barrier generated from a mechanical forearm device, concentric heat rings, embers and steam exploding outward, melting snow in midair, futuristic anime battle technology, 3D anime style",
+      "id": "vprop_khien_lo_nhiet_pha"
+    }
+  ],
+  "episodes": [
+    {
+      "number": 1,
+      "title": "Rơi Vào Mùa Đông Vĩnh Cửu",
+      "outline": "TẬP 1: Rơi Vào Mùa Đông Vĩnh Cửu\nBối cảnh: Đồng Tuyết Sơ Giáng, Hồ Cực Quang Băng\nHook 3s: Lục Hàn rơi xuyên mặt hồ băng ở -70°C, máu phát sáng dưới nước.\nDiễn biến: Anh thoát bầy sói tuyết bằng vòng lửa thông đen, đào hang trú ẩn bằng tay trần và tìm thấy mạch địa nhiệt. Tế bào trong vết thương tự khép lại bất thường. Dưới lớp băng, một bàn tay robot cử động.\nCliffhanger: Bàn tay robot nắm chặt chân Lục Hàn."
+    },
+    {
+      "number": 2,
+      "title": "Lò Lửa Đầu Tiên",
+      "outline": "TẬP 2: Lò Lửa Đầu Tiên\nBối cảnh: Hẻm Núi Băng Nứt, Hang Địa Nhiệt Dung Nham\nHook 3s: Tuyết lở chôn sống Lục Hàn trong 3 giây đầu.\nDiễn biến: Anh dẫn hơi nóng ngầm làm tan tuyết, dựng lò sưởi đầu tiên và chế công cụ từ phế liệu. Nhiệt tăng quá nhanh làm nứt hang, buộc anh học cách điều tiết lò. Khói lò bốc lên thành cột sáng giữa băng nguyên.\nCliffhanger: Hàng trăm cặp mắt tiến về phía cột khói."
+    },
+    {
+      "number": 3,
+      "title": "Kẻ Săn Nhiệt",
+      "outline": "TẬP 3: Kẻ Săn Nhiệt\nBối cảnh: Rừng Pha Lê Băng, Hầm Trú Ẩn Lò Nhiệt\nHook 3s: Mũi tên lửa cắm vào cửa hầm, kẻ săn nhiệt đầu tiên xuất hiện.\nDiễn biến: Lục Hàn dùng bẫy băng và đường hầm khói đánh lui toán cướp nhiệt, cứu Diệp Sương bị thương. Cô cảnh báo ai giữ lò sẽ bị săn. Tên cướp chết để lại huy hiệu Hắc Tướng.\nCliffhanger: Diệp Sương hỏi vì sao vết thương của anh đã lành."
+    },
+    {
+      "number": 4,
+      "title": "Hầm Lò Sinh Tồn",
+      "outline": "TẬP 4: Hầm Lò Sinh Tồn\nBối cảnh: Hầm Trú Ẩn Lò Nhiệt, Thành Phố Đóng Băng\nHook 3s: Bão -100°C làm sập mái hầm ngay khi dân làng gõ cửa.\nDiễn biến: Lục Hàn vào thành phố đóng băng lấy ống địa nhiệt, lắp hệ thống sưởi và nước tái chế. Anh mở cửa cho nhóm người đầu tiên nhưng đặt luật chia nhiệt nghiêm ngặt. Hầm thành pháo đài nhỏ.\nCliffhanger: Lõi nhiệt bắt đầu phát giọng người già."
+    },
+    {
+      "number": 5,
+      "title": "Chủ Nhân Đời Thứ 9",
+      "outline": "TẬP 5: Chủ Nhân Đời Thứ 9\nBối cảnh: Xưởng Robot Sơ Khai, Căn Cứ Quân Đoàn Robot\nHook 3s: R-01 tỉnh dậy kẹp chặt cổ Lục Hàn.\nDiễn biến: Anh thay lõi nhiệt, kích hoạt R-01 và cùng nó đánh bại robot gác xưởng. R-01 nhận diện dấu ấn thần kinh trong máu anh. Nó quỳ xuống gọi anh là Chủ nhân đời thứ 9.\nCliffhanger: R-01 nói tám đời trước anh đều chết vì lò tắt."
+    },
+    {
+      "number": 6,
+      "title": "Chợ Đen Nhiệt Năng",
+      "outline": "TẬP 6: Chợ Đen Nhiệt Năng\nBối cảnh: Chợ Trao Đổi Nhiệt Dưới Băng, Cảng Biển Băng Giá\nHook 3s: Pin năng lượng bị cướp ngay giữa chợ.\nDiễn biến: Lục Hàn rượt đuổi qua cầu băng gãy, R-01 lấy thân làm cầu. Anh học luật giá nhiệt và đổi công nghệ lò lấy lương thực. Kẻ cướp là người của Hắc Tướng Diệt Nhiệt.\nCliffhanger: Hắc Tướng treo thưởng lấy máu Lục Hàn, không lấy đầu."
+    },
+    {
+      "number": 7,
+      "title": "Người Săn Băng Nguyên",
+      "outline": "TẬP 7: Người Săn Băng Nguyên\nBối cảnh: Hồ Cực Quang Băng, Rừng Pha Lê Băng\nHook 3s: Diệp Sương bắn hạ Sói Băng Vương con ngay trước mặt Lục Hàn.\nDiễn biến: Hai người săn cá dưới băng và đối đầu Sói Băng Vương, thắng bằng bẫy nhiệt chứ không giết bầy. Diệp Sương dạy luật băng nguyên, Lục Hàn dạy cô sửa máy. Niềm tin hình thành.\nCliffhanger: Sói Băng Vương tha họ và nhìn về phía đền cổ."
+    },
+    {
+      "number": 8,
+      "title": "Nhà Kính Lúa Băng",
+      "outline": "TẬP 8: Nhà Kính Lúa Băng\nBối cảnh: Nhà Kính Lúa Băng, Bệnh Xá Ngủ Đông\nHook 3s: Mầm lúa đầu tiên nảy trong nhà kính rồi đóng băng sau 10 giây.\nDiễn biến: Lục Hàn cân bằng nhiệt giữa nhà kính và bệnh xá, buộc cộng đồng chọn ưu tiên sống còn. Anh chế R-07 để bảo vệ nguồn nước. Mùa thu hoạch đầu tiên cứu làng qua bão.\nCliffhanger: Bệnh nhân ngủ đông tỉnh dậy gọi tên Lục Hàn già."
+    },
+    {
+      "number": 9,
+      "title": "R-13 Sợ Lửa",
+      "outline": "TẬP 9: R-13 Sợ Lửa\nBối cảnh: Xưởng Robot Sơ Khai, Đấu Trường Băng Hà\nHook 3s: R-13 lao qua mưa đạn nhưng đứng chết trân trước ngọn lửa nhỏ.\nDiễn biến: Lục Hàn kích hoạt R-13 Tuyết Vũ, phát hiện nó sợ lửa vì ký ức chủ cũ chết cháy. Anh không xóa ký ức mà dạy nó vượt qua bằng nhiệm vụ cứu người. R-13 chọn ở lại.\nCliffhanger: R-13 nhớ ra người từng ra lệnh đốt thành phố là Lục Hàn."
+    },
+    {
+      "number": 10,
+      "title": "Tòa Án Lò Nhiệt",
+      "outline": "TẬP 10: Tòa Án Lò Nhiệt\nBối cảnh: Tòa Án Lò Nhiệt, Chợ Trao Đổi Nhiệt Dưới Băng\nHook 3s: Một đứa trẻ bị bắt vì trộm lõi nhiệt cho mẹ bệnh.\nDiễn biến: Cộng đồng đòi xử nặng, Lục Hàn lập Tòa Án Lò Nhiệt và chia lại phần sưởi theo nhu cầu. Quyết định khiến người giàu nhiệt bất mãn. Tuyết Linh xuất hiện với tối hậu thư của Nữ Hoàng.\nCliffhanger: Nữ Hoàng yêu cầu giao nộp tế bào phát sáng."
+    },
+    {
+      "number": 11,
+      "title": "Sứ Giả Băng Tộc",
+      "outline": "TẬP 11: Sứ Giả Băng Tộc\nBối cảnh: Đền Thờ Băng Cổ Đại, Hẻm Núi Băng Nứt\nHook 3s: Tuyết Linh đặt dao lên cổ Lục Hàn trong đền cổ.\nDiễn biến: Anh cứu Tuyết Linh khỏi bẫy băng của chính Băng Tộc, đổi lấy thông tin về Cổ Long. Tranh luận về mùa đông thiêng và quyền được ấm. Cô tha anh nhưng báo cáo sai cho Nữ Hoàng.\nCliffhanger: Tượng Cổ Long trong đền rỉ máu phát sáng."
+    },
+    {
+      "number": 12,
+      "title": "Titan Lò Hơi",
+      "outline": "TẬP 12: Titan Lò Hơi\nBối cảnh: Căn Cứ Quân Đoàn Robot, Pháo Đài Trời Băng\nHook 3s: R-99 Titan bước ra và làm sập cổng căn cứ vì quá nặng.\nDiễn biến: Lục Hàn hoàn thiện R-99, pháo đài di động nghiện sạc nhiệt. Quân Hắc Tướng tấn công đường tiếp tế, Titan giữ cổng nhưng hút cạn pin dự trữ. Chiến thắng để lại thành phố lạnh nửa ngày.\nCliffhanger: MẸ cảnh báo Titan sẽ chọn nhiệt thay vì con người."
+    },
+    {
+      "number": 13,
+      "title": "MẸ",
+      "outline": "TẬP 13: MẸ\nBối cảnh: Hầm Trú Ẩn Lò Nhiệt, Tháp Lưu Ký Ức Tế Bào\nHook 3s: Giọng Lục Hàn già phát ra từ lõi nhiệt: Đừng tin ta hoàn toàn.\nDiễn biến: MẸ tiết lộ là ý thức Lục Hàn cuối một đời trước, lưu trong Lõi Nhiệt Mẫu. Bà dạy anh xây Tháp Lưu Ký Ức nhưng giấu một phần quá khứ. Lục Hàn bắt đầu nghiên cứu tái tạo có hệ thống.\nCliffhanger: MẸ xóa một đoạn ký ức ngay trước mắt anh."
+    },
+    {
+      "number": 14,
+      "title": "Nghĩa Địa Robot",
+      "outline": "TẬP 14: Nghĩa Địa Robot\nBối cảnh: Nghĩa Địa Robot, Thành Phố Đóng Băng\nHook 3s: R-07 tự đào mộ cho robot đồng đội vừa hỏng lõi.\nDiễn biến: Sau trận giữ mỏ, nhiều robot bị phá hủy, Lục Hàn lập Nghĩa Địa Robot và lưu ký ức của chúng. R-07 hỏi robot chết có được tái tạo như anh không. Anh không trả lời được.\nCliffhanger: Một robot chết bỗng phát lại tiếng Cổ Long gầm."
+    },
+    {
+      "number": 15,
+      "title": "Kẻ Ăn Tế Bào",
+      "outline": "TẬP 15: Kẻ Ăn Tế Bào\nBối cảnh: Bệnh Xá Ngủ Đông, Phòng Thí Nghiệm Tái Tạo\nHook 3s: Máu Lục Hàn bị trộm ngay trong bệnh xá.\nDiễn biến: Kẻ Ăn Tế Bào chế bản sao từ máu trộm, tạo quái vật không ký ức lao vào chợ. Lục Hàn và R-13 tiêu hủy nó, chứng minh một tế bào không đủ bất tử. Dân chúng bắt đầu sợ anh.\nCliffhanger: Bản sao chết gọi anh là vật chủ."
+    },
+    {
+      "number": 16,
+      "title": "Pháo Đài Trời Băng",
+      "outline": "TẬP 16: Pháo Đài Trời Băng\nBối cảnh: Pháo Đài Trời Băng, Cảng Biển Băng Giá\nHook 3s: Pháo nhiệt của Hắc Tướng nung chảy cổng cảng trong 3 giây.\nDiễn biến: Hắc Tướng đánh chiếm cảng để cắt nhiên liệu, Lục Hàn phản công bằng R-99 và bẫy băng nứt. Anh thắng nhưng mất kho than lớn. Thành phố phải ration nhiệt nghiêm ngặt.\nCliffhanger: Hắc Tướng bắt được Diệp Sương."
+    },
+    {
+      "number": 17,
+      "title": "Đổi Một Người Lấy Một Thành Phố",
+      "outline": "TẬP 17: Đổi Một Người Lấy Một Thành Phố\nBối cảnh: Đấu Trường Băng Hà, Chợ Trao Đổi Nhiệt Dưới Băng\nHook 3s: Hắc Tướng đặt Diệp Sương lên bàn cân nhiệt trước đám đông.\nDiễn biến: Hắn đòi tế bào gốc đổi lấy Diệp Sương và nhiên liệu. Lục Hàn giả giao mẫu máu, dùng R-13 cứu người và phá sàn đấu trường. Tuyết Linh phản bội Nữ Hoàng để mở đường thoát.\nCliffhanger: Nữ Hoàng tuyên chiến với cả hai phe."
+    },
+    {
+      "number": 18,
+      "title": "Đêm Không Lò",
+      "outline": "TẬP 18: Đêm Không Lò\nBối cảnh: Thủ Đô Kỷ Nguyên Mới, Hầm Trú Ẩn Lò Nhiệt\nHook 3s: Toàn thành phố tắt nhiệt cùng lúc giữa bão -120°C.\nDiễn biến: Nữ Hoàng đóng băng đường địa nhiệt, Lục Hàn phải chọn sưởi bệnh xá, nhà kính hay lõi ký ức. Anh hy sinh nhà kính, giữ người và MẸ. Cộng đồng đoàn kết nhưng đói rét kéo dài.\nCliffhanger: Lục Hàn ho ra máu phát sáng và ngã xuống."
+    },
+    {
+      "number": 19,
+      "title": "Trưởng Lão Lò Nhiệt",
+      "outline": "TẬP 19: Trưởng Lão Lò Nhiệt\nBối cảnh: Thủ Đô Kỷ Nguyên Mới, Nhà Kính Lúa Băng\nHook 3s: Nhảy thời gian: Lục Hàn già, tóc bạc, tay run bên lò.\nDiễn biến: Nhiều năm trôi qua, thành phố lớn lên, Diệp Sương già, robot thay linh kiện. Lục Hàn ám ảnh cái chết, dồn sức hoàn thiện thuốc tái tạo. Anh dạy thế hệ trẻ vận hành lò không cần mình.\nCliffhanger: MẸ nói cơ thể anh chỉ còn một mùa bão."
+    },
+    {
+      "number": 20,
+      "title": "Ba Khóa Bất Tử",
+      "outline": "TẬP 20: Ba Khóa Bất Tử\nBối cảnh: Phòng Thí Nghiệm Tái Tạo, Tháp Lưu Ký Ức Tế Bào\nHook 3s: Thử nghiệm tái tạo mô sống thành công rồi tự hủy vì thiếu ký ức.\nDiễn biến: Lục Hàn khóa quy trình ba điều kiện: tế bào gốc, lò đủ nóng, lõi ký ức trong MẸ. Anh ghi lại ký ức quan trọng nhất và biết sẽ mất một phần. Hắc Tướng già vẫn săn anh.\nCliffhanger: Danh sách ký ức có thể mất hiện tên Diệp Sương đầu tiên."
+    },
+    {
+      "number": 21,
+      "title": "Cổ Long Mở Mắt",
+      "outline": "TẬP 21: Cổ Long Mở Mắt\nBối cảnh: Đền Thờ Băng Cổ Đại, Hang Địa Nhiệt Dung Nham\nHook 3s: Mặt băng nứt ra, mắt Cổ Long nhìn thẳng vào Lục Hàn già.\nDiễn biến: Anh xuống đền cổ đối chất nguồn ký sinh, biết tế bào học cơ thể sau mỗi lần tái tạo. Cổ Long muốn anh sống để nó học cách làm người. Lục Hàn từ chối giao quyền kiểm soát lõi ký ức.\nCliffhanger: Cổ Long nói đời thứ 10 sẽ không còn là anh."
+    },
+    {
+      "number": 22,
+      "title": "Trận Cuối Của Đời Thứ 9",
+      "outline": "TẬP 22: Trận Cuối Của Đời Thứ 9\nBối cảnh: Pháo Đài Trời Băng, Căn Cứ Quân Đoàn Robot\nHook 3s: Hắc Tướng dẫn quân đoàn robot cướp lò giữa lễ chuyển giao.\nDiễn biến: Lục Hàn già chỉ huy R-07, R-13, R-99 giữ lò và tháp ký ức, thắng bằng phá nguồn nhiệt của địch. Anh bị thương chí mạng, Diệp Sương giữ anh tỉnh để hoàn tất lưu ký ức. Hắc Tướng rút lui nhưng lấy được mảnh lõi phụ.\nCliffhanger: Tim Lục Hàn ngừng đập trước khi lưu xong."
+    },
+    {
+      "number": 23,
+      "title": "Thành Phố Tắt Nhiệt",
+      "outline": "TẬP 23: Thành Phố Tắt Nhiệt\nBối cảnh: Phòng Thí Nghiệm Tái Tạo, Bệnh Xá Ngủ Đông, Tòa Án Lò Nhiệt\nHook 3s: Lục Hàn chết, chuông lò tắt, cả thành phố chìm trong lạnh.\nDiễn biến: Cộng đồng bỏ phiếu dồn nhiệt nuôi cơ thể mới trong nhiều ngày, chấp nhận rét và đói. MẸ giữ lõi ký ức, R-01 giữ tế bào gốc, Diệp Sương giữ lời hứa không mở lò sớm. Một tế bào bắt đầu phân chia.\nCliffhanger: Cơ thể mới mở mắt nhưng gọi Diệp Sương là người lạ."
+    },
+    {
+      "number": 24,
+      "title": "Đời Thứ 10",
+      "outline": "TẬP 24: Đời Thứ 10\nBối cảnh: Hầm Trú Ẩn Lò Nhiệt, Vùng Đất Tan Băng Cuối Cùng\nHook 3s: Lục Hàn trẻ lại bước ra khỏi lò, sẹo mới trên ngực phát sáng.\nDiễn biến: Anh sống lại nhưng quên gương mặt Diệp Sương, chỉ nhớ phải giữ nhiệt cho mọi người. Thành phố ăn mừng trong nước mắt, R-01 cập nhật Chủ nhân đời thứ 10. Dưới băng, Cổ Long học được ký ức vừa bị xóa.\nCliffhanger: Cổ Long thì thầm bằng giọng Diệp Sương: Anh còn nhớ em không?"
+    }
+  ]
+}
