@@ -1,4 +1,4 @@
-// VSUB_ANIME2D_RIG_V5
+// VSUB_ANIME2D_RIG_V6_30FPS
 'use strict';
 
 const fs = require('fs');
@@ -10,7 +10,7 @@ const {
   drawHumanRig, drawWolfRig, drawRobotBoilerRig, drawHologramRig, drawGiantRobotHand,
 } = require('./rigs');
 
-const W = 1280, H = 720, FPS = 24;
+const W = 1280, H = 720, FPS = 30;
 const GROUND_Y = 612;
 
 const ELEM_RGB = {
@@ -748,7 +748,7 @@ async function main() {
   const ctx = canvas.getContext('2d');
 
   const myShots = shots.filter((_, i) => (i % shardTotal) === shardIdx);
-  console.log(`[anime2d] Shard ${shardIdx}/${shardTotal}: rendering ${myShots.length}/${shots.length} Pro V17 Full-Sprite Anime shots @ 24fps CFR (bgs=${Object.keys(bgImgs).length}, spriteSets=${Object.keys(spritesById).length}, vfx=${Object.keys(vfxImgs).length})`);
+  console.log(`[anime2d] Shard ${shardIdx}/${shardTotal}: rendering ${myShots.length}/${shots.length} Pro V19 Full-Sprite Anime shots @ ${FPS}fps CFR (bgs=${Object.keys(bgImgs).length}, spriteSets=${Object.keys(spritesById).length}, vfx=${Object.keys(vfxImgs).length})`);
 
   for (const sh of myShots) {
     const idx = sh.index ?? 0;
@@ -779,7 +779,7 @@ async function main() {
       '-i', 'pipe:0',
       '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
       '-bf', '0', '-g', String(FPS), '-keyint_min', String(FPS), '-sc_threshold', '0',
-      '-fps_mode', 'cfr', '-video_track_timescale', '24000',
+      '-fps_mode', 'cfr', '-video_track_timescale', '30000',
       '-crf', '20', '-preset', 'veryfast',
       outMp4,
     ], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -879,31 +879,17 @@ async function main() {
           camY = H * 0.52;
         }
 
-        // 1. Layer 0: Seamless Mirrored-Tile Parallax AI Background (scrolls smoothly when running + subtle DOF blur on closeups!)
+        // 1. Layer 0: Clean Seamless Overscanned Parallax AI Background (ZERO mirror seam!)
         ctx.save();
         ctx.translate(W / 2 + shX * 0.4, H / 2 + shY * 0.4);
         ctx.rotate(camRot * 0.5);
-        const bgScale = Math.max(1.22, camZoom * 0.86);
+        const bgScale = Math.max(1.34, camZoom * 0.90);
         ctx.scale(bgScale, bgScale);
         if (bgImg) {
-          if (isCloseupCam) ctx.filter = 'blur(3px) brightness(0.84)';
-          if (isRunning) {
-            // Seamless infinite mirrored tile scrolling so characters truly travel across the snowfield!
-            const period = W * 2;
-            const sx = ((bgScrollX % period) + period) % period;
-            for (let tile = -1; tile <= 2; tile++) {
-              const tx = tile * W - sx + W * 0.5;
-              const flip = (Math.abs(tile) % 2) === 1;
-              ctx.save();
-              ctx.translate(tx, 0);
-              if (flip) ctx.scale(-1, 1);
-              ctx.drawImage(bgImg, -W / 2, -H / 2, W, H);
-              ctx.restore();
-            }
-          } else {
-            const bx = clamp(bgScrollX * 0.45, -130, 130);
-            ctx.drawImage(bgImg, -W / 2 + bx, -H / 2, W, H);
-          }
+          if (isCloseupCam) ctx.filter = 'blur(3.5px) brightness(0.84)';
+          // Smooth pan inside clean overscan margin (no mirrored Rorschach butterfly seam!)
+          const bx = isRunning ? lerp(115, -115, easeInOut(u)) : clamp(bgScrollX * 0.45, -115, 115);
+          ctx.drawImage(bgImg, -W / 2 + bx, -H / 2, W, H);
           ctx.filter = 'none';
         } else {
           ctx.fillStyle = '#0f172a';
@@ -1045,7 +1031,18 @@ async function main() {
         ctx.restore();
         ctx.restore();
 
-        // 3. Layer 3: Painted Slash Arcs + Foreground Snow/Embers + Speedlines + TRUE 2-Frame B&W Inverted Sakuga Hitstop!
+        // 3. Layer 3: Multiplane Fast-Scrolling Foreground Silhouettes (genuine anime 3D depth when running!) + Painted Slashes + Snow/Embers!
+        if (isRunning && !isIndoor) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(8, 16, 30, 0.55)';
+          ctx.filter = 'blur(5px)';
+          for (let f = 0; f < 3; f++) {
+            const fx = (((f * 680) - tLocal * 780) % (W + 420) + (W + 420)) % (W + 420) - 210;
+            ctx.fillRect(fx, -20, 48 + (f % 2) * 28, H + 40);
+          }
+          ctx.filter = 'none';
+          ctx.restore();
+        }
         if ((fxSet.has('ice_slash') || fxSet.has('claw_slash')) && u >= 0.20 && u <= 0.62) {
           const sp = (u - 0.20) / 0.42;
           const slImg = (elemKey === 'fire' && vfxImgs.slash_fire) ? vfxImgs.slash_fire : (vfxImgs.slash_ice || vfxImgs.slash_fire);
@@ -1063,23 +1060,23 @@ async function main() {
         }
         drawFrontVFX(ctx, new Set([...fxSet].filter(k => k !== 'ice_slash' && k !== 'claw_slash')), elemKey, u, tLocal, null, isIndoor);
 
-        // TRUE Japanese Sakuga 2-frame B&W High-Contrast Impact Flash right at impactU!
-        if (impactU !== null && u >= impactU && u <= impactU + 0.07) {
-          const k = (u - impactU) / 0.07;
+        // TRUE Japanese Sakuga 2-Frame High-Contrast Impact Flash (NO PowerPoint starburst lines!)
+        if (impactU !== null && u >= impactU && u <= impactU + 0.065) {
+          const k = (u - impactU) / 0.065;
           ctx.save();
-          if (k < 0.35) {
-            // Frame 1: Stark black-and-white anime hitstop flash!
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          if (k < 0.42) {
+            // Crisp additive white-gold Sakuga flash + chromatic shock ring!
+            ctx.globalCompositeOperation = 'screen';
+            ctx.fillStyle = 'rgba(255, 248, 220, 0.62)';
             ctx.fillRect(0, 0, W, H);
-            ctx.strokeStyle = '#05070d';
-            ctx.lineWidth = 4;
-            for (let s = 0; s < 24; s++) {
-              const a = (s / 24) * Math.PI * 2;
-              ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(a) * 140, H / 2 + Math.sin(a) * 90);
-              ctx.lineTo(W / 2 + Math.cos(a) * 860, H / 2 + Math.sin(a) * 600); ctx.stroke();
-            }
+            ctx.strokeStyle = 'rgba(255, 180, 60, 0.95)';
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.ellipse(W * 0.5, H * 0.48, 120 + k * 680, 80 + k * 420, 0, 0, Math.PI * 2);
+            ctx.stroke();
           } else {
-            ctx.fillStyle = `rgba(255, 255, 255, ${(1 - k) * 0.55})`;
+            ctx.globalCompositeOperation = 'screen';
+            ctx.fillStyle = `rgba(255, 225, 160, ${(1 - k) * 0.42})`;
             ctx.fillRect(0, 0, W, H);
           }
           ctx.restore();
