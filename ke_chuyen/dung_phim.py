@@ -43,7 +43,7 @@ def giong_bac(g):
         if k.lower() == g.lower(): return v
     return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
 
-# VSUB_VINATTS_ENGINE_V5
+# VSUB_VINATTS_ENGINE_V7
 _VSUB_MOOD_RE = __import__('re').compile(r'(?:\[|\()\s*(vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường|happy|sad|angry|surprised|gentle)\s*(?:\]|\))', __import__('re').IGNORECASE)
 _VSUB_MOOD_TO_ASCII = {
     'vui': 'happy', 'happy': 'happy',
@@ -89,6 +89,8 @@ def _vsub_norm_skill(raw):
     import re, unicodedata
     s = unicodedata.normalize('NFD', str(raw or '').lower())
     s = ''.join(ch for ch in s if unicodedata.category(ch) != 'Mn').replace('đ', 'd')
+    if re.search(r'tai tao|hoi phuc|te bao|bat tu|tai sinh|regen|dna|huyet thanh', s): return 'tai_tao'
+    if re.search(r'phao robot|robot ban|ten lua|laser robot|mecha|hoa luc|oanh kich', s): return 'phao_robot'
     if re.search(r'doi chuong|clash|va cham', s): return 'doi_chuong'
     if re.search(r'lien hoan|judgement|van kiem|chem lien', s): return 'lien_hoan_tram'
     if re.search(r'lanh dia|domain|ket gioi', s): return 'lanh_dia'
@@ -119,7 +121,22 @@ def _vsub_synth_combat_sfx(skill_key, sr, dur=1.85):
         return sig - _lp(sig, win)
 
     out = np.zeros(n, dtype=np.float32)
-    if skill_key == 'sam_set':
+    if skill_key == 'tai_tao':
+        # Chuỗi cộng hưởng tế bào tái sinh: âm pha lê dâng cao + nhịp tim sinh học
+        rise = np.sin(2.0 * np.pi * (240.0 + 480.0 * (t / dur)) * t) * np.sin(np.pi * np.minimum(1.0, t / dur)) * 0.48
+        chime = (np.sin(2.0 * np.pi * 880.0 * t) + 0.5 * np.sin(2.0 * np.pi * 1320.0 * t)) * np.exp(-t * 2.8) * 0.36
+        pulse = np.sin(2.0 * np.pi * 72.0 * t) * (0.5 + 0.5 * np.sin(2.0 * np.pi * 4.0 * t)) * np.exp(-t * 1.4) * 0.55
+        out = rise + chime + pulse
+    elif skill_key == 'phao_robot':
+        # Khóa mục tiêu mecha + loạt đạn laser railgun + vụ nổ cơ khí
+        for idx_h, h0 in enumerate((0.02, 0.24, 0.48, 0.72)):
+            dt = np.maximum(0.0, t - h0)
+            m = (t >= h0).astype(np.float32)
+            freq = (1800.0 + idx_h * 140.0) * np.exp(-dt * 11.0) + 180.0
+            zap = np.sin(2.0 * np.pi * freq * dt) * np.exp(-dt * 10.0) * m * 0.55
+            boom = _lp(noise, 24) * np.exp(-dt * 6.5) * m * 0.95
+            out += zap + boom
+    elif skill_key == 'sam_set':
         crack = _hp(noise, 5) * np.exp(-t * 18.0) * 1.15
         crack2 = _hp(np.roll(noise, int(sr * 0.22)), 5) * np.exp(-np.maximum(0.0, t - 0.22) * 15.0) * (t >= 0.22) * 0.85
         rumble = _lp(noise, 45) * np.exp(-t * 2.1) * 1.6
@@ -441,6 +458,16 @@ def _vsub_install_scene_music():
             if y.ndim > 1:
                 y = y.mean(1)
             used = []
+            # Nhịp Silent Beat kiểu Anime Sakuga: hạ nhạc nền xuống 18% trong 0.16s ngay tại khoảnh khắc đòn chí mạng / cut-in!
+            impact_times = []
+            for _sh in (tl.get('shots') or []):
+                if str(_sh.get('co') or '') == 'tia':
+                    impact_times.append(float(_sh.get('t0') or 0.0))
+            for _am in (tl.get('am') or []):
+                if str(_am.get('ten') or '') in ('dau', 'vut') and float(_am.get('to') or 0.0) >= 0.75:
+                    impact_times.append(float(_am.get('t') or 0.0))
+
+            bgm_buf = _np.zeros(len(y), dtype=_np.float64)
             for c in (tl.get('canh') or []):
                 name = track_by_amb.get(str(c.get('amb') or ''), 'nhe_nhang')
                 m = _load(name)
@@ -450,19 +477,54 @@ def _vsub_install_scene_music():
                 b = min(len(y), int(float(c.get('t1') or 0) * sr))
                 if b <= a:
                     continue
-                seg = _np.tile(m, (b - a) // len(m) + 2)[a % len(m):a % len(m) + (b - a)]
-                fade = min(int(sr * 0.7), (b - a) // 3)
+                seg = _np.tile(m, (b - a) // len(m) + 2)[a % len(m):a % len(m) + (b - a)].copy()
+                fade = min(int(sr * 0.65), (b - a) // 3)
                 if fade > 1:
-                    seg = seg.copy()
                     seg[:fade] *= _np.linspace(0.0, 1.0, fade)
                     seg[-fade:] *= _np.linspace(1.0, 0.0, fade)
-                y[a:b] += seg
+                bgm_buf[a:b] += seg
                 used.append(name)
+
+            # Áp dụng Silent Beat ducking lên nhạc nền ngay lúc ra đòn nặng
+            for _ht in impact_times:
+                s0 = max(0, int((_ht - 0.05) * sr))
+                s1 = min(len(bgm_buf), int((_ht + 0.14) * sr))
+                if s1 > s0 + 16:
+                    wlen = s1 - s0
+                    dip = 1.0 - 0.82 * _np.sin(_np.pi * _np.linspace(0.0, 1.0, wlen))
+                    bgm_buf[s0:s1] *= dip
+
+            # Sub-bass cut transition whoosh ấm gọn ở điểm cắt cut-in / chuyển cảnh
+            rng_c = _np.random.default_rng(42)
+            def _add_cut_thump(t_sec, gain=0.14):
+                dur_w = 0.22
+                n_w = max(8, int(sr * dur_w))
+                tt = _np.linspace(0.0, dur_w, n_w, dtype=_np.float64)
+                freq = 58.0 * _np.exp(-tt * 7.5) + 28.0
+                thump = _np.sin(2.0 * _np.pi * _np.cumsum(freq) / sr) * _np.exp(-tt * 11.0)
+                air = rng_c.standard_normal(n_w)
+                ker = _np.ones(24, dtype=_np.float64) / 24.0
+                whoosh = _np.convolve(air, ker, mode='same') * _np.sin(_np.pi * tt / dur_w) ** 2 * 0.45
+                sig = (thump + whoosh) * gain
+                i0 = max(0, int(t_sec * sr))
+                i1 = min(len(y), i0 + n_w)
+                if i1 > i0:
+                    y[i0:i1] += sig[:i1 - i0]
+
+            for c in (tl.get('canh') or []):
+                ct0 = float(c.get('t0') or 0.0)
+                if ct0 > 0.25:
+                    _add_cut_thump(ct0, gain=0.11)
+            for _sh in (tl.get('shots') or []):
+                if str(_sh.get('co') or '') == 'tia':
+                    _add_cut_thump(float(_sh.get('t0') or 0.0), gain=0.16)
+
+            y += bgm_buf
             peak = float(_np.max(_np.abs(y)) + 1e-9)
             if peak > 0.92:
                 y = y / peak * 0.92
             _wf.write(p, rate, (y * 32767).astype(_np.int16))
-            log('  [vina-tts V5] nhac theo canh:', used)
+            log('  [vina-tts V6] nhac theo canh + Silent Beat:', used, 'impacts=', len(impact_times))
         except Exception as e:
             log('  [vina-tts V5] scene music fallback:', e)
         return p, env
@@ -719,7 +781,7 @@ def dung(job, out):
         b, pg, loi_js = mo_trang(p)
         try: pg.evaluate('d=>KC.themNen(d)', json.load(open(os.path.join(HERE, 'nen', '_them.json'), encoding='utf-8')))   # nơi anh tự thêm trên trang web
         except FileNotFoundError: pass
-        pg.evaluate('o=>KC.dat(o)', {k: job[k] for k in ('kenh', 'ghichu', 'che', 'nhan', 'nhan') if job.get(k) is not None})
+        pg.evaluate('o=>KC.dat(o)', {k: job[k] for k in ('kenh', 'ghichu', 'che', 'nhan') if job.get(k) is not None})
         kb = pg.evaluate('s=>{window.kb=KC.parse(s);return {ten:kb.ten,nhac:kb.nhac,bao:kb.bao,loi:KC.loiCua(kb)}}', job['script'])
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem lại kịch bản mẫu.')
         log(f"Phim: {kb['ten']} – {len(kb['loi'])} câu"); giong, kt = doc_giong(kb['loi'], work); log(f'Giọng xong sau {time.time() - t0:.0f}s')
@@ -752,5 +814,4 @@ if __name__ == '__main__':
     except Exception as e:
         import traceback; traceback.print_exc(); info = {'ok': False, 'loai': 'ke_chuyen', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy gửi dòng này cho Claude: ') + str(e)[:400]}
     json.dump(info, open(os.path.join(out, 'info.json'), 'w', encoding='utf-8'), ensure_ascii=False); log(json.dumps({k: v for k, v in info.items() if k != 'script'}, ensure_ascii=False)); sys.exit(0 if info['ok'] else 1)
-
-# VSUB_BRAND_FIX_V1
+# VSUB_BRAND_FIX_V2
