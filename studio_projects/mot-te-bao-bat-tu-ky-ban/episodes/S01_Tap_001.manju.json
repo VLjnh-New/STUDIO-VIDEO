@@ -1,0 +1,909 @@
+{
+  "schema": "vsub-manju-25d/v1",
+  "title": "MỘT TẾ BÀO BẤT TỬ — Kỷ Băng Hà Vĩnh Cửu",
+  "episode_label": "Mùa 1 — Tập 1: Rơi Vào Mùa Đông Vĩnh Cửu",
+  "season": 1,
+  "episode_number": 1,
+  "narrator_voice": "Thiện Minh",
+  "cliffhanger": "Bàn tay robot R-01 phá băng tóm chặt cổ chân Lục Hàn kéo xuống vực tối | Cỗ máy ngủ yên dưới hồ băng vừa thức giấc vì dòng máu bất tử của anh",
+  "shots": [
+    {
+      "id": "S01",
+      "act": "cold_open",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "urgent",
+      "text": "Ba giây trước còn là mùa hè, giờ Lục Hàn rơi xuyên mặt hồ băng âm bảy mươi độ!",
+      "tts_text": "Ba giây trước còn là mùa hè, giờ Lục Hàn rơi xuyên mặt hồ băng âm bảy mươi độ!",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Wide cinematic shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 falling backward through a violently cracking frozen aurora lake at minus seventy degrees, ice shards exploding upward around his patched teal winter jacket, terrified expression, aurora sky above a blizzard, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "whip_zoom_impact",
+      "ambient": "blizzard",
+      "vfx": [
+        "blizzard",
+        "ice_slash",
+        "impact_frame",
+        "speedlines",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "ice_crack",
+        "whoosh",
+        "bass_drop"
+      ],
+      "transition": "flash",
+      "pause_after": 0.25,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S02",
+      "act": "cold_open",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "whisper",
+      "text": "Lạnh... lạnh đến xương cũng nứt, máu mình sao lại phát sáng xanh thế này?",
+      "tts_text": "Lạnh, lạnh đến xương cũng nứt, máu mình sao lại phát sáng xanh thế này?",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Extreme close-up underwater, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 sinking beneath cracked blue ice, frost in his messy black hair, wide panicked brown eyes, a cut on his hand releasing glowing green blood ribbons into freezing dark water, bubbles and ice fragments around his face, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_in",
+      "ambient": "tense",
+      "vfx": [
+        "blood_glow",
+        "dna_regen",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "sfx": [
+        "heartbeat",
+        "dna_pulse"
+      ],
+      "transition": "cut",
+      "pause_after": 0.4,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S03",
+      "act": "cold_open",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Anh cào nát băng, trồi lên giữa bão tuyết, phổi cháy rát vì hơi lạnh chết người.",
+      "tts_text": "Anh cào nát băng, trồi lên giữa bão tuyết, phổi cháy rát vì hơi lạnh chết người.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Low angle action shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 clawing his way out of a shattered ice hole with bare bleeding hands, gasping in a violent snowstorm, wet frost-covered hair and soaked teal jacket freezing instantly, cracked aurora lake stretching behind him, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "handheld_tense",
+      "ambient": "blizzard",
+      "vfx": [
+        "blizzard",
+        "blood_glow",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "ice_crack",
+        "whoosh",
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.35,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S04",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Đây không phải Trái Đất quen thuộc, bầu trời cực quang này... là tận thế băng hà sao?",
+      "tts_text": "Đây không phải Trái Đất quen thuộc, bầu trời cực quang này, là tận thế băng hà sao?",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Over-the-shoulder wide cinematic shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 kneeling on a frozen lake and staring in disbelief at green aurora ribbons over endless snow plains and black pine forests, his breath freezing in the air, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_out",
+      "ambient": "blizzard",
+      "vfx": [
+        "blizzard",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "whoosh"
+      ],
+      "transition": "dissolve",
+      "pause_after": 0.45,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S05",
+      "act": "act1",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "urgent",
+      "text": "Gió quất như dao, áo khoác đóng băng cứng ngắc, chỉ vài phút nữa anh sẽ chết cóng.",
+      "tts_text": "Gió quất như dao, áo khoác đóng băng cứng ngắc, chỉ vài phút nữa anh sẽ chết cóng.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Close-up tracking shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 staggering through knee-deep snow as wind-driven ice needles slash past him, frost crusting over his patched teal jacket and eyelashes, lips turning blue, clutching his chest against the lethal cold, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "handheld_tense",
+      "ambient": "blizzard",
+      "vfx": [
+        "blizzard",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "whoosh",
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.3,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S06",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "cold",
+      "text": "Bình tĩnh, Lục Hàn, tìm chỗ khuất gió trước, lửa sau, hoảng loạn là tự sát.",
+      "tts_text": "Bình tĩnh, Lục Hàn, tìm chỗ khuất gió trước, lửa sau, hoảng loạn là tự sát.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Extreme close-up on determined eyes, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 forcing himself calm in the blizzard, frost on his messy black hair, jaw clenched, scanning toward a sheltered black pine forest while snow whips across his face, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_in",
+      "ambient": "tense",
+      "vfx": [
+        "blizzard",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.35,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S07",
+      "act": "act1",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Tiếng tru xé bão, hàng chục đôi mắt xanh lục hiện lên sau rừng thông đen phủ tuyết.",
+      "tts_text": "Tiếng tru xé bão, hàng chục đôi mắt xanh lục hiện lên sau rừng thông đen phủ tuyết.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_soi_bang_vuong"
+      ],
+      "prompt_en": "Wide cinematic shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 frozen mid-step in the snow turning toward the exact Sói Băng Vương from image 1 emerging from black snow-covered pines, the giant ice wolf king howling with glowing cyan eye and ice dagger fangs while dozens of green wolf eyes glow in the darkness behind it, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "pan_right",
+      "ambient": "blizzard",
+      "vfx": [
+        "blizzard",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "wolf_roar",
+        "whoosh"
+      ],
+      "transition": "whip_right",
+      "pause_after": 0.4,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S08",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "urgent",
+      "text": "Sói tuyết? Không, thứ to như trâu mộng kia rõ ràng muốn ăn tươi nuốt sống mình!",
+      "tts_text": "Sói tuyết? Không, thứ to như trâu mộng kia rõ ràng muốn ăn tươi nuốt sống mình!",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_soi_bang_vuong"
+      ],
+      "prompt_en": "Low angle over-the-shoulder shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 backing away with raised trembling hands as the exact Sói Băng Vương from image 1 stalks toward him through deep snow, massive frozen spiky fur and scarred blind eye looming over the small human, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_out",
+      "ambient": "tense",
+      "vfx": [
+        "blizzard",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "wolf_roar",
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.3,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S09",
+      "act": "act1",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Anh lùi vào rừng thông đen, mùi nhựa cây hăng nồng gợi ý điên rồ nhất đời anh.",
+      "tts_text": "Anh lùi vào rừng thông đen, mùi nhựa cây hăng nồng gợi ý điên rồ nhất đời anh.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Medium action shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 retreating between towering black pine trunks, one hand touching thick amber resin oozing from cracked bark, eyes suddenly lighting with a desperate engineer idea as snow falls around him, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "pan_left",
+      "ambient": "blizzard",
+      "vfx": [
+        "blizzard"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "sfx": [
+        "whoosh"
+      ],
+      "transition": "cut",
+      "pause_after": 0.35,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S10",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "urgent",
+      "text": "Nhựa thông cháy được, đá lửa này mà không lên tia, mình thành bữa tối mất.",
+      "tts_text": "Nhựa thông cháy được, đá lửa này mà không lên tia, mình thành bữa tối mất.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Extreme close-up of hands, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 frantically scraping resin-soaked black pine bark and striking a flint stone over it, tiny sparks flying onto the resin, his frostbitten fingers shaking, desperate face blurred behind the sparks, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "handheld_tense",
+      "ambient": "tense",
+      "vfx": [
+        "embers",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "sfx": [
+        "fire_ignite",
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.25,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S11",
+      "act": "act1",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Bầy sói khép vòng, móng vuốt cào tuyết ken két, hơi thở hôi tanh phả sát gáy anh.",
+      "tts_text": "Bầy sói khép vòng, móng vuốt cào tuyết ken két, hơi thở hôi tanh phả sát gáy anh.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_soi_bang_vuong"
+      ],
+      "prompt_en": "Orbit hero shot from above, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 crouched over resin bark in a snow clearing while the exact Sói Băng Vương from image 1 circles him closely with its pack, claws carving trenches in snow, steaming breath rolling over the back of his neck, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "orbit_hero",
+      "ambient": "tense",
+      "vfx": [
+        "blizzard",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "claw",
+        "wolf_roar",
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.3,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S12",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Đến đây đi lũ quái vật, muốn thịt tao thì bước qua lửa trước đã!",
+      "tts_text": "Đến đây đi lũ quái vật, muốn thịt tao thì bước qua lửa trước đã!",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_soi_bang_vuong"
+      ],
+      "prompt_en": "Low angle heroic shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 standing up defiantly with a resin-soaked burning branch raised toward the exact Sói Băng Vương from image 1 lunging at him, sparks scattering between human and giant ice wolf, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dutch_rise",
+      "ambient": "tense",
+      "vfx": [
+        "fire",
+        "embers",
+        "blizzard"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "sfx": [
+        "fire_ignite",
+        "wolf_roar"
+      ],
+      "transition": "whip_left",
+      "pause_after": 0.2,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S13",
+      "act": "skill_cutin",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "VÒNG LỬA THÔNG ĐEN!",
+      "tts_text": "VÒNG LỬA THÔNG ĐEN!",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Extreme close-up skill cut-in, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 screaming with fierce brown eyes reflecting orange flames, frost melting off his face, burning resin sparks swirling around his clenched jaw, dramatic speedlines radiating behind him, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "whip_zoom_impact",
+      "ambient": "tense",
+      "vfx": [
+        "fire",
+        "embers",
+        "impact_frame",
+        "chromatic_hit",
+        "speedlines"
+      ],
+      "skill_name": "VÒNG LỬA THÔNG ĐEN",
+      "skill_color": "fire",
+      "sfx": [
+        "cutin",
+        "fire_ignite",
+        "bass_drop"
+      ],
+      "transition": "flash",
+      "pause_after": 0.15,
+      "min_dur": 1.35
+    },
+    {
+      "id": "S14",
+      "act": "skill_unleash",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Lửa nhựa thông bùng nổ thành vòng tròn, tuyết bốc hơi, bầy sói tru lên hoảng loạn lùi xa.",
+      "tts_text": "Lửa nhựa thông bùng nổ thành vòng tròn, tuyết bốc hơi, bầy sói tru lên hoảng loạn lùi xa.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_soi_bang_vuong"
+      ],
+      "prompt_en": "Wide cinematic impact shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 swinging a burning branch in a full circle as resin fire explodes into a blazing ring around him, snow vaporizing into steam, the exact Sói Băng Vương from image 1 recoiling from the flames with its pack scattering in panic, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "whip_zoom_impact",
+      "ambient": "furnace",
+      "vfx": [
+        "explosion",
+        "fire",
+        "embers",
+        "speedlines",
+        "impact_frame",
+        "chromatic_hit"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "sfx": [
+        "explosion",
+        "fire_ignite",
+        "wolf_roar"
+      ],
+      "transition": "flash",
+      "pause_after": 0.3,
+      "min_dur": 3.4
+    },
+    {
+      "id": "S15",
+      "act": "skill_aftermath",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Khói đen cuộn qua mặt hồ, vài con sói cháy lông bỏ chạy, chỉ sói vương còn đứng.",
+      "tts_text": "Khói đen cuộn qua mặt hồ, vài con sói cháy lông bỏ chạy, chỉ sói vương còn đứng.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_soi_bang_vuong"
+      ],
+      "prompt_en": "Wide aftermath shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 standing inside a smoldering ring of black pine fire on the frozen lake, black smoke rolling past him, singed snow wolves fleeing into the blizzard while the exact Sói Băng Vương from image 1 alone remains facing him through the flames, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_out",
+      "ambient": "furnace",
+      "vfx": [
+        "fire",
+        "embers",
+        "blizzard"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "sfx": [
+        "fire_ignite",
+        "wolf_roar"
+      ],
+      "transition": "cut",
+      "pause_after": 0.4,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S16",
+      "act": "act2_combat",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "urgent",
+      "text": "Sói Băng Vương nhảy xuyên màn lửa, vuốt băng chém rách vai áo, máu văng lên tuyết trắng.",
+      "tts_text": "Sói Băng Vương nhảy xuyên màn lửa, vuốt băng chém rách vai áo, máu văng lên tuyết trắng.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_soi_bang_vuong"
+      ],
+      "prompt_en": "Dynamic action shot, the exact Sói Băng Vương from image 1 leaping through the wall of fire with ice claws slashing across the shoulder of the exact Lục Hàn (Trẻ - Xuyên Không) from image 0, tearing his teal jacket as glowing blood splatters onto white snow, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "whip_zoom_impact",
+      "ambient": "tense",
+      "vfx": [
+        "claw_slash",
+        "ice_slash",
+        "fire",
+        "blood_glow",
+        "speedlines",
+        "impact_frame"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "claw",
+        "slash",
+        "wolf_roar"
+      ],
+      "transition": "flash",
+      "pause_after": 0.25,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S17",
+      "act": "act2_combat",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Đau thật, nhưng mày chọn nhầm người rồi, tao chưa muốn chết ở nơi quỷ này!",
+      "tts_text": "Đau thật, nhưng mày chọn nhầm người rồi, tao chưa muốn chết ở nơi quỷ này!",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_soi_bang_vuong"
+      ],
+      "prompt_en": "Medium combat shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 clutching his bleeding torn shoulder with one hand and gripping a burning pine branch with the other, glaring up at the exact Sói Băng Vương from image 1 circling for another strike, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "handheld_tense",
+      "ambient": "tense",
+      "vfx": [
+        "fire",
+        "embers",
+        "blood_glow",
+        "blizzard"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "sfx": [
+        "heartbeat",
+        "fire_ignite"
+      ],
+      "transition": "cut",
+      "pause_after": 0.3,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S18",
+      "act": "act2_combat",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Anh cắm cành thông cháy xuống tuyết, hơi nước nổ tung che mắt sói vương trong chớp mắt.",
+      "tts_text": "Anh cắm cành thông cháy xuống tuyết, hơi nước nổ tung che mắt sói vương trong chớp mắt.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_soi_bang_vuong"
+      ],
+      "prompt_en": "Action impact shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 driving a blazing resin branch deep into the snow, a violent steam explosion bursting upward into the face of the exact Sói Băng Vương from image 1 and blinding its glowing cyan eye, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "whip_zoom_impact",
+      "ambient": "furnace",
+      "vfx": [
+        "explosion",
+        "fire",
+        "embers",
+        "speedlines",
+        "chromatic_hit"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "sfx": [
+        "explosion",
+        "whoosh",
+        "wolf_roar"
+      ],
+      "transition": "flash",
+      "pause_after": 0.25,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S19",
+      "act": "act2_combat",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "urgent",
+      "text": "Thoát vòng vây, anh đào hang tuyết bằng tay trần, móng tay bật máu mà vẫn không dừng.",
+      "tts_text": "Thoát vòng vây, anh đào hang tuyết bằng tay trần, móng tay bật máu mà vẫn không dừng.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Close action shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 digging a snow shelter cave with bare bleeding hands, broken fingernails and glowing blood in the snow, snow flying behind him as he burrows desperately away from the wolf pack, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "handheld_tense",
+      "ambient": "blizzard",
+      "vfx": [
+        "blizzard",
+        "blood_glow",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "sfx": [
+        "claw",
+        "heartbeat"
+      ],
+      "transition": "whip_right",
+      "pause_after": 0.3,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S20",
+      "act": "act2_combat",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Ấm... dưới lớp tuyết này có mạch địa nhiệt, đá đang nóng lên thật rồi!",
+      "tts_text": "Ấm, dưới lớp tuyết này có mạch địa nhiệt, đá đang nóng lên thật rồi!",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Close-up inside a snow cave, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 pressing his bleeding palm against dark stone glowing faintly orange with geothermal heat beneath melting snow, astonished face lit by warm light in the freezing cave, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_in",
+      "ambient": "cave",
+      "vfx": [
+        "embers",
+        "blood_glow"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "sfx": [
+        "heartbeat",
+        "dna_pulse"
+      ],
+      "transition": "cut",
+      "pause_after": 0.4,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S21",
+      "act": "skill_cutin",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "TÁI TẠO MỘT TẾ BÀO!",
+      "tts_text": "TÁI TẠO MỘT TẾ BÀO!",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Extreme close-up skill cut-in, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 staring in shock as glowing green veins of light spread from his torn shoulder across his neck and face, one eye reflecting DNA helix light, speedlines radiating behind him, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "whip_zoom_impact",
+      "ambient": "tense",
+      "vfx": [
+        "dna_regen",
+        "blood_glow",
+        "impact_frame",
+        "chromatic_hit",
+        "speedlines"
+      ],
+      "skill_name": "TÁI TẠO MỘT TẾ BÀO",
+      "skill_color": "dna",
+      "sfx": [
+        "cutin",
+        "dna_pulse",
+        "bass_drop"
+      ],
+      "transition": "flash",
+      "pause_after": 0.15,
+      "min_dur": 1.35
+    },
+    {
+      "id": "S22",
+      "act": "skill_unleash",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Vết rách trên vai phát sáng xanh lục, sợi thịt đan lại, da mới khép kín trước mắt anh.",
+      "tts_text": "Vết rách trên vai phát sáng xanh lục, sợi thịt đan lại, da mới khép kín trước mắt anh.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Macro cinematic shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 watching his torn shoulder wound glow bright green as luminous muscle fibers weave together and new skin seals shut over the injury, glowing blood turning into light particles inside the snow cave, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "whip_zoom_impact",
+      "ambient": "cave",
+      "vfx": [
+        "dna_regen",
+        "blood_glow",
+        "speedlines",
+        "impact_frame",
+        "chromatic_hit"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "sfx": [
+        "dna_pulse",
+        "heartbeat"
+      ],
+      "transition": "flash",
+      "pause_after": 0.35,
+      "min_dur": 3.4
+    },
+    {
+      "id": "S23",
+      "act": "skill_aftermath",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "whisper",
+      "text": "Không thể nào, cơ thể mình vừa tự sửa chữa như một cỗ máy sống vậy?",
+      "tts_text": "Không thể nào, cơ thể mình vừa tự sửa chữa như một cỗ máy sống vậy?",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Medium close-up, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 touching his completely healed shoulder through the torn jacket with trembling fingers, faint green light fading under his skin, disbelief and fear on his face in the warm snow cave, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_in",
+      "ambient": "cave",
+      "vfx": [
+        "dna_regen",
+        "embers"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "sfx": [
+        "dna_pulse",
+        "heartbeat"
+      ],
+      "transition": "dissolve",
+      "pause_after": 0.45,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S24",
+      "act": "act2_combat",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "cold",
+      "text": "Trong hang tuyết ấm dần, anh vừa thở phào thì mặt băng dưới chân khẽ rung lên.",
+      "tts_text": "Trong hang tuyết ấm dần, anh vừa thở phào thì mặt băng dưới chân khẽ rung lên.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Wide cave shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 exhaling in relief beside a small fire and glowing geothermal stone inside his snow shelter, then freezing as cracks tremble through the ice floor beneath his boots, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "handheld_tense",
+      "ambient": "cave",
+      "vfx": [
+        "fire",
+        "embers",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "ice_crack",
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.4,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S25",
+      "act": "act3_cliffhanger",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "whisper",
+      "text": "Gì vậy, động đất sao, hay thứ gì đó đang gõ từ dưới lớp băng?",
+      "tts_text": "Gì vậy, động đất sao, hay thứ gì đó đang gõ từ dưới lớp băng?",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Low angle close-up, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 pressing one ear toward the cracking ice floor of his snow cave, eyes wide as rhythmic knocking vibrations shake loose snow from the cave ceiling, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_in",
+      "ambient": "tense",
+      "vfx": [
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "sfx": [
+        "ice_crack",
+        "heartbeat",
+        "robot_servo"
+      ],
+      "transition": "cut",
+      "pause_after": 0.45,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S26",
+      "act": "act3_cliffhanger",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Vết nứt lan như mạng nhện, ánh đèn vàng yếu ớt chớp tắt sâu dưới mặt hồ đóng băng.",
+      "tts_text": "Vết nứt lan như mạng nhện, ánh đèn vàng yếu ớt chớp tắt sâu dưới mặt hồ đóng băng.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen"
+      ],
+      "prompt_en": "Top-down cinematic shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 crawling backward as spiderweb cracks spread across the frozen lake floor, a weak yellow mechanical light blinking deep beneath the translucent ice, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_out",
+      "ambient": "tense",
+      "vfx": [
+        "ice_slash",
+        "frost_vignette",
+        "embers"
+      ],
+      "skill_name": "",
+      "skill_color": "gold",
+      "sfx": [
+        "ice_crack",
+        "robot_servo",
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.4,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S27",
+      "act": "act3_cliffhanger",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Một con mắt máy... nó đang nhìn mình, nó còn sống sau bao nhiêu năm?",
+      "tts_text": "Một con mắt máy, nó đang nhìn mình, nó còn sống sau bao nhiêu năm?",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_r_01_tho_lo"
+      ],
+      "prompt_en": "Extreme close-up through cracked ice, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 kneeling and staring down in horror as the exact R-01 Thợ Lò from image 1 stares back from beneath the ice with one big glowing yellow eye on its round rusty riveted body, their faces separated only by fractured frozen glass, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "dolly_in",
+      "ambient": "tense",
+      "vfx": [
+        "frost_vignette",
+        "embers"
+      ],
+      "skill_name": "",
+      "skill_color": "gold",
+      "sfx": [
+        "robot_servo",
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.45,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S28",
+      "act": "act3_cliffhanger",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "urgent",
+      "text": "Bàn tay thép rỉ sét giật mạnh, năm ngón kim loại cào nát băng từ bên dưới.",
+      "tts_text": "Bàn tay thép rỉ sét giật mạnh, năm ngón kim loại cào nát băng từ bên dưới.",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_r_01_tho_lo"
+      ],
+      "prompt_en": "Action close-up, the exact R-01 Thợ Lò from image 1 thrusting a rusty steel claw hand upward from beneath the ice, five metal fingers scraping and shattering the frozen surface toward the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 recoiling beside the cracks, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "handheld_tense",
+      "ambient": "tense",
+      "vfx": [
+        "ice_slash",
+        "speedlines",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "gold",
+      "sfx": [
+        "robot_servo",
+        "ice_crack",
+        "claw"
+      ],
+      "transition": "whip_left",
+      "pause_after": 0.25,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S29",
+      "act": "act3_cliffhanger",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "urgent",
+      "text": "Không, đừng lại gần, buông ra, mày rốt cuộc là thứ gì vậy hả?",
+      "tts_text": "Không, đừng lại gần, buông ra, mày rốt cuộc là thứ gì vậy hả?",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_r_01_tho_lo"
+      ],
+      "prompt_en": "Dynamic low angle shot, the exact Lục Hàn (Trẻ - Xuyên Không) from image 0 scrambling backward through snow and kicking at the rusty claw arm of the exact R-01 Thợ Lò from image 1 bursting through the ice toward his ankle, panic on his face, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "handheld_tense",
+      "ambient": "tense",
+      "vfx": [
+        "blizzard",
+        "ice_slash",
+        "speedlines"
+      ],
+      "skill_name": "",
+      "skill_color": "gold",
+      "sfx": [
+        "robot_servo",
+        "ice_crack",
+        "heartbeat"
+      ],
+      "transition": "cut",
+      "pause_after": 0.2,
+      "min_dur": 2.6
+    },
+    {
+      "id": "S30",
+      "act": "act3_cliffhanger",
+      "speaker": "KỂ",
+      "voice": "Thiện Minh",
+      "emotion": "dramatic",
+      "text": "Bàn tay robot phá băng trồi lên, tóm chặt cổ chân Lục Hàn rồi kéo anh xuống vực tối!",
+      "tts_text": "Bàn tay rô-bốt phá băng trồi lên, tóm chặt cổ chân Lục Hàn rồi kéo anh xuống vực tối!",
+      "chars": [
+        "vchar_lam_han_tre_xuyen",
+        "vchar_r_01_tho_lo"
+      ],
+      "prompt_en": "Wide cinematic cliffhanger shot, the rusty steel hand of the exact R-01 Thợ Lò from image 1 bursting through shattered ice and clamping tightly around the ankle of the exact Lục Hàn (Trẻ - Xuyên Không) from image 0, dragging him screaming across the snow toward a black crack in the frozen aurora lake, Korean dark action manhwa anime, Solo Leveling style, sharp ink lineart, dramatic cel shading, warm orange firelight vs freezing cyan snowstorm, NO text, NO speech bubbles",
+      "camera": "whip_zoom_impact",
+      "ambient": "tense",
+      "vfx": [
+        "ice_slash",
+        "impact_frame",
+        "chromatic_hit",
+        "speedlines",
+        "frost_vignette"
+      ],
+      "skill_name": "",
+      "skill_color": "gold",
+      "sfx": [
+        "robot_servo",
+        "ice_crack",
+        "bass_drop"
+      ],
+      "transition": "fade_black",
+      "pause_after": 0.8,
+      "min_dur": 2.6
+    }
+  ]
+}
