@@ -1,4 +1,4 @@
-/* VSUB_PRO_VFX_V10_CAMERA_FLASHBACK */
+/* VSUB_PRO_VFX_V11_WEAPON_ROLE */
 // Pro V8 Sakuga Studio: Yutapon 3D Debris Cubes + Itano Circus Corkscrews + True Hitstop Freeze + RGB Split + Manga SFX + Weather/Whip-Pan + Dynamic AI Auto-Vault (# VSUB_VAULT) + Ufotable Bloom + 18+ 3D Chars + 14+ 3D Maps + 8 Combat Poses + 16 Skills
 (function () {
   'use strict';
@@ -83,6 +83,7 @@
   }
   function detectPhysicalAction(raw) {
     const t = _normVi(String(raw || '').replace(/\|/g, ' '));
+    if (/(phong lon|thanh kiem|rut kiem|vung kiem|cay gay|vung gay|go gay|hung khi|bo hung khi)/.test(t)) return 'weapon';
     if (/(ne sang|nghieng nguoi ne|ne don|tranh don|lach nguoi|chi do, gat|do, gat va ne|gat va ne)/.test(t)) return 'dodge';
     if (/(khoa.*co tay|do don|chan don|chup lay co ao|ghe sat tai|om co tay|gat tay|buong tay|dung lai|chan lai)/.test(t)) return 'block';
     if (/(lao toi|lao vao|xong vao|vung nam dam|tung nam dam|dam thang|dam vao mat|danh nhau|xong vao het|gio nam dam|tum co ao|dam nua)/.test(t)) return 'punch';
@@ -479,6 +480,75 @@
         sc: 1.07
       });
 
+      V('tu_seo', 'Tú Sẹo Boy Phố', [
+        'tu seo', 'tú sẹo', 'boy pho', 'boy phố', 'hoc sinh lop tren', 'học sinh lớp trên'
+      ], {
+        toc: 0, taydai: 1,
+        toc_: ['#7f1d1d', '#1c0a0a'],
+        ao: ['#6b7280', '#374151'],
+        aoK: 'so_mi',
+        quan: ['#1f2937', '#0b0f16'],
+        giay: ['#f1f5f9', '#64748b'],
+        giong: 'Adam bựa',
+        sc: 1.04
+      });
+
+      V('dai_ca_rau', 'Đại Ca Râu Bụi Phố', [
+        'dai ca rau', 'đại ca râu', 'dai ca bui pho', 'đại ca bụi phố', 'ke cam dau', 'kẻ cầm đầu'
+      ], {
+        toc: 2, taydai: 1,
+        toc_: ['#17130f', '#090604'],
+        ao: ['#17181c', '#07080a'],
+        aoK: 'so_mi',
+        quan: ['#111318', '#050608'],
+        giay: ['#1f1c18', '#0c0a08'],
+        giong: 'Thanh Bình',
+        sc: 1.12,
+        bung: 0.10
+      });
+
+      V('chi_hang', 'Chị Hằng Chủ Quán Nước', [
+        'chi hang', 'chị hằng', 'chi chu quan nuoc', 'chị chủ quán nước', 'chu quan nuoc', 'chủ quán nước'
+      ], {
+        toc: 2, nu: 1, taydai: 1,
+        toc_: ['#3a2417', '#1a0f08'],
+        ao: ['#f97316', '#c2410c'],
+        aoK: 'hoa',
+        quan: ['#312e4a', '#17142b'],
+        giay: ['#f1f5f9', '#64748b'],
+        giong: 'Mai Anh',
+        sc: 0.97,
+        mat: { nu: 1 }
+      });
+
+      V('thay_dung', 'Thầy Dũng Giám Thị', [
+        'thay dung', 'thầy dũng', 'thay giam thi', 'thầy giám thị', 'giam thi', 'giám thị'
+      ], {
+        toc: 6, taydai: 1,
+        toc_: ['#8a8f98', '#4b5563'],
+        ao: ['#bfdbfe', '#7aa7d9'],
+        aoK: 'vest',
+        quan: ['#374151', '#171d29'],
+        giay: ['#1f1c18', '#0c0a08'],
+        giong: 'Thiền Tâm Đức',
+        sc: 1.03,
+        mat: { kinh: 1 }
+      });
+
+      V('binh_hoc_sinh', 'Bình Học Sinh Nhỏ Con', [
+        'hoc sinh nho con', 'học sinh nhỏ con', 'nam sinh nho con', 'nam sinh nhỏ con'
+      ], {
+        toc: 5, taydai: 1,
+        toc_: ['#4a3220', '#241407'],
+        ao: ['#f8fafc', '#cbd5e1'],
+        aoK: 'hoc_sinh_nam',
+        quan: ['#5b6b7a', '#2c3947'],
+        giay: ['#f1f5f9', '#64748b'],
+        giong: 'Minh Đức',
+        sc: 0.92,
+        mat: { kinh: 1 }
+      });
+
       V('dao_si', 'Đạo Sĩ Trừ Tà Linh Dị', [
         'dao si', 'đạo sĩ', 'thay phap', 'thầy pháp', 'tru ta', 'trừ tà', 'linh di', 'linh dị', 'phong thuy', 'am duong su', 'âm dương sư'
       ], {
@@ -495,6 +565,20 @@
     }
   } catch (e) {
     console.warn('[vsub_pro_vfx] VAI register warn:', e);
+  }
+
+  // Hung khí đời thường cầm tay 3D (học đường no-magic): phóng lợn dài + lưỡi thép.
+  try {
+    if (typeof vat === 'function' && typeof VAT === 'object' && !VAT.phong_lon) {
+      vat('phong_lon', 'phóng lợn', ['cây phóng lợn', 'phóng lợn dài'], 'dai', L => {
+        L.ong([0, -0.78, 0], [0, 0.62, 0], 0.024, 0.020, '#5b3a22', 3, 9);
+        L.hop(-0.030, 0.62, -0.008, 0.030, 1.02, 0.008, '#dfe6f2');
+        L.mat([[-0.030, 1.02, 0], [0.030, 1.02, 0], [0, 1.16, 0], [0, 1.16, 0]], '#eef3fa');
+        L.hop(-0.045, 0.56, -0.045, 0.045, 0.64, 0.045, '#7f1d1d');
+      });
+    }
+  } catch (e) {
+    console.warn('[vsub_pro_vfx] phong_lon warn:', e);
   }
 
   // Texture áo giáp/áo choàng 2048x1024 sắc nét (truy cập trực tiếp lexical VAI, KHÔNG dùng window.VAI!)
@@ -1247,7 +1331,7 @@
   function _isTenseLine(raw, emotion) {
     if (emotion && /^(gian|ngac|khoc)$/.test(emotion)) return true;
     const t = _normVi(String(raw || ''));
-    return /(tien dau|gap doi|chet|tron la|dam nua|xoa clip|ban giam hieu|hem sau truong|mot minh|phong lon|me may|khong yen|quy xuong|nho doi|chup me|de doa|cuong doat|ky luat|tran tien|dung dong vao me|pha chuyen lam an|nop tien thay)/.test(t);
+    return /(tien dau|gap doi|chet|tron la|dam nua|xoa clip|ban giam hieu|hem sau truong|mot minh|phong lon|me may|khong yen|quy xuong|nho doi|chup me|de doa|cuong doat|ky luat|tran tien|dung dong vao me|pha chuyen lam an|nop tien thay|phong lon|thanh kiem|cay gay|cong an|hung khi|bo hung khi|ve phuong)/.test(t);
   }
   function spliceCloseupShots(tl, ci, t0, t1, speaker, listener, leadWide) {
     if (!tl || !Array.isArray(tl.shots) || t1 - t0 < 0.9 || !speaker) return;
@@ -1376,9 +1460,10 @@
                   const aX = (actor.ch.cho && typeof actor.ch.cho.x === 'number') ? actor.ch.cho.x : -0.8;
                   const bX = (target && target.ch.cho && typeof target.ch.cho.x === 'number') ? target.ch.cho.x : (aX < 0 ? 1.0 : -1.0);
                   const dirP = bX >= aX ? 1 : -1;
-                  const poseP = phys === 'punch' ? 'đấm' : phys === 'dodge' ? 'né đòn' : phys === 'block' ? 'đỡ đòn' : null;
+                  const poseP = phys === 'weapon' ? 'vung kiếm' : phys === 'punch' ? 'đấm' : phys === 'dodge' ? 'né đòn' : phys === 'block' ? 'đỡ đòn' : null;
                   let toX = aX;
-                  if (phys === 'punch' || phys === 'walk') toX = Math.max(-1.75, Math.min(1.75, bX - dirP * 0.58));
+                  if (phys === 'weapon') toX = Math.max(-1.75, Math.min(1.75, bX - dirP * 0.85));
+                  else if (phys === 'punch' || phys === 'walk') toX = Math.max(-1.75, Math.min(1.75, bX - dirP * 0.58));
                   else if (phys === 'dodge' || phys === 'retreat') toX = Math.max(-1.85, Math.min(1.85, aX - dirP * 0.72));
                   else if (phys === 'block') toX = Math.max(-1.75, Math.min(1.75, aX + dirP * 0.30));
                   if (Array.isArray(actor.ch.di) && Math.abs(toX - aX) >= 0.22) {
@@ -1391,7 +1476,7 @@
                     target.ch.ev.sort((a, b) => a.t - b.t);
                   }
                   if (sceneIdxP >= 0 && t1P - t0P >= 1.05) {
-                    spliceActionShots(tl, sceneIdxP, t0P, t1P, actor.nm, target ? target.nm : '', phys === 'punch' ? 'toc_do' : 'khien');
+                    spliceActionShots(tl, sceneIdxP, t0P, t1P, actor.nm, target ? target.nm : '', (phys === 'punch' || phys === 'weapon') ? 'toc_do' : 'khien');
                   }
                 }
               }
