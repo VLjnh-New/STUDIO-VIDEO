@@ -21,6 +21,15 @@ def log(*args) -> None:
     print(*args, flush=True)
 
 
+def get_ffmpeg() -> str:
+    import shutil
+    p = shutil.which("ffmpeg")
+    if p:
+        return p
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
 def motion_blur_horizontal(frame: np.ndarray, ksize: int) -> np.ndarray:
     k = max(3, int(ksize) | 1)
     kernel = np.zeros((k, k), dtype=np.float32)
@@ -93,8 +102,9 @@ def main() -> None:
 
     # Build raw stitched video with in-place frame-accurate transitions (total frame count == exact timeline!)
     raw_mp4 = out_mp4.with_suffix(".video_only.mp4")
+    ff_bin = get_ffmpeg()
     ff_cmd = [
-        "ffmpeg", "-y", "-v", "error",
+        ff_bin, "-y", "-v", "error",
         "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
         "-i", "-",
         "-c:v", "libx264", "-pix_fmt", "yuv420p",
@@ -153,7 +163,7 @@ def main() -> None:
 
     # Mux with loudnorm stereo audio (exact -shortest safe sync)
     mux_cmd = [
-        "ffmpeg", "-y", "-v", "error",
+        ff_bin, "-y", "-v", "error",
         "-i", str(raw_mp4),
         "-i", str(master_wav),
         "-map", "0:v:0", "-map", "1:a:0",
