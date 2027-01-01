@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VSUB_ANIME2D_RIG_V4
+# VSUB_ANIME2D_RIG_V5
 """anime2d/render_audio.py — Fixed Vina-TTS Multi-Voice (English --mood + Fail-Loud Guard) + 24Hz Lip-Sync RMS + Cinema Audio."""
 
 from __future__ import annotations
