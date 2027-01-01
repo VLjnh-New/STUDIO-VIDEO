@@ -1,0 +1,182 @@
+# VSUB_MANJU_25D_V1
+name: Dung phim AI Man Kich 2.5D
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan_path:
+        description: "Duong dan file *.manju.json trong repo"
+        required: true
+      char_refs_dir:
+        description: "Thu muc chua char_refs/*.jpg trong repo"
+        required: false
+        default: ""
+      ten_file:
+        description: "Ten file MP4 dau ra (khong duoi)"
+        required: false
+        default: "manju_tap_1"
+      ma:
+        description: "Tag Release GitHub"
+        required: true
+      art_model:
+        description: "Model anh Workers AI"
+        required: false
+        default: "@cf/black-forest-labs/flux-2-klein-4b"
+
+permissions:
+  contents: write
+
+jobs:
+  am_thanh:
+    name: "1. Vina-TTS Da Giong + Am Thanh Dien Anh"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Nho vina-tts (Rust TTS sieu toc)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/bin/vina-tts
+            ~/.vina-tts
+          key: vsub-vinatts-v3-${{ runner.os }}
+      - name: Cai vina-tts & thu vien
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          bash .github/cai_vinatts.sh
+          pip install -q numpy
+      - name: Tao giong Vina-TTS + Ambient + SFX + Timeline
+        env:
+          PATH: /home/runner/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          VINATTS_WORKERS: "4"
+        run: |
+          mkdir -p work_audio
+          python3 manju/render_audio.py "${{ inputs.plan_path }}" work_audio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manju-audio-${{ inputs.ma }}
+          path: |
+            work_audio/timeline.json
+            work_audio/master_audio.wav
+          retention-days: 1
+
+  ve_tranh:
+    name: "2. Ve Tranh Manhwa 16:9 Khoa Nhan Vat (${{ matrix.shard }})"
+    needs: am_thanh
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: manju-audio-${{ inputs.ma }}
+          path: work_audio
+      - name: Cai thu vien ve anh
+        run: pip install -q httpx pillow
+      - name: Sinh khung tranh Manhwa 1280x720 (FLUX.2-Klein)
+        env:
+          MANJU_ART_URL: ${{ secrets.MANJU_ART_URL }}
+          MANJU_ART_KEY: ${{ secrets.MANJU_ART_KEY }}
+          MANJU_ART_MODEL: ${{ inputs.art_model }}
+        run: |
+          mkdir -p work_art
+          REFS_DIR="${{ inputs.char_refs_dir }}"
+          if [ -z "$REFS_DIR" ]; then REFS_DIR="work_empty_refs"; mkdir -p "$REFS_DIR"; fi
+          python3 manju/gen_art.py work_audio/timeline.json "$REFS_DIR" work_art --shard-idx ${{ matrix.shard }} --shard-total 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manju-art-${{ inputs.ma }}-s${{ matrix.shard }}
+          path: work_art/*.jpg
+          retention-days: 1
+
+  dung_25d:
+    name: "3. Render 2.5D Depth-Parallax + Sakuga VFX (${{ matrix.shard }})"
+    needs: [am_thanh, ve_tranh]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: manju-audio-${{ inputs.ma }}
+          path: work_audio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: manju-art-${{ inputs.ma }}-s*
+          path: work_art
+          merge-multiple: true
+      - name: Cache Depth-Anything-V2-Small ONNX
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/vsub_manju
+          key: vsub-manju-depth-v1-${{ runner.os }}
+      - name: Cai FFmpeg, Font Tieng Viet & OpenCV/ONNX
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
+          pip install -q opencv-python-headless numpy pillow onnxruntime httpx
+      - name: Render 2.5D Depth Parallax + Sakuga Skill VFX (24 FPS CFR)
+        run: |
+          mkdir -p work_clips
+          python3 manju/render_shots_25d.py work_audio/timeline.json work_art work_clips --shard-idx ${{ matrix.shard }} --shard-total 8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manju-clips-${{ inputs.ma }}-s${{ matrix.shard }}
+          path: work_clips/*.mp4
+          retention-days: 1
+
+  ghep_phim:
+    name: "4. Ghep Chuyen Canh + Loudnorm + Phat Hanh MP4 720p"
+    needs: [am_thanh, ve_tranh, dung_25d]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: manju-audio-${{ inputs.ma }}
+          path: work_audio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: manju-art-${{ inputs.ma }}-s*
+          path: work_art
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: manju-clips-${{ inputs.ma }}-s*
+          path: work_clips
+          merge-multiple: true
+      - name: Cai FFmpeg & OpenCV
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q opencv-python-headless numpy
+      - name: Ghep phim hoan chinh 1280x720 24 FPS CFR
+        run: |
+          mkdir -p output
+          SAFE_NAME=$(echo "${{ inputs.ten_file }}" | tr -cd 'a-zA-Z0-9_-')
+          if [ -z "$SAFE_NAME" ]; then SAFE_NAME="manju_tap"; fi
+          python3 manju/merge_episode.py work_audio/timeline.json work_clips work_audio/master_audio.wav "output/${SAFE_NAME}.mp4" work_art
+          ls -lh output/
+      - name: Dang GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.ma }}"
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          FILES=$(ls output/*.mp4 output/*.jpg 2>/dev/null || ls output/*.mp4)
+          gh release create "$TAG" $FILES --title "$TAG" --notes "AI Man Kich 2.5D (1280x720 24fps CFR · FLUX.2-Klein Character-Locked · Depth-Anything-V2)"
