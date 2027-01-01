@@ -1,4 +1,4 @@
-// VSUB_ANIME2D_RIG_V6_30FPS
+// VSUB_ANIME2D_CATDIEU_V7_30FPS
 'use strict';
 
 const fs = require('fs');
@@ -754,7 +754,7 @@ async function main() {
   const ctx = canvas.getContext('2d');
 
   const myShots = shots.filter((_, i) => (i % shardTotal) === shardIdx);
-  console.log(`[anime2d] Shard ${shardIdx}/${shardTotal}: rendering ${myShots.length}/${shots.length} Pro V19 Full-Sprite Anime shots @ ${FPS}fps CFR (bgs=${Object.keys(bgImgs).length}, spriteSets=${Object.keys(spritesById).length}, vfx=${Object.keys(vfxImgs).length})`);
+  console.log(`[anime2d] Shard ${shardIdx}/${shardTotal}: rendering ${myShots.length}/${shots.length} Cat Dieu / Gau 2D Pro V21 shots @ ${FPS}fps CFR (bgs=${Object.keys(bgImgs).length}, vfx=${Object.keys(vfxImgs).length})`);
 
   for (const sh of myShots) {
     const idx = sh.index ?? 0;
