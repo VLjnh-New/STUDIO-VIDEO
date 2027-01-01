@@ -106,6 +106,7 @@ function computeActorPose(actor, u, t, durS, lipOpen) {
     const ph = t * freq + seed;
     pose.stridePhase = ph;
     pose.strideAmp = 48;
+    pose.allowBackSwing = true;
     pose.bodyRot = 0.28 + Math.sin(ph * 2) * 0.04;
     pose.hipY = -104 - Math.abs(Math.sin(ph)) * 12;
     pose.footLX = Math.sin(ph) * 48;
@@ -113,28 +114,31 @@ function computeActorPose(actor, u, t, durS, lipOpen) {
     pose.footRX = Math.sin(ph + Math.PI) * 48;
     pose.footRY = -Math.max(0, -Math.cos(ph + Math.PI)) * 28;
     if (pose.prop) {
-      pose.handFX = 48 + Math.sin(ph) * 10;
+      pose.handFX = 46 + Math.sin(ph) * 10;
       pose.handFY = -152 + Math.cos(ph) * 12;
       pose.propAng = 0.25 + Math.sin(ph) * 0.12;
+      pose.handBX = 16 + Math.sin(ph + Math.PI) * 26;
+      pose.handBY = -124 - Math.cos(ph) * 12;
     } else {
-      pose.handFX = Math.sin(ph + Math.PI) * 44;
-      pose.handFY = -132 + Math.cos(ph) * 16;
+      pose.handFX = 8 + Math.sin(ph + Math.PI) * 34;
+      pose.handFY = -128 + Math.cos(ph) * 14;
+      pose.handBX = 24 + Math.sin(ph) * 32;
+      pose.handBY = -128 - Math.cos(ph) * 14;
     }
-    pose.handBX = Math.sin(ph) * 44;
-    pose.handBY = -132 - Math.cos(ph) * 16;
   } else if (act === 'walk') {
     const ph = t * 6.8 + seed;
     pose.stridePhase = ph;
     pose.strideAmp = 28;
+    pose.allowBackSwing = true;
     pose.bodyRot = 0.08;
     pose.hipY = -108 - Math.abs(Math.sin(ph)) * 5;
     pose.footLX = Math.sin(ph) * 28;
     pose.footLY = -Math.max(0, -Math.cos(ph)) * 14;
     pose.footRX = Math.sin(ph + Math.PI) * 28;
     pose.footRY = -Math.max(0, -Math.cos(ph + Math.PI)) * 14;
-    pose.handFX = -10 + Math.sin(ph + Math.PI) * 24;
+    pose.handFX = 6 + Math.sin(ph + Math.PI) * 22;
     pose.handFY = -118;
-    pose.handBX = 16 + Math.sin(ph) * 24;
+    pose.handBX = 22 + Math.sin(ph) * 22;
     pose.handBY = -118;
   } else if (act === 'strike_flint') {
     // Rapid hands striking flint stones together emitting sparks!
@@ -145,89 +149,91 @@ function computeActorPose(actor, u, t, durS, lipOpen) {
     pose.handFX = 42 + st * 12; pose.handFY = -108 - Math.abs(st) * 8;
     pose.handBX = 56 - st * 10; pose.handBY = -106;
   } else if (act === 'swing_torch' || act === 'fire_ring_cast' || act === 'slash_lunge') {
-    // Anticipation crouch -> EXPLOSIVE 2D SMEAR SWING -> Follow-through!
+    // Anticipation wind-up (raised cleanly forward-up, NEVER behind head!) -> EXPLOSIVE 2D SMEAR SWING -> Follow-through!
     if (u < 0.24) {
       const k = u / 0.24;
-      pose.hipY = -102 + k * 14;
-      pose.bodyRot = -0.20 * k;
-      pose.handFX = -42 - k * 16; pose.handFY = -175 - k * 14;
-      pose.handBX = 28; pose.handBY = -135;
-      pose.propAng = -0.9;
+      pose.hipY = -102 + k * 12;
+      pose.bodyRot = -0.14 * k;
+      pose.handFX = 10 + k * 12; pose.handFY = -195 - k * 22;
+      pose.handBX = 36; pose.handBY = -136;
+      pose.propAng = -0.35 - k * 0.25;
     } else if (u < 0.56) {
       const k = easeInOut((u - 0.24) / 0.32);
-      pose.hipY = -88 - Math.sin(k * Math.PI) * 14;
-      pose.bodyRot = lerp(-0.20, 0.36, k);
-      const ang = lerp(-2.2, 0.65, k);
-      pose.handFX = 18 + Math.cos(ang) * 68;
-      pose.handFY = -152 + Math.sin(ang) * 58;
-      pose.handBX = -22; pose.handBY = -126;
-      pose.footLX = -38; pose.footRX = 46;
+      pose.hipY = -90 - Math.sin(k * Math.PI) * 14;
+      pose.bodyRot = lerp(-0.14, 0.32, k);
+      const ang = lerp(-1.35, 0.48, k);
+      pose.handFX = 18 + Math.cos(ang) * 62;
+      pose.handFY = -150 + Math.sin(ang) * 52;
+      pose.handBX = 26; pose.handBY = -124;
+      pose.footLX = -36; pose.footRX = 44;
       pose.propAng = ang + 1.1;
       pose.swingVel = 1.0;
     } else {
       const k = (u - 0.56) / 0.44;
       pose.hipY = -96 - Math.sin(t * 4) * 3;
-      pose.bodyRot = 0.24 - k * 0.10;
-      pose.handFX = 74; pose.handFY = -146 + Math.sin(t * 6) * 6;
-      pose.handBX = -18; pose.handBY = -124;
-      pose.footLX = -34; pose.footRX = 42;
-      pose.propAng = 0.35;
+      pose.bodyRot = 0.22 - k * 0.08;
+      pose.handFX = 68; pose.handFY = -148 + Math.sin(t * 6) * 6;
+      pose.handBX = 28; pose.handBY = -126;
+      pose.footLX = -32; pose.footRX = 40;
+      pose.propAng = 0.32;
     }
   } else if (act === 'dodge_roll') {
+    // Whole-body curled acrobatic tuck roll (limbs stay 100% attached during full 360 spin!)
     const k = clamp(u * 1.4, 0, 1);
-    pose.hipY = -64 - Math.sin(k * Math.PI) * 55;
-    pose.bodyRot = k * Math.PI * 2;
-    pose.footLX = -26; pose.footLY = -20;
-    pose.footRX = 22; pose.footRY = -22;
-    pose.handFX = 28; pose.handFY = -95;
-    pose.handBX = -20; pose.handBY = -95;
+    pose.hipY = -68 - Math.sin(k * Math.PI) * 52;
+    pose.bodyRot = 0.42;
+    pose.rollSpin = k * Math.PI * 2;
+    pose.footLX = -18; pose.footLY = -28;
+    pose.footRX = 14; pose.footRY = -30;
+    pose.handFX = 32; pose.handFY = -108;
+    pose.handBX = 42; pose.handBY = -114;
   } else if (act === 'knockback_fly') {
     // Hit & launched backwards sliding across snow!
     const k = clamp(u * 1.35, 0, 1);
-    pose.hipY = -72 - Math.sin(k * Math.PI) * 95;
-    pose.bodyRot = -0.85 * Math.sin(k * Math.PI) - 0.55;
-    pose.handFX = 42; pose.handFY = -168;
-    pose.handBX = 58; pose.handBY = -148;
-    pose.footLX = -44; pose.footLY = -18;
-    pose.footRX = -12; pose.footRY = -10;
+    pose.hipY = -74 - Math.sin(k * Math.PI) * 90;
+    pose.bodyRot = -0.68 * Math.sin(k * Math.PI) - 0.42;
+    pose.handFX = 32; pose.handFY = -156;
+    pose.handBX = 48; pose.handBY = -140;
+    pose.footLX = -40; pose.footLY = -16;
+    pose.footRX = -10; pose.footRY = -8;
   } else if (act === 'wound_regen') {
-    // Clutching injured glowing green shoulder, trembling then standing tall!
+    // Clutching glowing green chest/shoulder naturally from below — ZERO chicken-wing elbow sticking behind back!
     pose.woundGlow = 0.65 + 0.35 * Math.sin(t * 10);
-    pose.hipY = -98 - u * 10;
-    pose.bodyRot = 0.18 - u * 0.16;
-    pose.handFX = -6; pose.handFY = -164 + Math.sin(t * 12) * 3; // clutching shoulder!
-    pose.handBX = 28; pose.handBY = -126;
-    pose.headTilt = -0.14 + u * 0.18;
+    pose.hipY = -100 - u * 8;
+    pose.bodyRot = 0.16 - u * 0.14;
+    pose.handFX = 24; pose.handFY = -146 + Math.sin(t * 12) * 3;
+    pose.handBX = 34; pose.handBY = -126;
+    pose.headTilt = -0.12 + u * 0.16;
   } else if (act === 'kneel_pant') {
     const br = Math.sin(t * 5.2);
-    pose.hipY = -74 + br * 4;
-    pose.bodyRot = 0.28 + br * 0.04;
-    pose.footLX = -42; pose.footLY = -2;
+    pose.hipY = -78 + br * 4;
+    pose.bodyRot = 0.24 + br * 0.04;
+    pose.footLX = -34; pose.footLY = -2;
     pose.footRX = 24; pose.footRY = 0;
-    pose.handFX = 28; pose.handFY = -62;
-    pose.handBX = -14; pose.handBY = -76;
+    pose.handFX = 28; pose.handFY = -74;
+    pose.handBX = 38; pose.handBY = -86;
   } else if (act === 'talk_intense') {
-    // Slot-Driven Expressive Acting (FunnyAnimationAssitant pattern: switches gesture & elastic bounce on every speech clause!)
+    // Slot-Driven Expressive Acting — BOTH arms stay naturally forward/beside torso (ZERO backward sticking arm stubs!)
     const clauseIdx = actor.clauseIdx || 0;
     const g = Math.sin(t * 5.0 + seed + clauseIdx * 1.7) * (0.45 + lipOpen * 0.95);
     const gestureKind = (Math.abs(seed) + clauseIdx) % 4;
-    pose.bodyRot = 0.05 + g * 0.055 + lipOpen * 0.045;
-    pose.headTilt = -0.04 + lipOpen * 0.13 * Math.sin(t * 7.8 + seed);
+    pose.bodyRot = 0.05 + g * 0.05 + lipOpen * 0.04;
+    pose.headTilt = -0.04 + lipOpen * 0.12 * Math.sin(t * 7.8 + seed);
     pose.hipY = -108 + Math.sin(t * 3.4 + seed) * 3.0 - lipOpen * 5.0;
     pose.squashAmt = actor.clausePulse || 0;
     if (gestureKind === 0) {
-      pose.handFX = 52 + g * 24; pose.handFY = -152 - lipOpen * 22;
-      pose.handBX = -22 + Math.sin(t * 3) * 8; pose.handBY = -114;
+      pose.handFX = 46 + g * 18; pose.handFY = -148 - lipOpen * 18;
+      pose.handBX = 28 + Math.sin(t * 3) * 6; pose.handBY = -118;
     } else if (gestureKind === 1) {
-      pose.handFX = 34 + g * 14; pose.handFY = -162 - lipOpen * 16;
-      pose.handBX = 54 - g * 12; pose.handBY = -148 - lipOpen * 12;
-      pose.footLX = -26; pose.footRX = 28;
+      pose.handFX = 32 + g * 14; pose.handFY = -156 - lipOpen * 14;
+      pose.handBX = 52 - g * 10; pose.handBY = -144 - lipOpen * 10;
+      pose.footLX = -24; pose.footRX = 26;
     } else if (gestureKind === 2) {
-      pose.handFX = 62 + g * 16; pose.handFY = -134 - lipOpen * 18;
-      pose.handBX = 22; pose.handBY = -138 + g * 10;
+      pose.handFX = 56 + g * 14; pose.handFY = -134 - lipOpen * 16;
+      pose.handBX = 24; pose.handBY = -126 + g * 8;
     } else {
-      pose.handFX = 26 + g * 18; pose.handFY = -142 - lipOpen * 16;
-      pose.handBX = -28; pose.handBY = -126 + g * 12;
+      pose.handFX = 28 + g * 16; pose.handFY = -142 - lipOpen * 14;
+      pose.handBX = 18; pose.handBY = -122 + g * 10;
     }
   } else if (act === 'hand_grab_drag') {
     // Struggling wildly as giant robot hand clamps ankle and drags Luc Han downward (stays visible in frame!)
@@ -924,6 +930,69 @@ async function main() {
           ctx.restore();
         } else if (fxSet.has('fire_ring') || fxSet.has('campfire')) {
           drawStageBackFX(ctx, fxSet, u, tLocal, fxCenter, focusX);
+        }
+
+        // PRO V19.3 REAL WOLF PACK ("BẦY SÓI BĂNG"): Render 3–4 stalking/lunging pack wolves + glowing cyan eyes in dark snowy woods around Alpha Wolf!
+        const packWolfItem = computed.find(it => {
+          const r = String(it.def.rig || it.actor.rig || '').toLowerCase();
+          return r === 'wolf' || r === 'beast';
+        });
+        const packHeroItem = computed.find(it => String(it.def.rig || it.actor.rig || 'human').toLowerCase() === 'human');
+        if (packWolfItem) {
+          const wCid = String(packWolfItem.actor.id || '').toLowerCase();
+          const wSp = spritesById[wCid] || spritesById[String(packWolfItem.actor.ref_id || '').toLowerCase()] || null;
+          const wFace = packWolfItem.actor.facing !== undefined ? packWolfItem.actor.facing : (packWolfItem.pose.vx < -10 ? -1 : 1);
+          const wx = packWolfItem.pose.x;
+          const wAct = String(packWolfItem.actor.action || 'wolf_prowl').toLowerCase();
+          const isPackLeap = (wAct === 'wolf_lunge' || wAct === 'wolf_bite');
+          // 1. Eerie pairs of glowing cyan pack eyes lurking in dark snowy woods!
+          if (!isIndoor) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (const [ex, ey, phE] of [[145, GROUND_Y - 190, 0.2], [320, GROUND_Y - 225, 1.4], [960, GROUND_Y - 210, 2.3], [1135, GROUND_Y - 180, 3.1]]) {
+              const blinkE = Math.sin(tLocal * 2.2 + phE) > -0.78 ? 1 : 0.12;
+              const bobE = Math.sin(tLocal * 3.1 + phE) * 4;
+              ctx.fillStyle = `rgba(56, 224, 255, ${0.85 * blinkE})`;
+              ctx.beginPath(); ctx.ellipse(ex - 7, ey + bobE, 5, 2.6, 0.12, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.ellipse(ex + 7, ey + bobE, 5, 2.6, -0.12, 0, Math.PI * 2); ctx.fill();
+              const eg = ctx.createRadialGradient(ex, ey + bobE, 2, ex, ey + bobE, 24);
+              eg.addColorStop(0, `rgba(56, 224, 255, ${0.38 * blinkE})`);
+              eg.addColorStop(1, 'rgba(56, 224, 255, 0)');
+              ctx.fillStyle = eg;
+              ctx.beginPath(); ctx.arc(ex, ey + bobE, 24, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          }
+          // 2. Subordinate Frost Pack Wolves flanking behind & opposite Alpha Wolf (independent gallop/leap phases!)
+          const packMembers = [
+            { dx: -wFace * 270, dy: -42, f: wFace, sc: 0.66, br: 0.66, ph: 2.3, leapMul: 0.45 },
+            { dx: -wFace * 155, dy: -22, f: wFace, sc: 0.78, br: 0.78, ph: 1.2, leapMul: 0.75 },
+          ];
+          // Add opposite-flank pack wolf surrounding the hero when wide / clash / fire_ring!
+          if (packHeroItem && (fxSet.has('fire_ring') || camMode === 'wide' || camMode === 'action_clash' || camMode === 'follow_actor')) {
+            const hx = packHeroItem.pose.x;
+            const oppDir = (wx >= hx) ? -1 : 1;
+            const oppX = clamp(hx + oppDir * 245, 70, W - 70);
+            if (Math.abs(oppX - hx) > 130) {
+              packMembers.push({ absX: oppX, dy: -24, f: -oppDir, sc: 0.76, br: 0.76, ph: 3.7, leapMul: 0.60 });
+            }
+          }
+          for (const pm of packMembers) {
+            const px = pm.absX !== undefined ? pm.absX : (wx + pm.dx);
+            const pLeap = isPackLeap ? (-Math.sin(clamp((u - 0.18) / 0.58, 0, 1) * Math.PI) * 95 * pm.leapMul) : 0;
+            const pPose = {
+              ...packWolfItem.pose,
+              x: px,
+              y: GROUND_Y + pm.dy + pLeap,
+              leapY: pLeap,
+              stridePhase: (packWolfItem.pose.stridePhase || tLocal * 5.2) + pm.ph,
+              strideAmp: Math.max(22, packWolfItem.pose.strideAmp || 24),
+              jawOpen: Math.max(0.25, (packWolfItem.pose.jawOpen || 0.3) * 0.9),
+              bodyRot: (packWolfItem.pose.bodyRot || 0) * 0.75,
+            };
+            const pCfg = { ...packWolfItem.def, packScale: pm.sc, packBright: pm.br, packAlpha: 0.96 };
+            drawWolfRig(ctx, pCfg, pPose.x, pPose.y, pm.f, pPose, tLocal + pm.ph * 0.35, 0, 0, wSp);
+          }
         }
 
         for (const item of computed) {
