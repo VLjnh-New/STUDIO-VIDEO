@@ -53,130 +53,168 @@ function drawTexturedBone(ctx, img, x0, y0, x1, y1, widthPx, darkMul, padStart, 
   ctx.restore();
 }
 
-/** Draw a cel-shaded Manhwa clothed limb segment with fabric folds, knee/elbow seam & anime ink outline! */
-function drawTaperedLimb(ctx, x0, y0, x1, y1, w0, w1, color, rimColor, isLower) {
-  const dx = x1 - x0, dy = y1 - y0;
-  const len = Math.max(1, Math.hypot(dx, dy));
-  const ang = Math.atan2(dy, dx);
-  ctx.save();
-  ctx.translate(x0, y0);
-  ctx.rotate(ang);
-  const dark = shadeHex(color, 0.58);
-  const hi = shadeHex(color, 1.24);
-  const grd = ctx.createLinearGradient(0, -w0, 0, w0);
-  grd.addColorStop(0, hi);
-  grd.addColorStop(0.24, color);
-  grd.addColorStop(0.56, color);
-  grd.addColorStop(0.58, dark);
-  grd.addColorStop(1, shadeHex(color, 0.45));
+/** Draw ONE seamless continuous 2-bone cel-shaded limb (shoulder->elbow->wrist or hip->knee->ankle) — ZERO detached caps, ZERO double ends, ZERO zebra ink bars! */
+function drawSeamlessLimb2Bone(ctx, x0, y0, jx, jy, ex, ey, w0, w1, w2, color, opts) {
+  const o = opts || {};
+  const isFur = Boolean(o.isFur);
+  const isSkin = Boolean(o.isSkin);
+  const dark = shadeHex(color, isSkin ? 0.80 : (isFur ? 0.80 : 0.64));
+  const hi = shadeHex(color, isSkin ? 1.08 : (isFur ? 1.12 : 1.18));
 
-  // Tapered anime sleeve/trouser silhouette with subtle cloth flare instead of plain round pipe
-  const mid = len * 0.52;
-  const wm = (w0 + w1) * 0.5 + 1.4;
-  ctx.beginPath();
-  ctx.moveTo(0, -w0);
-  ctx.quadraticCurveTo(mid, -wm, len, -w1);
-  ctx.arc(len, 0, w1, -Math.PI / 2, Math.PI / 2);
-  ctx.quadraticCurveTo(mid, wm * 0.92, 0, w0);
-  ctx.arc(0, 0, w0, Math.PI / 2, -Math.PI / 2);
-  ctx.closePath();
+  const a1 = Math.atan2(jy - y0, jx - x0);
+  const a2 = Math.atan2(ey - jy, ex - jx);
+  const n1x = -Math.sin(a1), n1y = Math.cos(a1);
+  const n2x = -Math.sin(a2), n2y = Math.cos(a2);
+  // Averaged smooth joint normal so elbow/knee never pinches or sticks out!
+  let jnx = n1x + n2x, jny = n1y + n2y;
+  const jnl = Math.hypot(jnx, jny);
+  if (jnl > 0.25) { jnx /= jnl; jny /= jnl; } else { jnx = n1x; jny = n1y; }
+  const miter = clamp(1 / Math.max(0.55, jnx * n1x + jny * n1y), 1.0, 1.38);
+
+  const buildPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(x0 + n1x * w0, y0 + n1y * w0);
+    ctx.lineTo(jx + jnx * w1 * miter, jy + jny * w1 * miter);
+    ctx.lineTo(ex + n2x * w2, ey + n2y * w2);
+    ctx.arc(ex, ey, w2, a2 + Math.PI / 2, a2 - Math.PI / 2, true);
+    ctx.lineTo(jx - jnx * w1 * miter, jy - jny * w1 * miter);
+    ctx.lineTo(x0 - n1x * w0, y0 - n1y * w0);
+    ctx.arc(x0, y0, w0, a1 - Math.PI / 2, a1 + Math.PI / 2, true);
+    ctx.closePath();
+  };
+
+  ctx.save();
+  buildPath();
+  const minX = Math.min(x0, jx, ex) - w0, maxX = Math.max(x0, jx, ex) + w0;
+  const minY = Math.min(y0, jy, ey) - w0, maxY = Math.max(y0, jy, ey) + w0;
+  const grd = ctx.createLinearGradient(minX, minY, maxX, maxY);
+  grd.addColorStop(0, hi);
+  grd.addColorStop(0.52, color);
+  grd.addColorStop(0.56, dark);
+  grd.addColorStop(1, dark);
   ctx.fillStyle = grd;
   ctx.fill();
 
-  // Sharp Manhwa cloth crease strokes inside limb
-  ctx.strokeStyle = 'rgba(8, 12, 22, 0.48)';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(len * 0.25, -w0 * 0.35);
-  ctx.lineTo(len * 0.45, w0 * 0.45);
-  ctx.moveTo(len * 0.62, -w1 * 0.45);
-  ctx.lineTo(len * 0.78, w1 * 0.35);
-  ctx.stroke();
-
-  // Tactical cuff / knee strap on lower segments
-  if (isLower) {
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(len - 9, -w1 * 0.95, 7, w1 * 1.9);
-  }
-
-  if (rimColor) {
-    ctx.strokeStyle = rimColor;
-    ctx.lineWidth = 1.8;
+  // Clip interior details strictly inside the seamless limb silhouette!
+  ctx.save();
+  buildPath();
+  ctx.clip();
+  // Subtle single cel-shaded elbow/knee crease (NEVER thick zebra stripes!)
+  if (!isFur && !isSkin) {
+    ctx.strokeStyle = 'rgba(8, 12, 22, 0.34)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(3, -w0 + 1.8);
-    ctx.lineTo(len - 3, -w1 + 1.8);
+    ctx.moveTo(jx - jnx * w1 * 0.65, jy - jny * w1 * 0.65);
+    ctx.lineTo(jx + jnx * w1 * 0.25, jy + jny * w1 * 0.25);
+    ctx.stroke();
+    if (o.cuff) {
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(a2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-10, -w2 * 1.15, 8, w2 * 2.3);
+      ctx.restore();
+    }
+  }
+  if (o.rimColor) {
+    ctx.strokeStyle = o.rimColor;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x0 - n1x * (w0 - 2), y0 - n1y * (w0 - 2));
+    ctx.lineTo(jx - jnx * (w1 - 2), jy - jny * (w1 - 2));
+    ctx.lineTo(ex - n2x * (w2 - 2), ey - n2y * (w2 - 2));
     ctx.stroke();
   }
+  ctx.restore();
+
+  // Crisp outer anime ink contour around the ENTIRE continuous 2-bone limb!
+  buildPath();
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.7;
+  ctx.lineWidth = isSkin ? 2.0 : 2.5;
   ctx.lineJoin = 'round';
   ctx.stroke();
   ctx.restore();
 }
 
-/** Draw a sculpted Manhwa gloved hand / gripping fist (NO plain circle balls!). */
-function drawAnimeHand(ctx, hx, hy, ang, grip, darkMul) {
+/** Legacy single-segment cel-shaded limb helper (with proper clipped creases + outer ink outline). */
+function drawTaperedLimb(ctx, x0, y0, x1, y1, w0, w1, color, rimColor, isLower) {
+  drawSeamlessLimb2Bone(ctx, x0, y0, (x0 + x1) * 0.5, (y0 + y1) * 0.5, x1, y1, w0, (w0 + w1) * 0.5, w1, color, { rimColor, cuff: Boolean(isLower) });
+}
+
+/** Draw a sculpted Manhwa gloved hand / gripping fist (or slender bare anime hand for female/hologram!). */
+function drawAnimeHand(ctx, hx, hy, ang, grip, darkMul, bareSkin) {
   ctx.save();
   ctx.translate(hx, hy);
   ctx.rotate(ang);
+  if (bareSkin) {
+    ctx.fillStyle = shadeHex(bareSkin, darkMul || 1.0);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(3, 0, 7.5, 4.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   const col = shadeHex('#334155', darkMul || 1.0);
   const dark = shadeHex('#1e293b', darkMul || 1.0);
   ctx.fillStyle = col;
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.0;
   // Gloved wrist cuff + angular Manhwa palm/knuckles
   ctx.beginPath();
-  ctx.moveTo(-5, -6);
-  ctx.lineTo(7, -7);
-  ctx.lineTo(12, -2);
-  ctx.lineTo(11, 5);
-  ctx.lineTo(5, 7);
-  ctx.lineTo(-5, 6);
+  ctx.moveTo(-4, -5.5);
+  ctx.lineTo(6.5, -6.2);
+  ctx.lineTo(11, -1.8);
+  ctx.lineTo(10, 4.8);
+  ctx.lineTo(4.5, 6.2);
+  ctx.lineTo(-4, 5.5);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // Folded thumb / finger crease lines
   ctx.fillStyle = dark;
   ctx.beginPath();
-  ctx.roundRect(1, -6, 6, 4, 1.5);
+  ctx.roundRect(1, -5.2, 5.5, 3.6, 1.5);
   ctx.fill();
   ctx.stroke();
   if (!grip) {
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.moveTo(6, -1); ctx.lineTo(11, -1);
-    ctx.moveTo(6, 2.5); ctx.lineTo(10.5, 2.5);
+    ctx.moveTo(5.5, -1); ctx.lineTo(10, -1);
+    ctx.moveTo(5.5, 2.2); ctx.lineTo(9.5, 2.2);
     ctx.stroke();
   }
   ctx.restore();
 }
 
-/** Draw a strapped Manhwa combat snow boot (replaces plain rounded rect!). */
-function drawAnimeBoot(ctx, ex, ey, darkMul) {
+/** Draw a strapped Manhwa combat snow boot (rotates naturally when kneeling/crawling/leaping — NO grey box behind butt!). */
+function drawAnimeBoot(ctx, ex, ey, darkMul, bootRot) {
   ctx.save();
   ctx.translate(ex, ey);
+  if (bootRot) ctx.rotate(bootRot);
   const base = shadeHex('#273244', darkMul || 1.0);
   const sole = '#0b0f18';
   ctx.fillStyle = base;
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.3;
   ctx.beginPath();
-  ctx.moveTo(-11, -9);
-  ctx.lineTo(6, -9);
-  ctx.lineTo(13, -2);
-  ctx.lineTo(24, 1);
-  ctx.lineTo(25, 9);
-  ctx.lineTo(-12, 9);
+  ctx.moveTo(-9, -8);
+  ctx.lineTo(6, -8);
+  ctx.lineTo(12, -2);
+  ctx.lineTo(22, 1);
+  ctx.lineTo(23, 8.5);
+  ctx.lineTo(-10, 8.5);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
   // Thick gripped boot sole & fur trim cuff
   ctx.fillStyle = sole;
-  ctx.fillRect(-12, 6, 37, 4.5);
+  ctx.fillRect(-10, 5.5, 33, 4);
   ctx.fillStyle = shadeHex('#94a3b8', darkMul || 1.0);
-  ctx.fillRect(-11, -11, 18, 4);
-  ctx.strokeRect(-11, -11, 18, 4);
+  ctx.fillRect(-9, -9.5, 16, 3.6);
+  ctx.strokeRect(-9, -9.5, 16, 3.6);
   ctx.restore();
 }
 
@@ -831,11 +869,32 @@ function drawHumanRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) 
 
   // Heroic 1:6.8 body posture offsets (tall athletic Manhwa hero: pelvis ~ -118, torsoLen = 84)
   const bodyRot = pose.bodyRot || 0;
+  const rollSpin = pose.rollSpin || 0;
   const hipX = pose.hipX || 0;
   const hipY = (pose.hipY !== undefined ? (pose.hipY - 10) : -118);
   const torsoLen = 84;
-  const shX = hipX + Math.sin(bodyRot) * torsoLen;
-  const shY = hipY - Math.cos(bodyRot) * torsoLen;
+  // Whole-body spin for dodge_roll so limbs NEVER tear away from torso!
+  if (rollSpin) {
+    ctx.translate(hipX, hipY - 24);
+    ctx.rotate(rollSpin);
+    ctx.translate(-hipX, -(hipY - 24));
+  }
+  const cosB = Math.cos(bodyRot), sinB = Math.sin(bodyRot);
+  const toWorld = (lx, ly) => ({
+    x: hipX + lx * cosB - ly * sinB,
+    y: hipY + lx * sinB + ly * cosB,
+  });
+  // Exact anatomical shoulder sockets LOCKED inside torso.png armholes at EVERY tilt angle!
+  const shF = toWorld(cfg.female ? -14 : -18, -torsoLen + 20);
+  const shB = toWorld(cfg.female ? 13 : 16, -torsoLen + 20);
+  const shX = hipX + sinB * torsoLen;
+  const shY = hipY - cosB * torsoLen;
+  const isBareArms = Boolean(cfg.female || cfg.isHolo);
+  const armColor = isBareArms ? (cfg.skin || '#ffe0b5') : coat;
+  const armW0 = isBareArms ? 7.5 : 12.0;
+  const armW1 = isBareArms ? 6.2 : 9.6;
+  const armW2 = isBareArms ? 5.0 : 7.6;
+  const bareHandSkin = isBareArms ? (cfg.skin || '#ffe0b5') : null;
 
   // Flowing tattered cape / parka tail behind character
   if (cfg.cape) {
@@ -844,10 +903,10 @@ function drawHumanRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) 
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(shX - 8, shY + 6);
+    ctx.moveTo(shF.x - 4, shF.y - 4);
     ctx.quadraticCurveTo(hipX - 45 + wf * 0.5, hipY - 12, hipX - 78 + wf, hipY + 75);
     ctx.lineTo(hipX - 24 + wf * 0.6, hipY + 86);
-    ctx.quadraticCurveTo(hipX - 10, hipY + 18, shX + 6, shY + 14);
+    ctx.quadraticCurveTo(hipX - 10, hipY + 18, shB.x, shB.y);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -858,27 +917,32 @@ function drawHumanRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) 
   const fLY = pose.footLY !== undefined ? pose.footLY : 0;
   const fRX = pose.footRX !== undefined ? pose.footRX : 20;
   const fRY = pose.footRY !== undefined ? pose.footRY : 0;
+  const bootAngle = (leg, fx, fy) => {
+    // Keep boot flat when planted on snow; align naturally along shin when kneeling/crawling/airborne!
+    if (fy > -8 && fx > hipX - 42) return 0;
+    return clamp((leg.ang2 - Math.PI / 2) * 0.55, -0.75, 0.95);
+  };
 
-  // Back leg (seamless cel-shaded Manhwa trousers + strapped boot — NO cardboard detached knee seam!)
+  // Back leg (ONE seamless continuous 2-bone cel-shaded trouser + naturally angled boot!)
   const legB = solveIK2(hipX - 5, hipY + 4, fLX, fLY - 10, 58, 58, -1);
-  drawTaperedLimb(ctx, hipX - 5, hipY + 4, legB.jx, legB.jy, 14.5, 11, shadeHex(pants, 0.78));
-  drawTaperedLimb(ctx, legB.jx, legB.jy, legB.ex, legB.ey, 11, 8.8, shadeHex(pants, 0.70), null, true);
-  drawAnimeBoot(ctx, legB.ex, legB.ey, 0.78);
+  drawSeamlessLimb2Bone(ctx, hipX - 5, hipY + 4, legB.jx, legB.jy, legB.ex, legB.ey, 14, 11, 8.6, shadeHex(pants, 0.76), { cuff: true });
+  drawAnimeBoot(ctx, legB.ex, legB.ey, 0.78, bootAngle(legB, fLX, fLY));
 
-  // Back arm (seamless cel-shaded parka sleeve tucked behind torso!)
-  const hBX = pose.handBX !== undefined ? pose.handBX : shX + 26;
-  const hBY = pose.handBY !== undefined ? pose.handBY : shY + 58;
-  const armB = solveIK2(shX + 6, shY + 12, hBX, hBY, 44, 42, 1);
-  drawTaperedLimb(ctx, shX + 6, shY + 12, armB.jx, armB.jy, 12.5, 9.5, shadeHex(coat, 0.74));
-  drawTaperedLimb(ctx, armB.jx, armB.jy, armB.ex, armB.ey, 9.5, 7.8, shadeHex(coat, 0.68), null, true);
+  // Back arm (LOCKED to far shoulder socket shB, clamped cleanly to forward arc — NEVER stabs out behind the spine!)
+  const rawHBX = pose.handBX !== undefined ? pose.handBX : (shB.x + 22);
+  const rawHBY = pose.handBY !== undefined ? pose.handBY : (shB.y + 54);
+  const minBX = pose.allowBackSwing ? (shB.x - 28) : (shB.x - 4);
+  const hBX = Math.max(minBX, rawHBX);
+  const hBY = clamp(rawHBY, shB.y - 62, shB.y + 76);
+  const armB = solveIK2(shB.x, shB.y, hBX, hBY, 42, 40, 1);
+  drawSeamlessLimb2Bone(ctx, shB.x, shB.y, armB.jx, armB.jy, armB.ex, armB.ey, armW0 * 0.94, armW1 * 0.94, armW2 * 0.94, shadeHex(armColor, 0.76), { isSkin: isBareArms, cuff: !isBareArms });
   if (pose.propBack) drawProp(ctx, pose.propBack, armB.ex, armB.ey, armB.ang2 + 1.3, t, pose.swingVel);
-  drawAnimeHand(ctx, armB.ex, armB.ey, armB.ang2, Boolean(pose.propBack), 0.76);
+  drawAnimeHand(ctx, armB.ex, armB.ey, armB.ang2, Boolean(pose.propBack), 0.78, bareHandSkin);
 
-  // Front leg
+  // Front leg (ONE seamless continuous 2-bone cel-shaded trouser + naturally angled boot!)
   const legF = solveIK2(hipX + 7, hipY + 4, fRX, fRY - 10, 58, 58, -1);
-  drawTaperedLimb(ctx, hipX + 7, hipY + 4, legF.jx, legF.jy, 15, 11.5, pants);
-  drawTaperedLimb(ctx, legF.jx, legF.jy, legF.ex, legF.ey, 11.5, 9, shadeHex(pants, 0.90), null, true);
-  drawAnimeBoot(ctx, legF.ex, legF.ey, 1.0);
+  drawSeamlessLimb2Bone(ctx, hipX + 7, hipY + 4, legF.jx, legF.jy, legF.ex, legF.ey, 14.5, 11.2, 8.8, pants, { cuff: true });
+  drawAnimeBoot(ctx, legF.ex, legF.ey, 1.0, bootAngle(legF, fRX, fRY));
 
   // Torso (AI Manhwa Sprite Torso OR procedural survival parka fallback!)
   ctx.save();
@@ -1004,20 +1068,17 @@ function drawHumanRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) 
   ctx.restore();
   ctx.restore(); // end torso transform
 
-  // Front arm (seamless cel-shaded parka sleeve socketed cleanly at back-left shoulder edge — NO cardboard pin over chest!)
-  const hFX = pose.handFX !== undefined ? pose.handFX : shX - 18;
-  const hFY = pose.handFY !== undefined ? pose.handFY : shY + 58;
-  const armF = solveIK2(shX - 14, shY + 14, hFX, hFY, 44, 42, 1);
-  // Subtle blended parka shoulder cap without harsh inner line cutting across chest
-  ctx.fillStyle = coat;
-  ctx.beginPath();
-  ctx.ellipse(shX - 13, shY + 14, 13, 11, bodyRot, 0, Math.PI * 2);
-  ctx.fill();
-  drawTaperedLimb(ctx, shX - 14, shY + 14, armF.jx, armF.jy, 13, 10, coat, accent);
-  drawTaperedLimb(ctx, armF.jx, armF.jy, armF.ex, armF.ey, 10, 8, shadeHex(coat, 0.94), null, true);
+  // Front arm (LOCKED inside torso.png armhole shF as ONE seamless continuous 2-bone limb — ZERO protruding shoulder stub or chicken-wing elbow!)
+  const rawHFX = pose.handFX !== undefined ? pose.handFX : (shF.x + 14);
+  const rawHFY = pose.handFY !== undefined ? pose.handFY : (shF.y + 56);
+  const minFX = pose.allowBackSwing ? (shF.x - 36) : (shF.x - 10);
+  const hFX = Math.max(minFX, rawHFX);
+  const hFY = clamp(rawHFY, shF.y - 66, shF.y + 78);
+  const armF = solveIK2(shF.x, shF.y, hFX, hFY, 42, 40, 1);
+  drawSeamlessLimb2Bone(ctx, shF.x, shF.y, armF.jx, armF.jy, armF.ex, armF.ey, armW0, armW1, armW2, armColor, { isSkin: isBareArms, rimColor: isBareArms ? null : accent, cuff: !isBareArms });
   // Tilt torch/weapon cleanly OUTWARD forward away from hero's face!
   if (pose.prop) drawProp(ctx, pose.prop, armF.ex, armF.ey, pose.propAng !== undefined ? pose.propAng : (armF.ang2 + 1.15), t, pose.swingVel);
-  drawAnimeHand(ctx, armF.ex, armF.ey, armF.ang2, Boolean(pose.prop), 1.0);
+  drawAnimeHand(ctx, armF.ex, armF.ey, armF.ang2, Boolean(pose.prop), 1.0, bareHandSkin);
 
   // Dynamic snow kick-up puffs under boots when running/sprinting!
   if (pose.strideAmp > 25 && !cfg.isHolo) {
@@ -1060,7 +1121,85 @@ function drawWolfRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
   ctx.ellipse(0, 6 + leapH, 102 * shScale, 16 * shScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // PRO V19 TRUE 10-BONE ANATOMICAL PREDATOR FROST WOLF RIG (Sleek arched ribcage + REAL 2-bone bending IK legs + AI wolf head & tail — ZERO sheep-pillow stilts!)
+  // PRO V19.3 PRIORITY #1: GOD-TIER AI-PAINTED FULL-BODY FROST WOLF (pose_run <-> pose_snarl + elastic gallop + Sakuga afterimages + frost breath!)
+  if (sp.pose_run || sp.pose_snarl) {
+    const roaring = (jawOpen > 0.34 || (lipOpen || 0) > 0.14 || leapH > 22 || (strideAmp > 32 && Math.sin(phase) > 0.25));
+    const img = (roaring && sp.pose_snarl) ? sp.pose_snarl : (sp.pose_run || sp.pose_snarl);
+    const gallop = strideAmp > 0 ? Math.sin(phase) : Math.sin(t * 2.8) * 0.22;
+    const bounceY = strideAmp > 0 ? -Math.abs(Math.sin(phase)) * Math.min(26, strideAmp * 0.48) : Math.sin(t * 3.0) * 3;
+    const stretchX = 1 + gallop * 0.08 + (jawOpen > 0.6 ? 0.05 : 0);
+    const stretchY = 1 - gallop * 0.065 + (lipOpen || 0) * 0.032;
+    const targetW = (roaring ? 322 : 296) * (cfg.packScale || 1.0);
+    const dw = targetW;
+    const dh = targetW * (img.height / Math.max(1, img.width));
+    const packBright = cfg.packBright || 1.0;
+
+    // Sakuga 2-ghost cyan speed afterimages when lunging/leaping!
+    if (leapH > 18 || Math.abs(pose.vx || 0) > 90) {
+      for (const [gx, ga] of [[-54, 0.22], [-28, 0.36]]) {
+        ctx.save();
+        ctx.globalAlpha = ga * (cfg.packAlpha || 1.0);
+        ctx.translate(gx, bounceY + 6);
+        ctx.rotate(pitch + gallop * 0.07);
+        ctx.scale(stretchX, stretchY);
+        ctx.drawImage(img, -dw * 0.50, -dh + 6, dw, dh);
+        ctx.restore();
+      }
+    }
+
+    ctx.save();
+    if (cfg.packAlpha && cfg.packAlpha < 1.0) ctx.globalAlpha = cfg.packAlpha;
+    if (packBright < 0.99) ctx.filter = `brightness(${packBright.toFixed(2)}) saturate(0.92)`;
+    ctx.translate(0, bounceY);
+    ctx.rotate(pitch + gallop * 0.08);
+    ctx.scale(stretchX, stretchY);
+    ctx.drawImage(img, -dw * 0.50, -dh + 6, dw, dh);
+    ctx.filter = 'none';
+
+    // Chilling frost-crystal mist drifting off back ice spikes + glowing cyan eye flare & icy breath!
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++) {
+      const mp = ((t * 1.4 + k * 0.25) % 1);
+      ctx.fillStyle = `rgba(125, 211, 252, ${(1 - mp) * 0.30 * packBright})`;
+      ctx.beginPath();
+      ctx.arc(-dw * 0.12 - mp * 55 + k * 18, -dh * 0.72 - mp * 22, 8 + mp * 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (roaring || packBright < 0.95) {
+      const eg = ctx.createRadialGradient(dw * 0.37, -dh * 0.64, 2, dw * 0.37, -dh * 0.64, roaring ? 34 : 22);
+      eg.addColorStop(0, 'rgba(103, 232, 249, 0.92)');
+      eg.addColorStop(1, 'rgba(6, 182, 212, 0)');
+      ctx.fillStyle = eg;
+      ctx.beginPath();
+      ctx.arc(dw * 0.37, -dh * 0.64, roaring ? 34 : 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (roaring) {
+      const bp = (t * 1.8) % 1;
+      ctx.fillStyle = `rgba(186, 230, 253, ${(1 - bp) * 0.56})`;
+      ctx.beginPath();
+      ctx.arc(dw * 0.48 + bp * 68, -dh * 0.44 - bp * 18, 11 + bp * 24, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+
+    // Kicked-up snow dust under wolf paws when prowling/running!
+    if (strideAmp > 14 && leapH < 25) {
+      for (let k = 0; k < 3; k++) {
+        const spk = ((t * 4.2 + k * 0.33) % 1);
+        ctx.fillStyle = `rgba(226, 244, 255, ${(1 - spk) * 0.50})`;
+        ctx.beginPath();
+        ctx.arc(-52 - spk * 64, -4 - spk * 16, 7 + spk * 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    return;
+  }
+
+  // Fallback 10-bone anatomical rig only if pose_run/pose_snarl sprites are missing
   if (sp.wolf_head) {
     const roaring = (jawOpen > 0.34 || (lipOpen || 0) > 0.16);
     const wHead = (roaring && sp.wolf_head_roar) ? sp.wolf_head_roar : sp.wolf_head;
@@ -1076,8 +1215,7 @@ function drawWolfRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
       // REAL anatomical bend: front elbow bends backward (+1), hind hock bends backward smoothly for clean predator stride!
       const ik = solveIK2(hx, hy, pawX, pawY, isFront ? 52 : 58, isFront ? 52 : 52, isFront ? 1 : -1);
       const c = shadeHex(fur, darkMul);
-      drawTaperedLimb(ctx, hx, hy, ik.jx, ik.jy, isFront ? 16 : 20, 10.5, c);
-      drawTaperedLimb(ctx, ik.jx, ik.jy, ik.ex, ik.ey, 10.5, 7.2, shadeHex(c, 0.90));
+      drawSeamlessLimb2Bone(ctx, hx, hy, ik.jx, ik.jy, ik.ex, ik.ey, isFront ? 15.5 : 19, 10.5, 7.2, c, { isFur: true });
       // Clawed icy wolf paw
       ctx.fillStyle = shadeHex(c, 0.80);
       ctx.strokeStyle = INK;
@@ -1184,76 +1322,7 @@ function drawWolfRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
     return;
   }
 
-  if (sp.pose_run || sp.pose_snarl) {
-    const roaring = (jawOpen > 0.36 || (lipOpen || 0) > 0.16);
-    const img = (roaring && sp.pose_snarl) ? sp.pose_snarl : (sp.pose_run || sp.pose_snarl);
-    const gallop = strideAmp > 0 ? Math.sin(phase) : Math.sin(t * 2.8) * 0.25;
-    const bounceY = strideAmp > 0 ? -Math.abs(Math.sin(phase)) * Math.min(26, strideAmp * 0.50) : Math.sin(t * 3.2) * 3;
-    const stretchX = 1 + gallop * 0.075 + (jawOpen > 0.6 ? 0.05 : 0);
-    const stretchY = 1 - gallop * 0.060 + (lipOpen || 0) * 0.035;
-    const targetW = roaring ? 310 : 282;
-    const dw = targetW;
-    const dh = targetW * (img.height / Math.max(1, img.width));
-
-    // Sakuga 2-ghost cyan speed afterimages when lunging/leaping!
-    if (leapH > 18 || Math.abs(pose.vx || 0) > 90) {
-      for (const [gx, ga] of [[-52, 0.20], [-26, 0.34]]) {
-        ctx.save();
-        ctx.globalAlpha = ga;
-        ctx.translate(gx, bounceY + 6);
-        ctx.rotate(pitch + gallop * 0.07);
-        ctx.scale(stretchX, stretchY);
-        ctx.drawImage(img, -dw * 0.50, -dh + 6, dw, dh);
-        ctx.restore();
-      }
-    }
-
-    ctx.save();
-    ctx.translate(0, bounceY);
-    ctx.rotate(pitch + gallop * 0.08);
-    ctx.scale(stretchX, stretchY);
-    ctx.drawImage(img, -dw * 0.50, -dh + 6, dw, dh);
-
-    // Chilling frost-crystal mist drifting off back ice spikes + snow paw-spray!
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 4; k++) {
-      const mp = ((t * 1.4 + k * 0.25) % 1);
-      ctx.fillStyle = `rgba(125, 211, 252, ${(1 - mp) * 0.32})`;
-      ctx.beginPath();
-      ctx.arc(-dw * 0.12 - mp * 55 + k * 18, -dh * 0.72 - mp * 22, 8 + mp * 14, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    if (roaring) {
-      const eg = ctx.createRadialGradient(dw * 0.37, -dh * 0.64, 2, dw * 0.37, -dh * 0.64, 34);
-      eg.addColorStop(0, 'rgba(103, 232, 249, 0.92)');
-      eg.addColorStop(1, 'rgba(6, 182, 212, 0)');
-      ctx.fillStyle = eg;
-      ctx.beginPath();
-      ctx.arc(dw * 0.37, -dh * 0.64, 34, 0, Math.PI * 2);
-      ctx.fill();
-      const bp = (t * 1.8) % 1;
-      ctx.fillStyle = `rgba(186, 230, 253, ${(1 - bp) * 0.62})`;
-      ctx.beginPath();
-      ctx.arc(dw * 0.48 + bp * 68, -dh * 0.44 - bp * 18, 11 + bp * 24, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-    ctx.restore();
-
-    // Kicked-up snow dust under wolf paws when prowling/running!
-    if (strideAmp > 14 && leapH < 20) {
-      for (let k = 0; k < 3; k++) {
-        const spk = ((t * 3.8 + k * 0.33) % 1);
-        ctx.fillStyle = `rgba(226, 244, 255, ${(1 - spk) * 0.48})`;
-        ctx.beginPath();
-        ctx.arc(-65 - spk * 52, -4 - spk * 16, 7 + spk * 14, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-    return;
-  }
+  // Pure procedural fallback if NO wolf sprites exist at all
 
   const drawWolfLeg = (hipX, hipY, ph, isFront, darkMul) => {
     const swing = Math.sin(ph) * strideAmp;
