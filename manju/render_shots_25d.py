@@ -38,7 +38,9 @@ def log(*args) -> None:
 
 
 def find_vn_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    cache_dir = os.environ.get("VSUB_MANJU_CACHE", str(Path.home() / ".cache" / "vsub_manju"))
     candidates = [
+        os.path.join(cache_dir, "NotoSans-Bold.ttf"),
         "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
