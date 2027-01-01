@@ -1,0 +1,1290 @@
+{
+  "schema": "vsub-anime2d/v1",
+  "title": "MỘT TẾ BÀO BẤT TỬ — KỶ BĂNG HÀ VĨNH CỬU: LÒ NHIỆT CUỐI CÙNG CỦA NHÂN LOẠI",
+  "episode_label": "Mùa 1 — Tập 7: Quan Tài Đời Thứ Tám",
+  "narrator_voice": "Mai Anh",
+  "cliffhanger": "Xác Lục Hàn già mở mắt nắm chặt tay anh | Giọng già cảnh báo đừng tin MẸ",
+  "cast": {},
+  "shots": [
+    {
+      "id": "S01",
+      "act": "cold_open",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "surprised",
+      "text": "Trong quan tài này... chính là tôi lúc già sao?",
+      "tts_text": "Trong quan tài này, chính là tôi lúc già sao?",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "embers",
+        "snow"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S02",
+      "act": "cold_open",
+      "speaker": "KỂ",
+      "voice": "Mai Anh",
+      "emotion": "dramatic",
+      "text": "",
+      "tts_text": "",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "wide",
+      "actors": [],
+      "vfx": [
+        "ice_cracks",
+        "blizzard",
+        "blood_glow"
+      ],
+      "sfx": [
+        "ice_crack",
+        "whoosh"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "flash",
+      "ambient": "blizzard",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S03",
+      "act": "cold_open",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "surprised",
+      "text": "Lục Hàn, hơi thở của ông ấy giống hệt anh!",
+      "tts_text": "Lục Hàn, hơi thở của ông ấy giống hệt anh!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "snow"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S04",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Tôi chưa từng chết, sao lại có xác của tôi?",
+      "tts_text": "Tôi chưa từng chết, sao lại có xác của tôi?",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "over_shoulder",
+      "actors": [],
+      "vfx": [
+        "embers"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S05",
+      "act": "act1",
+      "speaker": "MẸ",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Con chưa đủ ba khóa, tuyệt đối đừng mở lõi ký ức!",
+      "tts_text": "Con chưa đủ ba khóa, tuyệt đối đừng mở lõi ký ức!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "dna_regen",
+        "ice_cracks"
+      ],
+      "sfx": [
+        "dna_pulse"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "transition": "dissolve",
+      "ambient": "cave",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S06",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "MẸ, bà giấu tôi tám đời chết chóc đến bao giờ?",
+      "tts_text": "Mẹ, bà giấu tôi tám đời chết chóc đến bao giờ?",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "split_clash",
+      "actors": [],
+      "vfx": [
+        "embers",
+        "ice_cracks"
+      ],
+      "sfx": [
+        "fire_ignite"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "whip_right",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S07",
+      "act": "act1",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "gentle",
+      "text": "Anh bình tĩnh, nhật ký trên ngực ông ấy chưa khóa!",
+      "tts_text": "Anh bình tĩnh, nhật ký trên ngực ông ấy chưa khóa!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "over_shoulder",
+      "actors": [],
+      "vfx": [
+        "snow"
+      ],
+      "sfx": [],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S08",
+      "act": "act1",
+      "speaker": "KỂ",
+      "voice": "Mai Anh",
+      "emotion": "dramatic",
+      "text": "",
+      "tts_text": "",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "follow_actor",
+      "actors": [],
+      "vfx": [
+        "ice_cracks",
+        "blood_glow"
+      ],
+      "sfx": [
+        "ice_crack",
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "transition": "cut",
+      "ambient": "blizzard",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S09",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "normal",
+      "text": "Tôi chỉ lấy nhật ký, không chạm vào lõi ký ức!",
+      "tts_text": "Tôi chỉ lấy nhật ký, không chạm vào lõi ký ức!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "embers"
+      ],
+      "sfx": [],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "cave",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S10",
+      "act": "act1",
+      "speaker": "MẸ",
+      "voice": "Hải Đăng",
+      "emotion": "sad",
+      "text": "Vòng trước con mở Mặt Trời quá sớm nên chết!",
+      "tts_text": "Vòng trước con mở Mặt Trời quá sớm nên chết!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "dna_regen"
+      ],
+      "sfx": [
+        "dna_pulse"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "transition": "dissolve",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S11",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Vậy bà để tôi lặp lại cái chết ấy sao?",
+      "tts_text": "Vậy bà để tôi lặp lại cái chết ấy sao?",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "over_shoulder",
+      "actors": [],
+      "vfx": [
+        "blood_glow",
+        "embers"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "whip_left",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S12",
+      "act": "act1",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "surprised",
+      "text": "Nhật ký ghi anh chết khi lửa nuốt cả trại!",
+      "tts_text": "Nhật ký ghi anh chết khi lửa nuốt cả trại!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "snow",
+        "embers"
+      ],
+      "sfx": [
+        "whoosh"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "cut",
+      "ambient": "blizzard",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S13",
+      "act": "act1",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Lần này tôi sẽ không mở Mặt Trời một mình!",
+      "tts_text": "Lần này tôi sẽ không mở Mặt Trời một mình!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "fire_ring",
+        "embers"
+      ],
+      "sfx": [
+        "fire_ignite"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S14",
+      "act": "act2_combat",
+      "speaker": "KỂ",
+      "voice": "Mai Anh",
+      "emotion": "dramatic",
+      "text": "",
+      "tts_text": "",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "wide",
+      "actors": [],
+      "vfx": [
+        "explosion",
+        "ice_cracks",
+        "speedlines"
+      ],
+      "sfx": [
+        "explosion",
+        "robot_servo"
+      ],
+      "skill_name": "",
+      "skill_color": "plasma",
+      "transition": "flash",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S15",
+      "act": "act2_combat",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Tránh ra, tôi không đến cướp ký ức của mình!",
+      "tts_text": "Tránh ra, tôi không đến cướp ký ức của mình!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "action_clash",
+      "actors": [],
+      "vfx": [
+        "fire",
+        "impact_frame",
+        "speedlines"
+      ],
+      "sfx": [
+        "explosion",
+        "slash"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "whip_right",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S16",
+      "act": "act2_combat",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Chúng khóa cửa kho rồi, anh giữ nhật ký đi!",
+      "tts_text": "Chúng khóa cửa kho rồi, anh giữ nhật ký đi!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "follow_actor",
+      "actors": [],
+      "vfx": [
+        "ice_slash",
+        "ice_cracks"
+      ],
+      "sfx": [
+        "slash",
+        "ice_crack"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "whip_left",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S17",
+      "act": "act2_combat",
+      "speaker": "Vệ Binh Ký Ức",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Vật chủ số không, giao máu và nhật ký ra!",
+      "tts_text": "Vật chủ số không, giao máu và nhật ký ra!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "split_clash",
+      "actors": [],
+      "vfx": [
+        "blood_glow",
+        "embers"
+      ],
+      "sfx": [
+        "robot_servo",
+        "bass_drop"
+      ],
+      "skill_name": "",
+      "skill_color": "plasma",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S18",
+      "act": "skill_cutin",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Huyết Hỏa Phần Thiên!",
+      "tts_text": "Huyết Hỏa Phần Thiên!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "fire_ring",
+        "blood_glow"
+      ],
+      "sfx": [
+        "cutin",
+        "fire_ignite"
+      ],
+      "skill_name": "Huyết Hỏa Phần Thiên",
+      "skill_color": "fire",
+      "transition": "flash",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 1.35
+    },
+    {
+      "id": "S19",
+      "act": "skill_unleash",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Cháy lên, phá vòng vây cho Tuyết Dao rút lui!",
+      "tts_text": "Cháy lên, phá vòng vây cho Tuyết Dao rút lui!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "action_clash",
+      "actors": [],
+      "vfx": [
+        "impact_frame",
+        "speedlines",
+        "explosion",
+        "fire_ring"
+      ],
+      "sfx": [
+        "explosion",
+        "bass_drop"
+      ],
+      "skill_name": "Huyết Hỏa Phần Thiên",
+      "skill_color": "fire",
+      "transition": "flash",
+      "ambient": "furnace",
+      "pause_after": 0.22,
+      "min_dur": 3.2
+    },
+    {
+      "id": "S20",
+      "act": "skill_aftermath",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "sad",
+      "text": "Lửa của anh nứt ngực rồi, đừng cố nữa Lục Hàn!",
+      "tts_text": "Lửa của anh nứt ngực rồi, đừng cố nữa Lục Hàn!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "embers",
+        "snow"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S21",
+      "act": "act2_combat",
+      "speaker": "Vệ Binh Ký Ức",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "MẸ đã ra lệnh xóa kẻ chưa đủ ba khóa!",
+      "tts_text": "Mẹ đã ra lệnh xóa kẻ chưa đủ ba khóa!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "low_angle_boss",
+      "actors": [],
+      "vfx": [
+        "fire",
+        "quake"
+      ],
+      "sfx": [
+        "robot_servo",
+        "bass_drop"
+      ],
+      "skill_name": "",
+      "skill_color": "plasma",
+      "transition": "whip_right",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S22",
+      "act": "act2_combat",
+      "speaker": "KỂ",
+      "voice": "Mai Anh",
+      "emotion": "dramatic",
+      "text": "",
+      "tts_text": "",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "action_clash",
+      "actors": [],
+      "vfx": [
+        "quake",
+        "ice_cracks",
+        "speedlines",
+        "impact_frame"
+      ],
+      "sfx": [
+        "explosion",
+        "slash",
+        "ice_crack"
+      ],
+      "skill_name": "",
+      "skill_color": "plasma",
+      "transition": "flash",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S23",
+      "act": "skill_cutin",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Băng Liên Hộ Thể!",
+      "tts_text": "Băng Liên Hộ Thể!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "ice_cracks",
+        "snow"
+      ],
+      "sfx": [
+        "cutin",
+        "ice_crack"
+      ],
+      "skill_name": "Băng Liên Hộ Thể",
+      "skill_color": "ice",
+      "transition": "flash",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 1.35
+    },
+    {
+      "id": "S24",
+      "act": "skill_unleash",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Đóng băng hết đi, đừng chạm vào người của tôi!",
+      "tts_text": "Đóng băng hết đi, đừng chạm vào người của tôi!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "action_clash",
+      "actors": [],
+      "vfx": [
+        "impact_frame",
+        "speedlines",
+        "ice_slash",
+        "ice_cracks"
+      ],
+      "sfx": [
+        "ice_crack",
+        "explosion"
+      ],
+      "skill_name": "Băng Liên Hộ Thể",
+      "skill_color": "ice",
+      "transition": "flash",
+      "ambient": "blizzard",
+      "pause_after": 0.22,
+      "min_dur": 3.2
+    },
+    {
+      "id": "S25",
+      "act": "act2_combat",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "surprised",
+      "text": "Khoan đã, xác già vừa gọi tên tôi trong quan tài!",
+      "tts_text": "Khoan đã, xác già vừa gọi tên tôi trong quan tài!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "blood_glow",
+        "embers"
+      ],
+      "sfx": [
+        "heartbeat",
+        "dna_pulse"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "transition": "whip_left",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S26",
+      "act": "act2_combat",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "surprised",
+      "text": "Tôi nghe rõ rồi, giọng già ấy gọi đúng tên tôi!",
+      "tts_text": "Tôi nghe rõ rồi, giọng già ấy gọi đúng tên tôi!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "embers",
+        "snow"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S27",
+      "act": "act2_combat",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Anh đừng chạm vào lõi, vệ binh đang ép tới kìa!",
+      "tts_text": "Anh đừng chạm vào lõi, vệ binh đang ép tới kìa!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "over_shoulder",
+      "actors": [],
+      "vfx": [
+        "ice_cracks",
+        "snow"
+      ],
+      "sfx": [
+        "ice_crack"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "whip_left",
+      "ambient": "tense",
+      "pause_after": 0.18,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S28",
+      "act": "act2_combat",
+      "speaker": "Vệ Binh Ký Ức",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "MẸ ra lệnh rồi, kẻ thiếu khóa phải bị xóa sạch!",
+      "tts_text": "Mẹ ra lệnh rồi, kẻ thiếu khóa phải bị xóa sạch!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "split_clash",
+      "actors": [],
+      "vfx": [
+        "speedlines"
+      ],
+      "sfx": [
+        "robot_servo",
+        "bass_drop"
+      ],
+      "skill_name": "",
+      "skill_color": "plasma",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.2,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S29",
+      "act": "act2_combat",
+      "speaker": "KỂ",
+      "voice": "Mai Anh",
+      "emotion": "dramatic",
+      "text": "",
+      "tts_text": "",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "action_clash",
+      "actors": [],
+      "vfx": [
+        "speedlines",
+        "ice_slash"
+      ],
+      "sfx": [
+        "whoosh",
+        "slash"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "whip_right",
+      "ambient": "tense",
+      "pause_after": 0.12,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S30",
+      "act": "skill_cutin",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Băng Liên Hộ Thể!",
+      "tts_text": "Băng Liên Hộ Thể!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "ice_cracks",
+        "snow"
+      ],
+      "sfx": [
+        "cutin",
+        "ice_crack"
+      ],
+      "skill_name": "Băng Liên Hộ Thể",
+      "skill_color": "ice",
+      "transition": "flash",
+      "ambient": "tense",
+      "pause_after": 0.15,
+      "min_dur": 1.35
+    },
+    {
+      "id": "S31",
+      "act": "skill_unleash",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Đóng băng hết đi, đừng chạm vào người của tôi!",
+      "tts_text": "Đóng băng hết đi, đừng chạm vào người của tôi!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "action_clash",
+      "actors": [],
+      "vfx": [
+        "impact_frame",
+        "speedlines",
+        "ice_slash",
+        "ice_cracks"
+      ],
+      "sfx": [
+        "explosion",
+        "ice_crack"
+      ],
+      "skill_name": "Băng Liên Hộ Thể",
+      "skill_color": "ice",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.2,
+      "min_dur": 3.2
+    },
+    {
+      "id": "S32",
+      "act": "skill_aftermath",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Tôi giữ được cửa rồi, anh mau lấy nhật ký đi!",
+      "tts_text": "Tôi giữ được cửa rồi, anh mau lấy nhật ký đi!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "snow",
+        "ice_cracks"
+      ],
+      "sfx": [
+        "ice_crack"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S33",
+      "act": "act2_combat",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Tôi chỉ lấy nhật ký, tuyệt đối không mở lõi ký ức!",
+      "tts_text": "Tôi chỉ lấy nhật ký, tuyệt đối không mở lõi ký ức!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "embers"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "furnace",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S34",
+      "act": "act2_combat",
+      "speaker": "MẸ",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Ngươi chưa đủ ba khóa, mở lõi là tự hủy mình!",
+      "tts_text": "Ngươi chưa đủ ba khóa, mở lõi là tự hủy mình!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "low_angle_boss",
+      "actors": [],
+      "vfx": [
+        "snow"
+      ],
+      "sfx": [
+        "robot_servo",
+        "bass_drop"
+      ],
+      "skill_name": "",
+      "skill_color": "plasma",
+      "transition": "dissolve",
+      "ambient": "tense",
+      "pause_after": 0.25,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S35",
+      "act": "act2_combat",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Bà giấu tôi bao nhiêu đời rồi, nói thật đi MẸ!",
+      "tts_text": "Bà giấu tôi bao nhiêu đời rồi, nói thật đi Mẹ!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "over_shoulder",
+      "actors": [],
+      "vfx": [
+        "embers",
+        "blood_glow"
+      ],
+      "sfx": [
+        "fire_ignite"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.2,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S36",
+      "act": "act2_combat",
+      "speaker": "KỂ",
+      "voice": "Mai Anh",
+      "emotion": "dramatic",
+      "text": "",
+      "tts_text": "",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "follow_actor",
+      "actors": [],
+      "vfx": [
+        "embers",
+        "ice_cracks",
+        "speedlines"
+      ],
+      "sfx": [
+        "whoosh",
+        "ice_crack"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "whip_left",
+      "ambient": "tense",
+      "pause_after": 0.12,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S37",
+      "act": "act2_combat",
+      "speaker": "Vệ Binh Ký Ức",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Nhật ký cũng là cấm vật, ngươi không được mang đi!",
+      "tts_text": "Nhật ký cũng là cấm vật, ngươi không được mang đi!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "split_clash",
+      "actors": [],
+      "vfx": [
+        "speedlines",
+        "embers"
+      ],
+      "sfx": [
+        "slash",
+        "robot_servo"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.18,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S38",
+      "act": "skill_cutin",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Huyết Hỏa Phần Thiên!",
+      "tts_text": "Huyết Hỏa Phần Thiên!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "blood_glow",
+        "embers"
+      ],
+      "sfx": [
+        "cutin",
+        "dna_pulse"
+      ],
+      "skill_name": "Huyết Hỏa Phần Thiên",
+      "skill_color": "fire",
+      "transition": "flash",
+      "ambient": "furnace",
+      "pause_after": 0.15,
+      "min_dur": 1.35
+    },
+    {
+      "id": "S39",
+      "act": "skill_unleash",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Tránh khỏi quan tài của tôi, lửa này không tha ai!",
+      "tts_text": "Tránh khỏi quan tài của tôi, lửa này không tha ai!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "action_clash",
+      "actors": [],
+      "vfx": [
+        "impact_frame",
+        "speedlines",
+        "explosion",
+        "fire_ring"
+      ],
+      "sfx": [
+        "explosion",
+        "fire_ignite"
+      ],
+      "skill_name": "Huyết Hỏa Phần Thiên",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "furnace",
+      "pause_after": 0.2,
+      "min_dur": 3.2
+    },
+    {
+      "id": "S40",
+      "act": "skill_aftermath",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "sad",
+      "text": "Ngực tôi nứt thêm rồi, nhưng đường lui đã mở ra!",
+      "tts_text": "Ngực tôi nứt thêm rồi, nhưng đường lui đã mở ra!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "embers",
+        "dna_regen"
+      ],
+      "sfx": [
+        "dna_pulse",
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "transition": "cut",
+      "ambient": "furnace",
+      "pause_after": 0.25,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S41",
+      "act": "act2_combat",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Anh đọc nhanh đi, băng của tôi sắp vỡ rồi!",
+      "tts_text": "Anh đọc nhanh đi, băng của tôi sắp vỡ rồi!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "ice_cracks",
+        "snow"
+      ],
+      "sfx": [
+        "ice_crack"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "whip_right",
+      "ambient": "tense",
+      "pause_after": 0.18,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S42",
+      "act": "act2_combat",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "surprised",
+      "text": "Vòng trước tôi chết vì mở Mặt Trời quá sớm sao?",
+      "tts_text": "Vòng trước tôi chết vì mở Mặt Trời quá sớm sao?",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "embers"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "gold",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.3,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S43",
+      "act": "act2_combat",
+      "speaker": "MẸ",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Ngươi biết đủ rồi, đặt nhật ký xuống ngay lập tức!",
+      "tts_text": "Ngươi biết đủ rồi, đặt nhật ký xuống ngay lập tức!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "snow"
+      ],
+      "sfx": [
+        "robot_servo",
+        "bass_drop"
+      ],
+      "skill_name": "",
+      "skill_color": "plasma",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.2,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S44",
+      "act": "act2_combat",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "angry",
+      "text": "Không, tôi sẽ không chết ngu như đời thứ tám nữa!",
+      "tts_text": "Không, tôi sẽ không chết ngu như đời thứ tám nữa!",
+      "bg": "vmap_kho_ky_uc_tam_doi",
+      "camera": "split_clash",
+      "actors": [],
+      "vfx": [
+        "embers",
+        "blood_glow"
+      ],
+      "sfx": [
+        "fire_ignite",
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.22,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S45",
+      "act": "act3_cliffhanger",
+      "speaker": "KỂ",
+      "voice": "Mai Anh",
+      "emotion": "dramatic",
+      "text": "",
+      "tts_text": "",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "wide",
+      "actors": [],
+      "vfx": [
+        "quake",
+        "embers",
+        "snow"
+      ],
+      "sfx": [
+        "explosion",
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "void",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.15,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S46",
+      "act": "act3_cliffhanger",
+      "speaker": "Lâm Tuyết Dao",
+      "voice": "Hải Đăng",
+      "emotion": "surprised",
+      "text": "Lục Hàn, xác già trong quan tài vừa cử động kìa!",
+      "tts_text": "Lục Hàn, xác già trong quan tài vừa cử động kìa!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "snow"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "ice",
+      "transition": "whip_left",
+      "ambient": "tense",
+      "pause_after": 0.2,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S47",
+      "act": "act3_cliffhanger",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "surprised",
+      "text": "Tôi chưa chạm lõi mà, sao ông ta lại tỉnh dậy?",
+      "tts_text": "Tôi chưa chạm lõi mà, sao ông ta lại tỉnh dậy?",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "bust_dialogue",
+      "actors": [],
+      "vfx": [
+        "embers"
+      ],
+      "sfx": [
+        "heartbeat",
+        "dna_pulse"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.25,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S48",
+      "act": "act3_cliffhanger",
+      "speaker": "KỂ",
+      "voice": "Mai Anh",
+      "emotion": "dramatic",
+      "text": "",
+      "tts_text": "",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "action_clash",
+      "actors": [],
+      "vfx": [
+        "blood_glow",
+        "dna_regen",
+        "speedlines"
+      ],
+      "sfx": [
+        "whoosh",
+        "dna_pulse"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "transition": "flash",
+      "ambient": "tense",
+      "pause_after": 0.15,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S49",
+      "act": "act3_cliffhanger",
+      "speaker": "Xác Lục Hàn Già",
+      "voice": "Hải Đăng",
+      "emotion": "dramatic",
+      "text": "Đừng tin MẸ, bà ta đã giết chúng ta tám lần!",
+      "tts_text": "Đừng tin Mẹ, bà ta đã giết chúng ta tám lần!",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "blood_glow",
+        "embers"
+      ],
+      "sfx": [
+        "heartbeat",
+        "bass_drop"
+      ],
+      "skill_name": "",
+      "skill_color": "dna",
+      "transition": "cut",
+      "ambient": "tense",
+      "pause_after": 0.35,
+      "min_dur": 2.4
+    },
+    {
+      "id": "S50",
+      "act": "act3_cliffhanger",
+      "speaker": "Lục Hàn",
+      "voice": "Hải Đăng",
+      "emotion": "surprised",
+      "text": "Ông nói gì vậy, MẸ đã giết tôi tám đời sao?",
+      "tts_text": "Ông nói gì vậy, Mẹ đã giết tôi tám đời sao?",
+      "bg": "vmap_nghia_trang_lo_nhi",
+      "camera": "extreme_closeup",
+      "actors": [],
+      "vfx": [
+        "embers",
+        "snow"
+      ],
+      "sfx": [
+        "heartbeat"
+      ],
+      "skill_name": "",
+      "skill_color": "fire",
+      "transition": "fade_black",
+      "ambient": "tense",
+      "pause_after": 0.5,
+      "min_dur": 2.4
+    }
+  ]
+}
