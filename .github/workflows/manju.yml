@@ -49,9 +49,8 @@ jobs:
           key: vsub-vinatts-v3-${{ runner.os }}
       - name: Cai vina-tts & thu vien
         run: |
-          command -v ffmpeg >/dev/null || (sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg)
           bash .github/cai_vinatts.sh
-          pip install -q numpy
+          pip install -q numpy imageio-ffmpeg
       - name: Tao giong Vina-TTS + Ambient + SFX + Timeline
         env:
           PATH: /home/runner/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -149,7 +148,7 @@ jobs:
           if [ ! -s ~/.cache/vsub_manju/NotoSans-Bold.ttf ]; then
             curl -fsSL --retry 2 --max-time 20 -o ~/.cache/vsub_manju/NotoSans-Bold.ttf "https://raw.githubusercontent.com/notofonts/latin-greek-cyrillic/main/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf" || true
           fi
-          pip install -q opencv-python-headless numpy pillow onnxruntime httpx
+          pip install -q opencv-python-headless numpy pillow onnxruntime httpx imageio-ffmpeg
       - name: Render 2.5D Depth Parallax + Sakuga Skill VFX (24 FPS CFR)
         run: |
           mkdir -p work_clips
@@ -197,8 +196,7 @@ jobs:
           merge-multiple: true
       - name: Cai OpenCV & NumPy
         run: |
-          command -v ffmpeg >/dev/null || (sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg)
-          pip install -q opencv-python-headless numpy
+          pip install -q opencv-python-headless numpy imageio-ffmpeg
       - name: Ghep phim hoan chinh 1280x720 24 FPS CFR
         run: |
           mkdir -p output
