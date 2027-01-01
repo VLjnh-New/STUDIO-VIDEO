@@ -1,4 +1,4 @@
-// VSUB_ANIME2D_RIG_V2
+// VSUB_ANIME2D_RIG_V3
 'use strict';
 
 const INK = '#0a0e16';
@@ -32,42 +32,170 @@ function solveIK2(x0, y0, tx, ty, L1, L2, bendDir) {
   return { jx, jy, ex, ey, ang1, ang2: Math.atan2(ey - jy, ex - jx) };
 }
 
-/** Draw a tapered anime cel-shaded limb capsule between (x0,y0) and (x1,y1). */
-function drawTaperedLimb(ctx, x0, y0, x1, y1, w0, w1, color, rimColor) {
+/** Draw a cel-shaded Manhwa clothed limb segment with fabric folds, knee/elbow seam & anime ink outline! */
+function drawTaperedLimb(ctx, x0, y0, x1, y1, w0, w1, color, rimColor, isLower) {
   const dx = x1 - x0, dy = y1 - y0;
   const len = Math.max(1, Math.hypot(dx, dy));
   const ang = Math.atan2(dy, dx);
   ctx.save();
   ctx.translate(x0, y0);
   ctx.rotate(ang);
-  const dark = shadeHex(color, 0.66);
+  const dark = shadeHex(color, 0.58);
+  const hi = shadeHex(color, 1.24);
   const grd = ctx.createLinearGradient(0, -w0, 0, w0);
-  grd.addColorStop(0, color);
-  grd.addColorStop(0.58, color);
-  grd.addColorStop(0.60, dark);
-  grd.addColorStop(1, dark);
+  grd.addColorStop(0, hi);
+  grd.addColorStop(0.24, color);
+  grd.addColorStop(0.56, color);
+  grd.addColorStop(0.58, dark);
+  grd.addColorStop(1, shadeHex(color, 0.45));
 
+  // Tapered anime sleeve/trouser silhouette with subtle cloth flare instead of plain round pipe
+  const mid = len * 0.52;
+  const wm = (w0 + w1) * 0.5 + 1.4;
   ctx.beginPath();
   ctx.moveTo(0, -w0);
-  ctx.lineTo(len, -w1);
+  ctx.quadraticCurveTo(mid, -wm, len, -w1);
   ctx.arc(len, 0, w1, -Math.PI / 2, Math.PI / 2);
-  ctx.lineTo(0, w0);
+  ctx.quadraticCurveTo(mid, wm * 0.92, 0, w0);
   ctx.arc(0, 0, w0, Math.PI / 2, -Math.PI / 2);
   ctx.closePath();
   ctx.fillStyle = grd;
   ctx.fill();
+
+  // Sharp Manhwa cloth crease strokes inside limb
+  ctx.strokeStyle = 'rgba(8, 12, 22, 0.48)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(len * 0.25, -w0 * 0.35);
+  ctx.lineTo(len * 0.45, w0 * 0.45);
+  ctx.moveTo(len * 0.62, -w1 * 0.45);
+  ctx.lineTo(len * 0.78, w1 * 0.35);
+  ctx.stroke();
+
+  // Tactical cuff / knee strap on lower segments
+  if (isLower) {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(len - 9, -w1 * 0.95, 7, w1 * 1.9);
+  }
+
   if (rimColor) {
     ctx.strokeStyle = rimColor;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(2, -w0 + 1.5);
-    ctx.lineTo(len - 2, -w1 + 1.5);
+    ctx.moveTo(3, -w0 + 1.8);
+    ctx.lineTo(len - 3, -w1 + 1.8);
     ctx.stroke();
   }
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 2.7;
   ctx.lineJoin = 'round';
   ctx.stroke();
+  ctx.restore();
+}
+
+/** Draw a sculpted Manhwa gloved hand / gripping fist (NO plain circle balls!). */
+function drawAnimeHand(ctx, hx, hy, ang, grip, darkMul) {
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(ang);
+  const col = shadeHex('#334155', darkMul || 1.0);
+  const dark = shadeHex('#1e293b', darkMul || 1.0);
+  ctx.fillStyle = col;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.2;
+  // Gloved wrist cuff + angular Manhwa palm/knuckles
+  ctx.beginPath();
+  ctx.moveTo(-5, -6);
+  ctx.lineTo(7, -7);
+  ctx.lineTo(12, -2);
+  ctx.lineTo(11, 5);
+  ctx.lineTo(5, 7);
+  ctx.lineTo(-5, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Folded thumb / finger crease lines
+  ctx.fillStyle = dark;
+  ctx.beginPath();
+  ctx.roundRect(1, -6, 6, 4, 1.5);
+  ctx.fill();
+  ctx.stroke();
+  if (!grip) {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(6, -1); ctx.lineTo(11, -1);
+    ctx.moveTo(6, 2.5); ctx.lineTo(10.5, 2.5);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** Draw a strapped Manhwa combat snow boot (replaces plain rounded rect!). */
+function drawAnimeBoot(ctx, ex, ey, darkMul) {
+  ctx.save();
+  ctx.translate(ex, ey);
+  const base = shadeHex('#273244', darkMul || 1.0);
+  const sole = '#0b0f18';
+  ctx.fillStyle = base;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-11, -9);
+  ctx.lineTo(6, -9);
+  ctx.lineTo(13, -2);
+  ctx.lineTo(24, 1);
+  ctx.lineTo(25, 9);
+  ctx.lineTo(-12, 9);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Thick gripped boot sole & fur trim cuff
+  ctx.fillStyle = sole;
+  ctx.fillRect(-12, 6, 37, 4.5);
+  ctx.fillStyle = shadeHex('#94a3b8', darkMul || 1.0);
+  ctx.fillRect(-11, -11, 18, 4);
+  ctx.strokeRect(-11, -11, 18, 4);
+  ctx.restore();
+}
+
+/** Draw vibrant 3-layer CEL-SHADED ANIME FIRE tongue (pops sharply even against bright white snow!). */
+function drawCelFlame(ctx, fx, fy, w, h, t, seed) {
+  const sw1 = Math.sin(t * 21 + seed * 1.9) * (w * 0.36);
+  const sw2 = Math.cos(t * 31 + seed * 2.7) * (w * 0.22);
+  ctx.save();
+  // 1. Opaque deep crimson-orange anime outer flame silhouette with dark burnt-red rim!
+  const og = ctx.createLinearGradient(fx, fy, fx, fy - h);
+  og.addColorStop(0, '#c2410c');
+  og.addColorStop(0.45, '#f97316');
+  og.addColorStop(1, '#fb923c');
+  ctx.fillStyle = og;
+  ctx.strokeStyle = 'rgba(124, 45, 18, 0.82)';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(fx - w, fy + 4);
+  ctx.bezierCurveTo(fx - w * 1.15, fy - h * 0.38, fx - w * 0.35 + sw1, fy - h * 0.72, fx + sw1 + sw2, fy - h);
+  ctx.bezierCurveTo(fx + w * 0.45 + sw1, fy - h * 0.68, fx + w * 1.15, fy - h * 0.34, fx + w, fy + 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 2. Vibrant golden-yellow middle tongue
+  const mw = w * 0.62, mh = h * 0.68;
+  ctx.fillStyle = '#fde047';
+  ctx.beginPath();
+  ctx.moveTo(fx - mw, fy + 2);
+  ctx.bezierCurveTo(fx - mw * 0.9, fy - mh * 0.45, fx - mw * 0.2 + sw1 * 0.6, fy - mh * 0.8, fx + sw1 * 0.65, fy - mh);
+  ctx.bezierCurveTo(fx + mw * 0.25 + sw1 * 0.6, fy - mh * 0.78, fx + mw * 0.9, fy - mh * 0.45, fx + mw, fy + 2);
+  ctx.closePath();
+  ctx.fill();
+
+  // 3. Hot white-cream inner core
+  const cw = w * 0.30, ch = h * 0.34;
+  ctx.fillStyle = '#fffbeb';
+  ctx.beginPath();
+  ctx.ellipse(fx + sw1 * 0.2, fy - ch * 0.45, cw, ch, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
@@ -89,45 +217,31 @@ function drawProp(ctx, prop, hx, hy, ang, t, swingVel) {
     ctx.roundRect(-6, -48, 12, 58, 4);
     ctx.fill();
     ctx.stroke();
-    // Roaring live layered soft glowing anime fire!
+    // Roaring vibrant 3-layer cel-shaded anime fire + warm radial heat halo!
     const fy = -52;
-    const flick = Math.sin(t * 26) * 5 + Math.cos(t * 39) * 3;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const rg = ctx.createRadialGradient(0, fy - 14, 4, 0, fy - 12, isFlare ? 92 : 76);
-    rg.addColorStop(0, 'rgba(255, 246, 190, 0.94)');
-    rg.addColorStop(0.32, 'rgba(255, 138, 22, 0.60)');
-    rg.addColorStop(0.7, 'rgba(234, 65, 12, 0.24)');
+    const rg = ctx.createRadialGradient(0, fy - 16, 4, 0, fy - 14, isFlare ? 98 : 80);
+    rg.addColorStop(0, 'rgba(255, 240, 160, 0.65)');
+    rg.addColorStop(0.38, 'rgba(255, 128, 20, 0.36)');
     rg.addColorStop(1, 'rgba(220, 38, 12, 0)');
     ctx.fillStyle = rg;
     ctx.beginPath();
-    ctx.arc(0, fy - 12, isFlare ? 92 : 76, 0, Math.PI * 2);
+    ctx.arc(0, fy - 14, isFlare ? 98 : 80, 0, Math.PI * 2);
     ctx.fill();
-
-    // 3 soft glowing layered flame tongues (no hard polygon edge)
-    for (const [ox, w, h, a] of [[-5, 15, 42, 0.72], [5, 14, 38, 0.70], [0, 17, 56, 0.94]]) {
-      const sw = flick * (h / 50) + ox * 0.3;
-      const fg = ctx.createRadialGradient(ox, fy - h * 0.3, 2, ox, fy - h * 0.45, h * 0.85);
-      fg.addColorStop(0, `rgba(255, 252, 210, ${a})`);
-      fg.addColorStop(0.45, `rgba(255, 130, 18, ${a * 0.85})`);
-      fg.addColorStop(1, 'rgba(234, 58, 10, 0)');
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.moveTo(ox - w, fy + 6);
-      ctx.bezierCurveTo(ox - w * 1.1, fy - h * 0.45, ox - w * 0.3 + sw, fy - h * 0.85, ox + sw, fy - h);
-      ctx.bezierCurveTo(ox + w * 0.3 + sw, fy - h * 0.85, ox + w * 1.1, fy - h * 0.45, ox + w, fy + 6);
-      ctx.closePath();
-      ctx.fill();
-    }
     ctx.restore();
+
+    drawCelFlame(ctx, -6, fy + 4, 13, 38, t, 1.3);
+    drawCelFlame(ctx, 6, fy + 4, 12, 34, t, 2.7);
+    drawCelFlame(ctx, 0, fy + 5, 16, 56, t, 0.4);
     // Rising sparks
-    for (let i = 0; i < 7; i++) {
-      const sp = ((t * 2.8 + i * 0.37) % 1);
-      const sx = Math.sin(t * 9 + i * 2.1) * 20 * sp;
-      const sy = fy - 20 - sp * 62;
-      ctx.fillStyle = sp < 0.5 ? '#fef08a' : '#ff7b00';
+    for (let i = 0; i < 8; i++) {
+      const sp = ((t * 2.9 + i * 0.37) % 1);
+      const sx = Math.sin(t * 9 + i * 2.1) * 22 * sp;
+      const sy = fy - 20 - sp * 68;
+      ctx.fillStyle = sp < 0.5 ? '#fef08a' : '#ff6d00';
       ctx.beginPath();
-      ctx.arc(sx, sy, Math.max(1.2, (1 - sp) * 3.6), 0, Math.PI * 2);
+      ctx.arc(sx, sy, Math.max(1.4, (1 - sp) * 3.8), 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (p === 'sword' || p === 'ice_blade' || p === 'plasma_blade') {
@@ -564,34 +678,47 @@ function drawHumanHead(ctx, cfg, pose, t, lipOpen, blink) {
   ctx.restore();
 }
 
-/** Draw an AI-painted Manhwa cutout head sprite mounted on the head bone with real lip-sync & anime FX overlays! */
+/** Draw an AI-painted Manhwa cutout head sprite mounted on the head bone with aligned scale, real lip-sync & anime FX overlays! */
 function drawSpriteHead(ctx, cfg, pose, t, lipOpen, blink, sprites) {
   const em = String(pose.emotion || 'normal').toLowerCase();
   const lo = clamp(lipOpen || 0, 0, 1);
-  const useOpen = Boolean(sprites.head_open && (lo > 0.16 || em === 'shock' || (em === 'angry' && lo > 0.08)));
+  // Hysteresis-clean lip swap: ONLY open wide when actively speaking (lo > 0.20) or roaring in combat — never stuck open silently!
+  const useOpen = Boolean(sprites.head_open && (lo > 0.20 || (em === 'angry' && lo > 0.12)));
   const img = useOpen ? sprites.head_open : sprites.head;
+  // Lock head height identically across closed/open sprites so zero pop/jitter occurs!
   const targetH = cfg.female ? 72 : 76;
-  const aspect = img.width / Math.max(1, img.height);
-  const dw = targetH * aspect;
+  const baseAspect = sprites.head ? (sprites.head.width / Math.max(1, sprites.head.height)) : (img.width / Math.max(1, img.height));
+  const dw = targetH * baseAspect;
   const dh = targetH;
-  const talkStretch = 1 + lo * 0.045;
-  const talkBob = lo * 2.2;
+  const talkStretch = 1 + lo * 0.035;
+  const talkBob = lo * 1.8;
 
   ctx.save();
-  ctx.rotate((pose.headTilt || 0) + Math.sin(t * 9) * lo * 0.045);
+  ctx.rotate((pose.headTilt || 0) + Math.sin(t * 9) * lo * 0.035);
   ctx.scale(1 / Math.sqrt(talkStretch), talkStretch);
   ctx.drawImage(img, -dw * 0.50, -dh * 0.58 + talkBob, dw, dh);
+
+  // Subtle dark dramatic anime brow shadow when angry/cold/pain
+  if (em === 'angry' || em === 'cold') {
+    const bg = ctx.createLinearGradient(0, -dh * 0.45, 0, -dh * 0.02);
+    bg.addColorStop(0, 'rgba(6, 10, 22, 0.36)');
+    bg.addColorStop(1, 'rgba(6, 10, 22, 0)');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.ellipse(0, -dh * 0.22, dw * 0.34, dh * 0.24, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Glowing eye aura when em === 'glow'
   if (em === 'glow') {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const eg = ctx.createRadialGradient(dw * 0.14, -dh * 0.02, 2, dw * 0.14, -dh * 0.02, 26);
-    eg.addColorStop(0, cfg.glowEye || 'rgba(56, 224, 255, 0.90)');
+    const eg = ctx.createRadialGradient(dw * 0.14, -dh * 0.02, 2, dw * 0.14, -dh * 0.02, 24);
+    eg.addColorStop(0, cfg.glowEye || 'rgba(56, 224, 255, 0.85)');
     eg.addColorStop(1, 'rgba(56, 224, 255, 0)');
     ctx.fillStyle = eg;
     ctx.beginPath();
-    ctx.arc(dw * 0.14, -dh * 0.02, 26, 0, Math.PI * 2);
+    ctx.arc(dw * 0.14, -dh * 0.02, 24, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -629,7 +756,7 @@ function drawSpriteHead(ctx, cfg, pose, t, lipOpen, blink, sprites) {
     const bp = (t * 0.55 + (pose.seed || 0) * 0.3) % 1;
     if (bp < 0.55) {
       const k = bp / 0.55;
-      ctx.fillStyle = `rgba(224, 242, 254, ${(1 - k) * 0.38})`;
+      ctx.fillStyle = `rgba(224, 242, 254, ${(1 - k) * 0.36})`;
       ctx.beginPath();
       ctx.arc(dw * 0.34 + k * 28, dh * 0.20 - k * 10, 5 + k * 13, 0, Math.PI * 2);
       ctx.arc(dw * 0.44 + k * 36, dh * 0.16 - k * 14, 4 + k * 9, 0, Math.PI * 2);
@@ -689,43 +816,25 @@ function drawHumanRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) 
   const fRY = pose.footRY !== undefined ? pose.footRY : 0;
 
   // Back leg (IK bent forward for natural knee!)
-  const legB = solveIK2(hipX - 6, hipY + 4, fLX, fLY - 10, 52, 52, -1);
-  drawTaperedLimb(ctx, hipX - 6, hipY + 4, legB.jx, legB.jy, 14, 11, shadeHex(pants, 0.80));
-  drawTaperedLimb(ctx, legB.jx, legB.jy, legB.ex, legB.ey, 11, 9, shadeHex(pants, 0.72));
-  ctx.fillStyle = '#111827';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.roundRect(legB.ex - 10, legB.ey - 4, 28, 14, 5);
-  ctx.fill();
-  ctx.stroke();
+  const legB = solveIK2(hipX - 5, hipY + 2, fLX, fLY - 10, 52, 52, -1);
+  drawTaperedLimb(ctx, hipX - 5, hipY + 2, legB.jx, legB.jy, 15, 11.5, shadeHex(pants, 0.78));
+  drawTaperedLimb(ctx, legB.jx, legB.jy, legB.ex, legB.ey, 11.5, 9, shadeHex(pants, 0.70), null, true);
+  drawAnimeBoot(ctx, legB.ex, legB.ey, 0.78);
 
-  // Back arm (IK bent backward for natural elbow!)
+  // Back arm (IK anchored snugly inside torso shoulder!)
   const hBX = pose.handBX !== undefined ? pose.handBX : shX + 26;
   const hBY = pose.handBY !== undefined ? pose.handBY : shY + 58;
-  const armB = solveIK2(shX + 6, shY + 10, hBX, hBY, 42, 40, 1);
-  drawTaperedLimb(ctx, shX + 6, shY + 10, armB.jx, armB.jy, 12, 9.5, shadeHex(coat, 0.76));
-  drawTaperedLimb(ctx, armB.jx, armB.jy, armB.ex, armB.ey, 9.5, 8, shadeHex(coat, 0.72));
+  const armB = solveIK2(shX + 4, shY + 12, hBX, hBY, 42, 40, 1);
+  drawTaperedLimb(ctx, shX + 4, shY + 12, armB.jx, armB.jy, 13, 10, shadeHex(coat, 0.76));
+  drawTaperedLimb(ctx, armB.jx, armB.jy, armB.ex, armB.ey, 10, 8, shadeHex(coat, 0.70), null, true);
   if (pose.propBack) drawProp(ctx, pose.propBack, armB.ex, armB.ey, armB.ang2 + 1.3, t, pose.swingVel);
-  ctx.fillStyle = '#292524';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.arc(armB.ex, armB.ey, 8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
+  drawAnimeHand(ctx, armB.ex, armB.ey, armB.ang2, Boolean(pose.propBack), 0.78);
 
   // Front leg
-  const legF = solveIK2(hipX + 8, hipY + 4, fRX, fRY - 10, 52, 52, -1);
-  drawTaperedLimb(ctx, hipX + 8, hipY + 4, legF.jx, legF.jy, 14.5, 11.5, pants);
-  drawTaperedLimb(ctx, legF.jx, legF.jy, legF.ex, legF.ey, 11.5, 9.5, shadeHex(pants, 0.90));
-  ctx.fillStyle = '#1f2937';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.roundRect(legF.ex - 10, legF.ey - 4, 29, 14, 5);
-  ctx.fill();
-  ctx.stroke();
+  const legF = solveIK2(hipX + 7, hipY + 2, fRX, fRY - 10, 52, 52, -1);
+  drawTaperedLimb(ctx, hipX + 7, hipY + 2, legF.jx, legF.jy, 15.5, 12, pants);
+  drawTaperedLimb(ctx, legF.jx, legF.jy, legF.ex, legF.ey, 12, 9.5, shadeHex(pants, 0.90), null, true);
+  drawAnimeBoot(ctx, legF.ex, legF.ey, 1.0);
 
   // Torso (AI Manhwa Sprite Torso OR procedural survival parka fallback!)
   ctx.save();
@@ -852,20 +961,33 @@ function drawHumanRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) 
   ctx.restore();
   ctx.restore(); // end torso transform
 
-  // Front arm (with IK & held weapon/torch!)
+  // Front arm (with shoulder pad covering joint seam + IK sleeve + sculpted gloved hand & held weapon/torch!)
   const hFX = pose.handFX !== undefined ? pose.handFX : shX - 18;
   const hFY = pose.handFY !== undefined ? pose.handFY : shY + 58;
-  const armF = solveIK2(shX - 12, shY + 12, hFX, hFY, 42, 40, 1);
-  drawTaperedLimb(ctx, shX - 12, shY + 12, armF.jx, armF.jy, 12.5, 10, coat, accent);
-  drawTaperedLimb(ctx, armF.jx, armF.jy, armF.ex, armF.ey, 10, 8.5, shadeHex(coat, 0.94));
-  if (pose.prop) drawProp(ctx, pose.prop, armF.ex, armF.ey, pose.propAng !== undefined ? pose.propAng : (armF.ang2 + 1.45), t, pose.swingVel);
-  ctx.fillStyle = '#292524';
+  const armF = solveIK2(shX - 10, shY + 14, hFX, hFY, 42, 40, 1);
+  // Tactical parka shoulder cap seamlessly fusing arm into torso sprite!
+  ctx.fillStyle = shadeHex(coat, 1.08);
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.arc(armF.ex, armF.ey, 8.5, 0, Math.PI * 2);
+  ctx.ellipse(shX - 10, shY + 13, 15, 12, bodyRot, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+  drawTaperedLimb(ctx, shX - 10, shY + 14, armF.jx, armF.jy, 13.5, 10.5, coat, accent);
+  drawTaperedLimb(ctx, armF.jx, armF.jy, armF.ex, armF.ey, 10.5, 8.5, shadeHex(coat, 0.94), null, true);
+  if (pose.prop) drawProp(ctx, pose.prop, armF.ex, armF.ey, pose.propAng !== undefined ? pose.propAng : (armF.ang2 + 1.45), t, pose.swingVel);
+  drawAnimeHand(ctx, armF.ex, armF.ey, armF.ang2, Boolean(pose.prop), 1.0);
+
+  // Dynamic snow kick-up puffs under boots when running/sprinting!
+  if (pose.strideAmp > 25 && !cfg.isHolo) {
+    for (let k = 0; k < 3; k++) {
+      const kp = ((t * 4.2 + k * 0.33) % 1);
+      ctx.fillStyle = `rgba(226, 242, 255, ${(1 - kp) * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(-28 - kp * 42, -4 - kp * 14, 5 + kp * 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
   ctx.restore();
 }
@@ -898,39 +1020,70 @@ function drawWolfRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
   if (sp.pose_run || sp.pose_snarl) {
     const roaring = (jawOpen > 0.36 || (lipOpen || 0) > 0.16);
     const img = (roaring && sp.pose_snarl) ? sp.pose_snarl : (sp.pose_run || sp.pose_snarl);
-    const gallop = strideAmp > 0 ? Math.sin(phase) : 0;
-    const bounceY = strideAmp > 0 ? -Math.abs(Math.sin(phase)) * Math.min(24, strideAmp * 0.48) : Math.sin(t * 3.5) * 3;
-    const stretchX = 1 + gallop * 0.065 + (jawOpen > 0.6 ? 0.04 : 0);
-    const stretchY = 1 - gallop * 0.055 + (lipOpen || 0) * 0.03;
-    const targetW = roaring ? 305 : 275;
+    const gallop = strideAmp > 0 ? Math.sin(phase) : Math.sin(t * 2.8) * 0.25;
+    const bounceY = strideAmp > 0 ? -Math.abs(Math.sin(phase)) * Math.min(26, strideAmp * 0.50) : Math.sin(t * 3.2) * 3;
+    const stretchX = 1 + gallop * 0.075 + (jawOpen > 0.6 ? 0.05 : 0);
+    const stretchY = 1 - gallop * 0.060 + (lipOpen || 0) * 0.035;
+    const targetW = roaring ? 310 : 282;
     const dw = targetW;
     const dh = targetW * (img.height / Math.max(1, img.width));
 
+    // Sakuga 2-ghost cyan speed afterimages when lunging/leaping!
+    if (leapH > 18 || Math.abs(pose.vx || 0) > 90) {
+      for (const [gx, ga] of [[-52, 0.20], [-26, 0.34]]) {
+        ctx.save();
+        ctx.globalAlpha = ga;
+        ctx.translate(gx, bounceY + 6);
+        ctx.rotate(pitch + gallop * 0.07);
+        ctx.scale(stretchX, stretchY);
+        ctx.drawImage(img, -dw * 0.50, -dh + 6, dw, dh);
+        ctx.restore();
+      }
+    }
+
     ctx.save();
     ctx.translate(0, bounceY);
-    ctx.rotate(pitch + gallop * 0.075);
+    ctx.rotate(pitch + gallop * 0.08);
     ctx.scale(stretchX, stretchY);
     ctx.drawImage(img, -dw * 0.50, -dh + 6, dw, dh);
 
-    // Blazing cyan alpha eye glint & frost breath when snarling/speaking!
+    // Chilling frost-crystal mist drifting off back ice spikes + snow paw-spray!
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++) {
+      const mp = ((t * 1.4 + k * 0.25) % 1);
+      ctx.fillStyle = `rgba(125, 211, 252, ${(1 - mp) * 0.32})`;
+      ctx.beginPath();
+      ctx.arc(-dw * 0.12 - mp * 55 + k * 18, -dh * 0.72 - mp * 22, 8 + mp * 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
     if (roaring) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      const eg = ctx.createRadialGradient(dw * 0.37, -dh * 0.64, 2, dw * 0.37, -dh * 0.64, 30);
-      eg.addColorStop(0, 'rgba(103, 232, 249, 0.90)');
+      const eg = ctx.createRadialGradient(dw * 0.37, -dh * 0.64, 2, dw * 0.37, -dh * 0.64, 34);
+      eg.addColorStop(0, 'rgba(103, 232, 249, 0.92)');
       eg.addColorStop(1, 'rgba(6, 182, 212, 0)');
       ctx.fillStyle = eg;
       ctx.beginPath();
-      ctx.arc(dw * 0.37, -dh * 0.64, 30, 0, Math.PI * 2);
+      ctx.arc(dw * 0.37, -dh * 0.64, 34, 0, Math.PI * 2);
       ctx.fill();
-      const bp = (t * 1.6) % 1;
-      ctx.fillStyle = `rgba(186, 230, 253, ${(1 - bp) * 0.55})`;
+      const bp = (t * 1.8) % 1;
+      ctx.fillStyle = `rgba(186, 230, 253, ${(1 - bp) * 0.62})`;
       ctx.beginPath();
-      ctx.arc(dw * 0.48 + bp * 58, -dh * 0.44 - bp * 16, 10 + bp * 22, 0, Math.PI * 2);
+      ctx.arc(dw * 0.48 + bp * 68, -dh * 0.44 - bp * 18, 11 + bp * 24, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
     ctx.restore();
+    ctx.restore();
+
+    // Kicked-up snow dust under wolf paws when prowling/running!
+    if (strideAmp > 14 && leapH < 20) {
+      for (let k = 0; k < 3; k++) {
+        const spk = ((t * 3.8 + k * 0.33) % 1);
+        ctx.fillStyle = `rgba(226, 244, 255, ${(1 - spk) * 0.48})`;
+        ctx.beginPath();
+        ctx.arc(-65 - spk * 52, -4 - spk * 16, 7 + spk * 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.restore();
     return;
   }
@@ -1439,6 +1592,7 @@ module.exports = {
   lerp,
   shadeHex,
   solveIK2,
+  drawCelFlame,
   drawHumanRig,
   drawWolfRig,
   drawRobotBoilerRig,
