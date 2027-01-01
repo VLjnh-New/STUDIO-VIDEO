@@ -571,21 +571,30 @@ def overlay_cinema_hud(
         draw.rounded_rectangle([bx0, by0, bx0 + tw + 52, by0 + th + 22], radius=14, fill=(10, 15, 26, a_bg), outline=(*ergb, a_fg), width=2)
         draw.text(((W - tw) // 2, by0 + 10), title_line, font=f_t, fill=(245, 250, 255, a_fg))
 
-    # Cliffhanger Reveal Card (last 2.8s of final shot)
+    # Cliffhanger Reveal Card (last 2.8s of final shot — auto-wrap to fit 1280px cleanly!)
     if cliffhanger_text and t_local > max(0.4, dur_s - 2.9):
+        import textwrap
         cf = min(1.0, (t_local - max(0.4, dur_s - 2.9)) / 0.45)
-        draw.rectangle([0, 0, W, H], fill=(6, 10, 18, int(150 * cf)))
+        draw.rectangle([0, 0, W, H], fill=(6, 10, 18, int(155 * cf)))
         f_cf = fonts["cliff"]
         f_sm = fonts["sub"]
         parts = [p.strip() for p in cliffhanger_text.split("|") if p.strip()]
         main_cf = parts[0] if parts else cliffhanger_text
         sub_cf = parts[1] if len(parts) > 1 else "ĐÓN XEM TẬP TIẾP THEO"
-        bb1 = draw.textbbox((0, 0), main_cf, font=f_cf)
-        tw1, th1 = bb1[2] - bb1[0], bb1[3] - bb1[1]
-        draw.text(((W - tw1) // 2, H // 2 - th1 - 12), main_cf, font=f_cf, fill=(255, 215, 90, int(255 * cf)), stroke_width=3, stroke_fill=(0, 0, 0, int(230 * cf)))
-        bb2 = draw.textbbox((0, 0), sub_cf, font=f_sm)
-        tw2 = bb2[2] - bb2[0]
-        draw.text(((W - tw2) // 2, H // 2 + 16), sub_cf, font=f_sm, fill=(225, 240, 255, int(245 * cf)), stroke_width=2, stroke_fill=(0, 0, 0, int(210 * cf)))
+        main_lines = textwrap.wrap(main_cf, width=36) or [main_cf]
+        sub_lines = textwrap.wrap(sub_cf, width=48) or [sub_cf]
+        y_cur = H // 2 - (len(main_lines) * 50 + len(sub_lines) * 38) // 2
+        for ml in main_lines:
+            bb1 = draw.textbbox((0, 0), ml, font=f_cf)
+            tw1, th1 = bb1[2] - bb1[0], bb1[3] - bb1[1]
+            draw.text(((W - tw1) // 2, y_cur), ml, font=f_cf, fill=(255, 215, 90, int(255 * cf)), stroke_width=3, stroke_fill=(0, 0, 0, int(230 * cf)))
+            y_cur += th1 + 14
+        y_cur += 10
+        for sl in sub_lines:
+            bb2 = draw.textbbox((0, 0), sl, font=f_sm)
+            tw2, th2 = bb2[2] - bb2[0], bb2[3] - bb2[1]
+            draw.text(((W - tw2) // 2, y_cur), sl, font=f_sm, fill=(225, 240, 255, int(245 * cf)), stroke_width=2, stroke_fill=(0, 0, 0, int(210 * cf)))
+            y_cur += th2 + 10
         return cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
     # Dialogue / Narration Subtitle
