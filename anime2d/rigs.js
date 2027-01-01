@@ -1,4 +1,4 @@
-// VSUB_ANIME2D_RIG_V6_30FPS
+// VSUB_ANIME2D_CATDIEU_V7_30FPS
 'use strict';
 
 const INK = '#0a0e16';
@@ -846,279 +846,447 @@ function drawSpriteHead(ctx, cfg, pose, t, lipOpen, blink, sprites) {
   ctx.restore();
 }
 
-/** Full 16-Bone Articulated Anime/Manhwa Human Rig (Hybrid AI-Sprite Head & Torso + 2-Bone IK Limbs & Props!). */
-function drawHumanRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
-  const sc = cfg.scale || 1.24;
-  const coat = cfg.coat || '#243c4c';
-  const pants = cfg.pants || '#1b222c';
-  const accent = cfg.accent || '#ff7a1a';
-  const fur = cfg.fur || '#94a3b8';
-  const sp = sprites || {};
+/** AUTHENTIC CHINESE HOẠT HÌNH GẤU / CÁT ĐIÊU 2D HEAD (Round White Panda-Bear Head + Character Hair/Ears + 10 Hyper-Expressive Meme/Drama Faces + 30Hz Lip-Sync + Comic Emotes!). */
+function drawCatDieuBearHead(ctx, cfg, pose, t, lipOpen, blink) {
+  const em = String(pose.emotion || 'normal').toLowerCase();
+  const isFem = Boolean(cfg.female);
+  const isHolo = Boolean(cfg.isHolo);
+  const lo = clamp(lipOpen || 0, 0, 1);
+  const earCol = isHolo ? '#d97706' : (cfg.hair || '#1e293b');
+  const faceFill = isHolo ? '#fff4d6' : '#f8fafc';
+  const faceShade = isHolo ? '#fed7aa' : '#e2e8f0';
+  const talkStretch = 1 + lo * 0.045;
+  const talkBob = lo * 1.8;
 
-  // Subtle elastic squash-and-stretch impulse on clause switches / impacts (FunnyAnimationAssitant DynamicEffectType!)
+  ctx.save();
+  ctx.rotate((pose.headTilt || 0) + Math.sin(t * 9.5) * lo * 0.045);
+  ctx.scale(1 / Math.sqrt(talkStretch), talkStretch);
+  ctx.translate(0, talkBob);
+
+  // 1. Iconic Round Panda/Bear Ears (crisp thick cartoon ink!)
+  ctx.fillStyle = earCol;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3.2;
+  for (const [ex, ey] of [[-26, -26], [20, -28]]) {
+    ctx.beginPath();
+    ctx.arc(ex, ey, 11.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isFem ? '#f9a8d4' : (isHolo ? '#fef08a' : '#475569');
+    ctx.beginPath();
+    ctx.arc(ex, ey, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = earCol;
+  }
+
+  // 2. Round Clean White Cát Điêu Bear Head + 2-Tone Cel Shading!
+  ctx.fillStyle = faceFill;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 39, 34, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 39, 34, 0, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = faceShade;
+  ctx.beginPath(); ctx.ellipse(-18, 12, 34, 30, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = faceFill;
+  ctx.beginPath(); ctx.ellipse(-8, 4, 33, 28, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (em === 'shock' || em === 'pain' || em === 'cold') {
+    const pg = ctx.createLinearGradient(0, -34, 0, -2);
+    pg.addColorStop(0, em === 'shock' ? 'rgba(30, 58, 138, 0.58)' : 'rgba(56, 189, 248, 0.32)');
+    pg.addColorStop(1, 'rgba(30, 58, 138, 0)');
+    ctx.fillStyle = pg;
+    ctx.fillRect(-42, -36, 84, 36);
+    if (em === 'shock') {
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+      ctx.lineWidth = 1.6;
+      for (let gx = -26; gx <= 26; gx += 7) {
+        ctx.beginPath(); ctx.moveTo(gx, -34); ctx.lineTo(gx, -14 + Math.abs(gx) * 0.25); ctx.stroke();
+      }
+    }
+  } else if (em === 'glow') {
+    const gg = ctx.createLinearGradient(0, -34, 0, 4);
+    gg.addColorStop(0, 'rgba(6, 12, 26, 0.86)');
+    gg.addColorStop(0.75, 'rgba(6, 12, 26, 0.55)');
+    gg.addColorStop(1, 'rgba(6, 12, 26, 0)');
+    ctx.fillStyle = gg;
+    ctx.fillRect(-42, -36, 84, 42);
+  }
+  ctx.fillStyle = (em === 'cold' || em === 'pain') ? 'rgba(125, 211, 252, 0.52)' : (isFem ? 'rgba(251, 113, 133, 0.38)' : 'rgba(248, 113, 113, 0.22)');
+  ctx.beginPath(); ctx.ellipse(-10, 12, 7.5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(24, 12, 7.5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 39, 34, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 3. Signature Character Bangs / Hair Tuft
+  const sway = Math.sin(t * 7.5) * 2.5;
+  ctx.fillStyle = earCol;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  if (isFem) {
+    ctx.moveTo(-34, -12);
+    ctx.quadraticCurveTo(-28, -38, 4, -36);
+    ctx.quadraticCurveTo(30, -34, 34, -10);
+    ctx.lineTo(22, -16); ctx.lineTo(14 + sway * 0.3, -8); ctx.lineTo(4, -18);
+    ctx.lineTo(-10 + sway * 0.2, -10); ctx.lineTo(-22, -16);
+    ctx.closePath();
+  } else {
+    ctx.moveTo(-28, -22);
+    ctx.quadraticCurveTo(-10, -42, 16, -35);
+    ctx.lineTo(28 + sway * 0.4, -18); ctx.lineTo(15, -22);
+    ctx.lineTo(18 + sway * 0.3, -11); ctx.lineTo(5, -22);
+    ctx.lineTo(-2 + sway * 0.2, -12); ctx.lineTo(-12, -23); ctx.lineTo(-22, -15);
+    ctx.closePath();
+  }
+  ctx.fill();
+  ctx.stroke();
+
+  // 4. HYPER-EXPRESSIVE CÁT ĐIÊU EYES
+  const isClosed = (blink > 0.45 && em !== 'shock' && em !== 'angry' && em !== 'glow');
+  const eL = -2, eR = 20, eY = -2;
+  if (em === 'pain' || em === 'cold') {
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(eL - 7, eY - 5); ctx.lineTo(eL + 3, eY); ctx.lineTo(eL - 7, eY + 5);
+    ctx.moveTo(eR + 7, eY - 5); ctx.lineTo(eR - 3, eY); ctx.lineTo(eR + 7, eY + 5);
+    ctx.stroke();
+  } else if (isClosed) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.0; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(eL - 7, eY); ctx.quadraticCurveTo(eL, eY + 4, eL + 7, eY);
+    ctx.moveTo(eR - 7, eY); ctx.quadraticCurveTo(eR, eY + 4, eR + 7, eY);
+    ctx.stroke();
+  } else if (em === 'shock') {
+    const sh = Math.sin(t * 42) * 1.4;
+    for (const ex of [eL, eR]) {
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.arc(ex, eY, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(ex + 1 + sh, eY + sh * 0.6, 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (em === 'glow') {
+    const glowCol = cfg.glowEye || '#38bdf8';
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const ex of [eL, eR]) {
+      const eg = ctx.createRadialGradient(ex, eY, 1, ex, eY, 22);
+      eg.addColorStop(0, glowCol); eg.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(ex, eY, 22, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    for (const ex of [eL, eR]) {
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = glowCol; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(ex, eY, 8, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  } else if (em === 'smirk') {
+    for (const ex of [eL, eR]) {
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(ex, eY + 1, 7.2, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ex + 2.2, eY + 3.2, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(ex - 8, eY + 0.5); ctx.lineTo(ex + 8, eY + 0.5); ctx.stroke();
+    }
+  } else {
+    const eyeH = em === 'angry' ? 6.4 : 8.2;
+    for (const ex of [eL, eR]) {
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(ex, eY, 7.4, eyeH, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = em === 'angry' ? '#dc2626' : (isHolo ? '#f59e0b' : '#0f172a');
+      ctx.beginPath(); ctx.arc(ex + 1.8, eY + 0.5, em === 'angry' ? 4.2 : 4.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex + 3.4, eY - 2.2, 2.0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  if (em !== 'pain' && em !== 'cold') {
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    const tilt = em === 'angry' ? 5.5 : (em === 'sad' ? -4.0 : (em === 'shock' ? -4.5 : (em === 'smirk' ? 2.5 : 1.0)));
+    const by = em === 'shock' ? -15 : -12;
+    ctx.beginPath();
+    ctx.moveTo(eL - 8, by - tilt * 0.6); ctx.lineTo(eL + 7, by + tilt * 0.7);
+    ctx.moveTo(eR - 7, by + tilt * 0.7); ctx.lineTo(eR + 8, by - tilt * 0.6);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.ellipse(9, 6.5, 4.2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+
+  // 5. EXPRESSIVE 30Hz LIP-SYNC CARTOON MOUTH
+  ctx.save();
+  ctx.translate(9, 16);
+  if (em === 'angry' && lo < 0.22) {
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.roundRect(-10, -4, 20, 8.5, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.moveTo(-3, -4); ctx.lineTo(-3, 4.5); ctx.moveTo(4, -4); ctx.lineTo(4, 4.5); ctx.stroke();
+  } else if (em === 'smirk' && lo < 0.22) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-8, 1); ctx.quadraticCurveTo(2, 5, 11, -3); ctx.stroke();
+  } else if (lo < 0.10 && em !== 'shock') {
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (em === 'pain' || em === 'cold' || em === 'sad') {
+      ctx.moveTo(-7, 3); ctx.quadraticCurveTo(0, -3, 7, 3);
+    } else {
+      ctx.moveTo(-7, 0); ctx.quadraticCurveTo(-3, 4, 0, 0); ctx.quadraticCurveTo(3, 4, 7, 0);
+    }
+    ctx.stroke();
+  } else {
+    const mw = 7.5 + lo * 6.5;
+    const mh = em === 'shock' ? Math.max(9.5, lo * 13) : Math.max(4.5, lo * 12.5);
+    ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(0, 1, mw, mh, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath(); ctx.ellipse(0, mh * 0.45, mw * 0.58, Math.max(2.2, mh * 0.36), 0, 0, Math.PI * 2); ctx.fill();
+    if (mh > 7.5) {
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-mw * 0.65, -mh + 1.5, mw * 1.3, 3.2);
+    }
+  }
+  ctx.restore();
+
+  if (cfg.glasses) {
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(eL, eY, 10.5, 0, Math.PI * 2); ctx.moveTo(eL + 10.5, eY); ctx.lineTo(eR - 10.5, eY); ctx.arc(eR, eY, 10.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 6. SIGNATURE CHINESE CÁT ĐIÊU FLOATING COMIC EMOTES (!, 💢, 💧)
+  if (em === 'shock') {
+    const pop = 0.9 + 0.16 * Math.sin(t * 24);
+    ctx.save(); ctx.translate(-44, -28); ctx.scale(pop, pop);
+    ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.0;
+    ctx.beginPath(); ctx.roundRect(-5, -24, 10, 22, 4); ctx.stroke(); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 6, 5.2, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
+    ctx.restore();
+    const dy = (t * 24) % 10;
+    ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(36, -18 + dy); ctx.quadraticCurveTo(43, -4 + dy, 36, 0 + dy); ctx.quadraticCurveTo(29, -4 + dy, 36, -18 + dy);
+    ctx.fill(); ctx.stroke();
+  } else if (em === 'angry') {
+    const p = 0.88 + 0.22 * Math.sin(t * 24);
+    ctx.save(); ctx.translate(-34, -26); ctx.scale(p, p);
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-7, -2); ctx.lineTo(-2, -2); ctx.lineTo(-2, -7);
+    ctx.moveTo(7, -2); ctx.lineTo(2, -2); ctx.lineTo(2, -7);
+    ctx.moveTo(-7, 2); ctx.lineTo(-2, 2); ctx.lineTo(-2, 7);
+    ctx.moveTo(7, 2); ctx.lineTo(2, 2); ctx.lineTo(2, 7);
+    ctx.stroke(); ctx.restore();
+  } else if (em === 'pain' || em === 'cold') {
+    const dy = (t * 20) % 9;
+    ctx.fillStyle = '#7dd3fc'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-34, -14 + dy); ctx.quadraticCurveTo(-40, -2 + dy, -34, 2 + dy); ctx.quadraticCurveTo(-28, -2 + dy, -34, -14 + dy);
+    ctx.fill(); ctx.stroke();
+  }
+
+  if (cfg.coldBreath !== false && !isHolo) {
+    const bp = (t * 0.65 + (pose.seed || 0) * 0.3) % 1;
+    if (bp < 0.55) {
+      const k = bp / 0.55;
+      ctx.fillStyle = `rgba(224, 242, 254, ${(1 - k) * 0.55})`;
+      ctx.beginPath();
+      ctx.arc(34 + k * 28, 14 - k * 12, 6 + k * 13, 0, Math.PI * 2);
+      ctx.arc(44 + k * 36, 10 - k * 16, 4.5 + k * 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/** 100% UNIFIED CHINESE CÁT ĐIÊU / GẤU 2D CARTOON HUMAN RIG (Zero AI-Photo Mismatch, Zero Double-Arm Glitches, Crisp Thick-Ink Cel Shading!). */
+function drawHumanRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
+  const sc = (cfg.scale || 1.24) * 1.04;
+  const coat = cfg.coat || '#2b4c65';
+  const pants = cfg.pants || '#1e293b';
+  const accent = cfg.accent || '#ff7a1a';
+  const fur = cfg.fur || '#e2e8f0';
+
   const sq = pose.squashAmt || 0;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale((facing >= 0 ? 1 : -1) * sc * (1 + sq * 0.08), sc * (1 - sq * 0.07));
+  ctx.scale((facing >= 0 ? 1 : -1) * sc * (1 + sq * 0.11), sc * (1 - sq * 0.09));
 
-  // Soft ground shadow directly beneath boots
-  ctx.fillStyle = 'rgba(5, 10, 20, 0.42)';
-  ctx.beginPath();
-  ctx.ellipse(0, 4, 44, 11, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillStyle = 'rgba(6, 12, 24, 0.44)';
+  ctx.beginPath(); ctx.ellipse(0, 4, 42, 10.5, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Heroic 1:6.8 body posture offsets (tall athletic Manhwa hero: pelvis ~ -118, torsoLen = 84)
   const bodyRot = pose.bodyRot || 0;
   const rollSpin = pose.rollSpin || 0;
   const hipX = pose.hipX || 0;
-  const hipY = (pose.hipY !== undefined ? (pose.hipY - 10) : -118);
-  const torsoLen = 84;
-  // Whole-body spin for dodge_roll so limbs NEVER tear away from torso!
+  const hipY = (pose.hipY !== undefined ? (pose.hipY * 0.86) : -94);
+  const torsoLen = 72;
   if (rollSpin) {
-    ctx.translate(hipX, hipY - 24);
-    ctx.rotate(rollSpin);
-    ctx.translate(-hipX, -(hipY - 24));
+    ctx.translate(hipX, hipY - 22); ctx.rotate(rollSpin); ctx.translate(-hipX, -(hipY - 22));
   }
   const cosB = Math.cos(bodyRot), sinB = Math.sin(bodyRot);
   const toWorld = (lx, ly) => ({
     x: hipX + lx * cosB - ly * sinB,
     y: hipY + lx * sinB + ly * cosB,
   });
-  // Exact anatomical shoulder sockets LOCKED inside torso.png armholes at EVERY tilt angle!
-  const shF = toWorld(cfg.female ? -14 : -18, -torsoLen + 20);
-  const shB = toWorld(cfg.female ? 13 : 16, -torsoLen + 20);
-  const shX = hipX + sinB * torsoLen;
-  const shY = hipY - cosB * torsoLen;
-  const isBareArms = Boolean(cfg.female || cfg.isHolo);
-  const armColor = isBareArms ? (cfg.skin || '#ffe0b5') : coat;
-  const armW0 = isBareArms ? 7.5 : 12.0;
-  const armW1 = isBareArms ? 6.2 : 9.6;
-  const armW2 = isBareArms ? 5.0 : 7.6;
-  const bareHandSkin = isBareArms ? (cfg.skin || '#ffe0b5') : null;
+  const shF = toWorld(cfg.female ? -12 : -15, -torsoLen + 20);
+  const shB = toWorld(cfg.female ? 12 : 14, -torsoLen + 20);
+  const isBareArms = Boolean(cfg.isHolo);
+  const armColor = isBareArms ? '#fde68a' : coat;
+  const armW0 = cfg.female ? 8.5 : 11.0;
+  const armW1 = cfg.female ? 7.2 : 9.2;
+  const armW2 = cfg.female ? 6.2 : 7.8;
+  const bareHandSkin = isBareArms ? '#fef08a' : (cfg.female ? '#f8fafc' : null);
 
-  // Flowing tattered cape / parka tail behind character
   if (cfg.cape) {
-    const wf = Math.sin(t * 9.5) * 14 + Math.cos(t * 6.2) * 8;
-    ctx.fillStyle = shadeHex(coat, 0.65);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.5;
+    const wf = Math.sin(t * 9.5) * 14 + Math.cos(t * 6.2) * 7;
+    ctx.fillStyle = shadeHex(coat, 0.70); ctx.strokeStyle = INK; ctx.lineWidth = 3.0;
     ctx.beginPath();
-    ctx.moveTo(shF.x - 4, shF.y - 4);
-    ctx.quadraticCurveTo(hipX - 45 + wf * 0.5, hipY - 12, hipX - 78 + wf, hipY + 75);
-    ctx.lineTo(hipX - 24 + wf * 0.6, hipY + 86);
-    ctx.quadraticCurveTo(hipX - 10, hipY + 18, shB.x, shB.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.moveTo(shF.x - 4, shF.y - 2);
+    ctx.quadraticCurveTo(hipX - 42 + wf * 0.5, hipY - 10, hipX - 68 + wf, hipY + 62);
+    ctx.lineTo(hipX - 20 + wf * 0.6, hipY + 70);
+    ctx.quadraticCurveTo(hipX - 8, hipY + 14, shB.x, shB.y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 
-  // Foot IK targets (relative to ground y=0)
-  const fLX = pose.footLX !== undefined ? pose.footLX : -18;
+  const fLX = pose.footLX !== undefined ? pose.footLX * 0.88 : -16;
   const fLY = pose.footLY !== undefined ? pose.footLY : 0;
-  const fRX = pose.footRX !== undefined ? pose.footRX : 20;
+  const fRX = pose.footRX !== undefined ? pose.footRX * 0.88 : 18;
   const fRY = pose.footRY !== undefined ? pose.footRY : 0;
   const bootAngle = (leg, fx, fy) => {
-    // Keep boot flat when planted on snow; align naturally along shin when kneeling/crawling/airborne!
-    if (fy > -8 && fx > hipX - 42) return 0;
+    if (fy > -8 && fx > hipX - 38) return 0;
     return clamp((leg.ang2 - Math.PI / 2) * 0.55, -0.75, 0.95);
   };
 
-  // Back leg (ONE seamless continuous 2-bone cel-shaded trouser + naturally angled boot!)
-  const legB = solveIK2(hipX - 5, hipY + 4, fLX, fLY - 10, 58, 58, -1);
-  drawSeamlessLimb2Bone(ctx, hipX - 5, hipY + 4, legB.jx, legB.jy, legB.ex, legB.ey, 14, 11, 8.6, shadeHex(pants, 0.76), { cuff: true });
-  drawAnimeBoot(ctx, legB.ex, legB.ey, 0.78, bootAngle(legB, fLX, fLY));
+  const legB = solveIK2(hipX - 6, hipY + 2, fLX, fLY - 10, 46, 46, -1);
+  drawSeamlessLimb2Bone(ctx, hipX - 6, hipY + 2, legB.jx, legB.jy, legB.ex, legB.ey, 13, 10.5, 8.8, shadeHex(pants, 0.78), { cuff: true });
+  drawAnimeBoot(ctx, legB.ex, legB.ey, 0.80, bootAngle(legB, fLX, fLY));
 
-  // Back arm (LOCKED to far shoulder socket shB, clamped cleanly to forward arc — NEVER stabs out behind the spine!)
-  const rawHBX = pose.handBX !== undefined ? pose.handBX : (shB.x + 22);
-  const rawHBY = pose.handBY !== undefined ? pose.handBY : (shB.y + 54);
-  const minBX = pose.allowBackSwing ? (shB.x - 28) : (shB.x - 4);
+  const rawHBX = pose.handBX !== undefined ? pose.handBX * 0.86 : (shB.x + 18);
+  const rawHBY = pose.handBY !== undefined ? pose.handBY * 0.86 : (shB.y + 44);
+  const minBX = pose.allowBackSwing ? (shB.x - 22) : (shB.x - 2);
   const hBX = Math.max(minBX, rawHBX);
-  const hBY = clamp(rawHBY, shB.y - 62, shB.y + 76);
-  const armB = solveIK2(shB.x, shB.y, hBX, hBY, 42, 40, 1);
-  drawSeamlessLimb2Bone(ctx, shB.x, shB.y, armB.jx, armB.jy, armB.ex, armB.ey, armW0 * 0.94, armW1 * 0.94, armW2 * 0.94, shadeHex(armColor, 0.76), { isSkin: isBareArms, cuff: !isBareArms });
+  const hBY = clamp(rawHBY, shB.y - 52, shB.y + 62);
+  const armB = solveIK2(shB.x, shB.y, hBX, hBY, 35, 33, 1);
+  drawSeamlessLimb2Bone(ctx, shB.x, shB.y, armB.jx, armB.jy, armB.ex, armB.ey, armW0 * 0.92, armW1 * 0.92, armW2 * 0.92, shadeHex(armColor, 0.78), { isSkin: isBareArms, cuff: !isBareArms });
   if (pose.propBack) drawProp(ctx, pose.propBack, armB.ex, armB.ey, armB.ang2 + 1.3, t, pose.swingVel);
-  drawAnimeHand(ctx, armB.ex, armB.ey, armB.ang2, Boolean(pose.propBack), 0.78, bareHandSkin);
+  drawAnimeHand(ctx, armB.ex, armB.ey, armB.ang2, Boolean(pose.propBack), 0.80, bareHandSkin);
 
-  // Front leg (ONE seamless continuous 2-bone cel-shaded trouser + naturally angled boot!)
-  const legF = solveIK2(hipX + 7, hipY + 4, fRX, fRY - 10, 58, 58, -1);
-  drawSeamlessLimb2Bone(ctx, hipX + 7, hipY + 4, legF.jx, legF.jy, legF.ex, legF.ey, 14.5, 11.2, 8.8, pants, { cuff: true });
+  const legF = solveIK2(hipX + 7, hipY + 2, fRX, fRY - 10, 46, 46, -1);
+  drawSeamlessLimb2Bone(ctx, hipX + 7, hipY + 2, legF.jx, legF.jy, legF.ex, legF.ey, 13.5, 11, 9.0, pants, { cuff: true });
   drawAnimeBoot(ctx, legF.ex, legF.ey, 1.0, bootAngle(legF, fRX, fRY));
 
-  // Torso (AI Manhwa Sprite Torso OR procedural survival parka fallback!)
+  // 100% UNIFIED CLEAN VECTOR CARTOON PARKA / DRESS TORSO!
   ctx.save();
   ctx.translate(hipX, hipY);
   ctx.rotate(bodyRot);
 
-  if (sp.torso) {
-    const th = 112;
-    const tw = th * (sp.torso.width / Math.max(1, sp.torso.height));
-    ctx.drawImage(sp.torso, -tw * 0.50, -torsoLen - 10, tw, th);
-    // Live pulsing chest furnace aura right over the sprite's chest core lamp!
-    if (cfg.chestCore && !cfg.isHolo) {
-      const lp = 0.85 + 0.15 * Math.sin(t * 11);
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      const rg = ctx.createRadialGradient(8, -torsoLen + 30, 2, 8, -torsoLen + 30, 44 * lp);
-      rg.addColorStop(0, 'rgba(255, 220, 120, 0.55)');
-      rg.addColorStop(0.45, 'rgba(255, 122, 26, 0.25)');
-      rg.addColorStop(1, 'rgba(255, 122, 26, 0)');
-      ctx.fillStyle = rg;
-      ctx.beginPath();
-      ctx.arc(8, -torsoLen + 30, 44 * lp, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+  const grd = ctx.createLinearGradient(-26, -torsoLen, 26, 12);
+  grd.addColorStop(0, shadeHex(coat, 0.78));
+  grd.addColorStop(0.45, coat);
+  grd.addColorStop(1, shadeHex(coat, 1.18));
+  ctx.fillStyle = grd; ctx.strokeStyle = INK; ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  if (cfg.female) {
+    ctx.moveTo(-20, -torsoLen + 4); ctx.quadraticCurveTo(0, -torsoLen - 2, 20, -torsoLen + 4);
+    ctx.quadraticCurveTo(26, -24, 29, 14); ctx.quadraticCurveTo(0, 20, -29, 14); ctx.quadraticCurveTo(-26, -24, -20, -torsoLen + 4);
   } else {
-    const grd = ctx.createLinearGradient(-24, -torsoLen, 26, 10);
-    grd.addColorStop(0, shadeHex(coat, 0.72));
-    grd.addColorStop(0.42, coat);
-    grd.addColorStop(1, shadeHex(coat, 1.18));
-    ctx.fillStyle = grd;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.moveTo(-22, -torsoLen + 4);
-    ctx.lineTo(24, -torsoLen + 4);
-    ctx.lineTo(20, 12);
-    ctx.lineTo(-22, 14);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.moveTo(-23, -torsoLen + 6); ctx.quadraticCurveTo(0, -torsoLen - 2, 24, -torsoLen + 6);
+    ctx.quadraticCurveTo(30, -32, 25, 12); ctx.quadraticCurveTo(0, 18, -25, 12); ctx.quadraticCurveTo(-30, -32, -23, -torsoLen + 6);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(6, -torsoLen + 8);
-    ctx.lineTo(6, 12);
-    ctx.stroke();
-    ctx.fillStyle = '#292524';
-    ctx.fillRect(-21, -8, 42, 10);
-    ctx.strokeRect(-21, -8, 42, 10);
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(1, -7, 10, 8);
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(4, -torsoLen + 8); ctx.lineTo(4, 14); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(-25, -8, 50, 10, 3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = accent; ctx.beginPath(); ctx.roundRect(-1, -7, 11, 8, 2); ctx.fill(); ctx.stroke();
 
-    if (cfg.furCollar !== false) {
-      ctx.fillStyle = fur;
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(-26, -torsoLen + 10);
-      ctx.quadraticCurveTo(-28, -torsoLen - 12, -10, -torsoLen - 10);
-      ctx.quadraticCurveTo(6, -torsoLen - 14, 24, -torsoLen - 4);
-      ctx.quadraticCurveTo(28, -torsoLen + 12, 16, -torsoLen + 14);
-      ctx.quadraticCurveTo(0, -torsoLen + 18, -26, -torsoLen + 10);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    if (cfg.chestCore) {
-      const lp = 0.85 + 0.15 * Math.sin(t * 11);
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      const rg = ctx.createRadialGradient(8, -torsoLen + 32, 3, 8, -torsoLen + 32, 52 * lp);
-      rg.addColorStop(0, 'rgba(255, 220, 120, 0.92)');
-      rg.addColorStop(0.4, 'rgba(255, 122, 26, 0.45)');
-      rg.addColorStop(1, 'rgba(255, 122, 26, 0)');
-      ctx.fillStyle = rg;
-      ctx.beginPath();
-      ctx.arc(8, -torsoLen + 32, 52 * lp, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#334155';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fb923c';
-      ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 9.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fef9c3';
-      ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 5.2, 0, Math.PI * 2); ctx.fill();
-    }
+  if (cfg.furCollar !== false) {
+    ctx.fillStyle = fur; ctx.strokeStyle = INK; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.ellipse(0, -torsoLen + 6, 28, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 
-  // Luminous emerald DNA regeneration veins on shoulder when healing!
+  if (cfg.chestCore && !cfg.isHolo) {
+    const lp = 0.85 + 0.15 * Math.sin(t * 11);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const rg = ctx.createRadialGradient(8, -torsoLen + 32, 3, 8, -torsoLen + 32, 46 * lp);
+    rg.addColorStop(0, 'rgba(255, 220, 120, 0.90)'); rg.addColorStop(0.45, 'rgba(255, 122, 26, 0.42)'); rg.addColorStop(1, 'rgba(255, 122, 26, 0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 46 * lp, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#334155'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(8, -torsoLen + 32, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+
   if (pose.woundGlow > 0) {
     const wg = clamp(pose.woundGlow, 0, 1);
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = `rgba(74, 222, 128, ${0.9 * wg})`;
-    ctx.lineWidth = 3.5;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = `rgba(74, 222, 128, ${0.95 * wg})`; ctx.lineWidth = 4.0;
     ctx.beginPath();
-    ctx.moveTo(-14, -torsoLen + 12);
-    ctx.lineTo(-4, -torsoLen + 24);
-    ctx.lineTo(-12, -torsoLen + 38);
-    ctx.moveTo(-4, -torsoLen + 24);
-    ctx.lineTo(6, -torsoLen + 18);
-    ctx.stroke();
-    ctx.restore();
+    ctx.moveTo(-14, -torsoLen + 14); ctx.lineTo(-4, -torsoLen + 26); ctx.lineTo(-12, -torsoLen + 38);
+    ctx.moveTo(-4, -torsoLen + 26); ctx.lineTo(8, -torsoLen + 20);
+    ctx.stroke(); ctx.restore();
   }
 
-  // Seamless shaded neck tucked snugly inside parka fur collar + Heroic 1:6.8 Head!
-  ctx.fillStyle = shadeHex(cfg.skin || '#f0c4a0', 0.72);
-  ctx.beginPath();
-  ctx.roundRect(-5, -torsoLen - 12, 11, 14, 3);
-  ctx.fill();
   ctx.save();
-  ctx.translate(2, -torsoLen - 22);
-  if (sp.head) {
-    drawSpriteHead(ctx, cfg, pose, t, lipOpen, blink, sp);
-  } else {
-    drawHumanHead(ctx, cfg, pose, t, lipOpen, blink);
-  }
+  ctx.translate(2, -torsoLen - 28);
+  drawCatDieuBearHead(ctx, cfg, pose, t, lipOpen, blink);
   ctx.restore();
-  ctx.restore(); // end torso transform
+  ctx.restore();
 
-  // Front arm (LOCKED inside torso.png armhole shF as ONE seamless continuous 2-bone limb — ZERO protruding shoulder stub or chicken-wing elbow!)
-  const rawHFX = pose.handFX !== undefined ? pose.handFX : (shF.x + 14);
-  const rawHFY = pose.handFY !== undefined ? pose.handFY : (shF.y + 56);
-  const minFX = pose.allowBackSwing ? (shF.x - 36) : (shF.x - 10);
+  const rawHFX = pose.handFX !== undefined ? (pose.handFX * 0.86 + (pose.prop ? 16 : 0)) : (shF.x + 18);
+  const rawHFY = pose.handFY !== undefined ? pose.handFY * 0.86 : (shF.y + 44);
+  const minFX = pose.allowBackSwing ? (shF.x - 28) : (shF.x - 8);
   const hFX = Math.max(minFX, rawHFX);
-  const hFY = clamp(rawHFY, shF.y - 66, shF.y + 78);
-  const armF = solveIK2(shF.x, shF.y, hFX, hFY, 42, 40, 1);
+  const hFY = clamp(rawHFY, shF.y - 46, shF.y + 64);
+  const armF = solveIK2(shF.x, shF.y, hFX, hFY, 35, 33, 1);
   drawSeamlessLimb2Bone(ctx, shF.x, shF.y, armF.jx, armF.jy, armF.ex, armF.ey, armW0, armW1, armW2, armColor, { isSkin: isBareArms, rimColor: isBareArms ? null : accent, cuff: !isBareArms });
-  // Tilt torch/weapon cleanly OUTWARD forward away from hero's face!
-  if (pose.prop) drawProp(ctx, pose.prop, armF.ex, armF.ey, pose.propAng !== undefined ? pose.propAng : (armF.ang2 + 1.15), t, pose.swingVel);
+  if (pose.prop) drawProp(ctx, pose.prop, armF.ex, armF.ey, pose.propAng !== undefined ? (pose.propAng + 0.35) : (armF.ang2 + 1.35), t, pose.swingVel);
   drawAnimeHand(ctx, armF.ex, armF.ey, armF.ang2, Boolean(pose.prop), 1.0, bareHandSkin);
 
-  // Dynamic snow kick-up puffs under boots when running/sprinting!
   if (pose.strideAmp > 25 && !cfg.isHolo) {
     for (let k = 0; k < 3; k++) {
-      const kp = ((t * 4.2 + k * 0.33) % 1);
-      ctx.fillStyle = `rgba(226, 242, 255, ${(1 - kp) * 0.45})`;
-      ctx.beginPath();
-      ctx.arc(-28 - kp * 42, -4 - kp * 14, 5 + kp * 11, 0, Math.PI * 2);
-      ctx.fill();
+      const kp = ((t * 4.5 + k * 0.33) % 1);
+      ctx.fillStyle = `rgba(241, 245, 249, ${(1 - kp) * 0.65})`;
+      ctx.strokeStyle = `rgba(15, 23, 42, ${(1 - kp) * 0.25})`; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(-26 - kp * 46, -5 - kp * 14, 6 + kp * 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
   }
-
   ctx.restore();
 }
 
-/** TRUE 4-Legged Giant Frost Wolf Rig (Hybrid AI Manhwa Pose-Swap + Squash-Stretch/Leap + Fixed Procedural Fallback)! */
+/** 100% UNIFIED THICK-INK CARTOON FROST WOLF RIG (Matches Cát Điêu / Gấu 2D Style + Bầy Sói 4–5 Con + Snapping Hinged Jaw & Glowing Cyan Ice Mane!). */
 function drawWolfRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
-  const sc = cfg.scale || 1.24;
-  const fur = cfg.coat || '#e2f1ff';
-  const furDark = shadeHex(fur, 0.68);
+  const sc = (cfg.scale || 1.20) * (cfg.packScale || 1.0);
+  const packBright = cfg.packBright || 1.0;
+  const fur = shadeHex(cfg.coat || '#f1f8ff', packBright);
+  const furDark = shadeHex(fur, 0.72);
   const ice = cfg.accent || '#38bdf8';
   const pitch = pose.bodyRot || 0;
-  const cy = pose.hipY !== undefined ? pose.hipY : -105;
-  const jawOpen = clamp(Math.max(pose.jawOpen || 0, (lipOpen || 0) * 0.85), 0, 1);
+  const cy = pose.hipY !== undefined ? pose.hipY : -96;
+  const jawOpen = clamp(Math.max(pose.jawOpen || 0, (lipOpen || 0) * 0.90), 0, 1);
   const phase = pose.stridePhase || 0;
   const strideAmp = pose.strideAmp || 0;
-  const sp = sprites || {};
+  const sp = {}; // Unified Cát Điêu 2D cartoon vector style — NEVER clash realistic photos with cartoon characters!
 
-  // Subtle elastic squash-and-stretch impulse on clause switches / impacts (FunnyAnimationAssitant DynamicEffectType!)
+  // Subtle elastic squash-and-stretch impulse on clause switches / impacts
   const sq = pose.squashAmt || 0;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale((facing >= 0 ? 1 : -1) * sc * (1 + sq * 0.08), sc * (1 - sq * 0.07));
+  if (cfg.packAlpha && cfg.packAlpha < 1.0) ctx.globalAlpha = cfg.packAlpha;
+  ctx.scale((facing >= 0 ? 1 : -1) * sc * (1 + sq * 0.10), sc * (1 - sq * 0.08));
 
   // Ground shadow (scales down when wolf leaps into air!)
   const leapH = Math.max(0, -(pose.leapY || 0));
   const shScale = clamp(1 - leapH / 320, 0.45, 1.0);
-  ctx.fillStyle = `rgba(4, 10, 22, ${0.46 * shScale})`;
+  ctx.fillStyle = `rgba(6, 12, 24, ${0.44 * shScale})`;
   ctx.beginPath();
-  ctx.ellipse(0, 6 + leapH, 102 * shScale, 16 * shScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 6 + leapH, 94 * shScale, 15 * shScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // PRO V19.3 PRIORITY #1: GOD-TIER AI-PAINTED FULL-BODY FROST WOLF (pose_run <-> pose_snarl + elastic gallop + Sakuga afterimages + frost breath!)
@@ -1325,23 +1493,25 @@ function drawWolfRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
   // Pure procedural fallback if NO wolf sprites exist at all
 
   const drawWolfLeg = (hipX, hipY, ph, isFront, darkMul) => {
-    const swing = Math.sin(ph) * strideAmp;
-    const lift = Math.max(0, -Math.cos(ph)) * strideAmp * 0.55;
-    const tx = hipX + swing;
-    // Ground is at +(-cy) in torso-local space!
-    const ty = (-cy) - 8 - lift + (pose.leapY || 0) * 0.15;
-    const ik = solveIK2(hipX, hipY, tx, ty, 52, 52, isFront ? 1 : -1);
+    const swing = Math.sin(ph) * Math.max(14, strideAmp);
+    const lift = Math.max(0, -Math.cos(ph)) * Math.max(12, strideAmp) * 0.56;
+    const tx = hipX + (isFront ? 6 : -12) + swing * (isFront ? 1.1 : 1.0) + (leapH > 20 ? (isFront ? 54 : -48) : 0);
+    const ty = (-cy) - 6 - lift - (leapH > 20 ? 18 : 0);
+    const ik = solveIK2(hipX, hipY, tx, ty, isFront ? 48 : 52, isFront ? 48 : 48, isFront ? 1 : -1);
     const c = shadeHex(fur, darkMul);
-    drawTaperedLimb(ctx, hipX, hipY, ik.jx, ik.jy, 16, 11, c);
-    drawTaperedLimb(ctx, ik.jx, ik.jy, ik.ex, ik.ey, 11, 8, shadeHex(c, 0.88));
-    // Clawed paw
-    ctx.fillStyle = shadeHex(c, 0.78);
+    drawSeamlessLimb2Bone(ctx, hipX, hipY, ik.jx, ik.jy, ik.ex, ik.ey, isFront ? 14.5 : 17.5, 10, 7.2, c, { isFur: true });
+    // Clawed icy cartoon paw
+    ctx.fillStyle = shadeHex(c, 0.85);
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.ellipse(ik.ex + 6, ik.ey + 2, 13, 7, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    for (const cx of [13, 17, 20]) {
+      ctx.beginPath(); ctx.moveTo(ik.ex + cx - 2, ik.ey); ctx.lineTo(ik.ex + cx + 5, ik.ey + 5); ctx.lineTo(ik.ex + cx - 1, ik.ey + 5); ctx.closePath(); ctx.fill();
+    }
   };
 
   ctx.save();
@@ -1409,9 +1579,14 @@ function drawWolfRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
     }
   }
 
-  // Near legs (foreground)
+  // Near legs (foreground) + soft fur shoulder blend patches so legs merge seamlessly into cartoon wolf body!
   drawWolfLeg(-54, 20, phase + 3.1, false, 0.96);
   drawWolfLeg(62, 18, phase, true, 1.0);
+  ctx.fillStyle = fur;
+  ctx.beginPath();
+  ctx.ellipse(-52, 12, 20, 14, -0.2, 0, Math.PI * 2);
+  ctx.ellipse(58, 10, 19, 14, 0.2, 0, Math.PI * 2);
+  ctx.fill();
 
   // Fierce Articulated Wolf Head + HINGED LOWER JAW!
   ctx.save();
@@ -1528,14 +1703,14 @@ function drawWolfRig(ctx, cfg, x, y, facing, pose, t, lipOpen, blink, sprites) {
   ctx.restore();
 }
 
-/** TRUE Mechanical Boiler Robot Rig (Hybrid AI Manhwa Boiler Body Sprite + Articulated IK Clamp/Hammer Arms & Piston Legs)! */
+/** 100% UNIFIED THICK-INK CARTOON BOILER ROBOT RIG (Matches Cát Điêu / Gấu 2D Style!). */
 function drawRobotBoilerRig(ctx, cfg, x, y, facing, pose, t, lipOpen, sprites) {
-  const sc = cfg.scale || 1.20;
-  const steel = cfg.coat || '#5b5248';
+  const sc = cfg.scale || 1.18;
+  const steel = cfg.coat || '#64748b';
   const darkSteel = shadeHex(steel, 0.65);
-  const rust = '#7c3f1d';
+  const rust = '#9a3412';
   const bob = Math.abs(Math.sin((pose.stridePhase || 0))) * -8 + Math.sin(t * 4) * 2;
-  const sp = sprites || {};
+  const sp = {}; // Unified Cát Điêu cartoon thick-ink mech!
 
   // Subtle elastic squash-and-stretch impulse on clause switches / impacts (FunnyAnimationAssitant DynamicEffectType!)
   const sq = pose.squashAmt || 0;
@@ -1654,15 +1829,34 @@ function drawRobotBoilerRig(ctx, cfg, x, y, facing, pose, t, lipOpen, sprites) {
     ctx.ellipse(38, 28, 14, 9, -0.4, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#2a0f04';
+    ctx.fillStyle = '#431407';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 3.0;
     ctx.beginPath(); ctx.roundRect(-34, -18, 68, 62, 10); ctx.fill(); ctx.stroke();
+    const fp = 0.85 + 0.15 * Math.sin(t * 18);
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath(); ctx.roundRect(-24, 6 - fp * 14, 48, 30 + fp * 10, 6); ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.roundRect(-14, 16 - fp * 8, 28, 18 + fp * 6, 4); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.0;
+    for (const gx of [-14, 0, 14]) { ctx.beginPath(); ctx.moveTo(gx, -18); ctx.lineTo(gx, 44); ctx.stroke(); }
 
     ctx.fillStyle = steel;
     ctx.beginPath(); ctx.arc(0, -52, 40, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath(); ctx.arc(10, -72, 13.5, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const beam = ctx.createLinearGradient(18, -72, 270, -25);
+    beam.addColorStop(0, `rgba(253, 224, 71, ${0.42 * eyePulse})`);
+    beam.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(16, -84); ctx.lineTo(270, -145); ctx.lineTo(270, 40); ctx.lineTo(16, -60); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = INK; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.arc(10, -72, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(10, -72, 11.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(14, -76, 4.0, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 
