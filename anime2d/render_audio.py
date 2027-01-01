@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VSUB_ANIME2D_RIG_V3
+# VSUB_ANIME2D_RIG_V4
 """anime2d/render_audio.py — Fixed Vina-TTS Multi-Voice (English --mood + Fail-Loud Guard) + 24Hz Lip-Sync RMS + Cinema Audio."""
 
 from __future__ import annotations
@@ -79,11 +79,12 @@ def normalize_vn_tts(text: str) -> str:
     cmap = {"01": "không một", "02": "không hai", "03": "không ba", "07": "không bảy", "13": "mười ba", "99": "chín chín"}
     s = re.sub(r"\bR[\-–](\d{1,3})\b", lambda m: "Rờ " + cmap.get(m.group(1), m.group(1)), s, flags=re.IGNORECASE)
     for pat, rep in [
-        (r"\brobots?\b", "rô-bốt"), (r"\bDNA\b", "đê-en-ây"), (r"\bAI\b", "ây-ai"),
+        (r"\brobots?\b", "rô-bốt"), (r"\bDNA\b", "đê-en-ây"),
         (r"\blaser\b", "la-de"), (r"\bplasma\b", "pờ-lát-ma"), (r"\bhologram\b", "hô-lô-gờ-ram"),
         (r"\btitan\b", "ti-tan"), (r"\bserum\b", "huyết thanh"), (r"\bMẸ\b", "Mẹ"),
     ]:
         s = re.sub(pat, rep, s, flags=re.IGNORECASE)
+    s = re.sub(r"\bAI\b", "ây-ai", s)
     s = s.replace("—", ", ").replace("–", ", ").replace("...", ", ").replace("…", ", ")
     return re.sub(r"\s+", " ", s).strip()
 
