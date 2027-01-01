@@ -11,6 +11,10 @@ on:
         description: "Thu muc chua char_refs/*.jpg trong repo"
         required: false
         default: ""
+      art_bundle_tag:
+        description: "Tag Release tam chua art_bundle.zip (bo qua buoc ve anh cloud)"
+        required: false
+        default: ""
       ten_file:
         description: "Ten file MP4 dau ra (khong duoi)"
         required: false
@@ -19,7 +23,7 @@ on:
         description: "Tag Release GitHub"
         required: true
       art_model:
-        description: "Model anh Workers AI"
+        description: "Model anh Workers AI (neu khong co art_bundle_tag)"
         required: false
         default: "@cf/black-forest-labs/flux-2-klein-4b"
 
@@ -63,8 +67,9 @@ jobs:
           retention-days: 1
 
   ve_tranh:
-    name: "2. Ve Tranh Manhwa 16:9 Khoa Nhan Vat (${{ matrix.shard }})"
+    name: "2. Ve Tranh Manhwa 16:9 (${{ matrix.shard }})"
     needs: am_thanh
+    if: ${{ inputs.art_bundle_tag == '' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -100,6 +105,7 @@ jobs:
   dung_25d:
     name: "3. Render 2.5D Depth-Parallax + Sakuga VFX (${{ matrix.shard }})"
     needs: [am_thanh, ve_tranh]
+    if: ${{ always() && needs.am_thanh.result == 'success' && (needs.ve_tranh.result == 'success' || needs.ve_tranh.result == 'skipped') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -114,7 +120,18 @@ jobs:
         with:
           name: manju-audio-${{ inputs.ma }}
           path: work_audio
-      - uses: actions/download-artifact@v4
+      - name: Tai Art Pack tu Release tam (neu co)
+        if: ${{ inputs.art_bundle_tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p work_art
+          gh release download "${{ inputs.art_bundle_tag }}" -p "art_bundle.zip" -D work_art_zip
+          unzip -oq work_art_zip/art_bundle.zip -d work_art
+          ls -la work_art | head -n 20
+      - name: Tai Art tu buoc ve_tranh (neu chay cloud)
+        if: ${{ inputs.art_bundle_tag == '' }}
+        uses: actions/download-artifact@v4
         with:
           pattern: manju-art-${{ inputs.ma }}-s*
           path: work_art
@@ -140,7 +157,7 @@ jobs:
 
   ghep_phim:
     name: "4. Ghep Chuyen Canh + Loudnorm + Phat Hanh MP4 720p"
-    needs: [am_thanh, ve_tranh, dung_25d]
+    needs: [am_thanh, dung_25d]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -151,7 +168,17 @@ jobs:
         with:
           name: manju-audio-${{ inputs.ma }}
           path: work_audio
-      - uses: actions/download-artifact@v4
+      - name: Tai Art Pack cho anh bia (neu co)
+        if: ${{ inputs.art_bundle_tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p work_art
+          gh release download "${{ inputs.art_bundle_tag }}" -p "art_bundle.zip" -D work_art_zip || true
+          unzip -oq work_art_zip/art_bundle.zip -d work_art || true
+      - name: Tai Art tu ve_tranh (neu chay cloud)
+        if: ${{ inputs.art_bundle_tag == '' }}
+        uses: actions/download-artifact@v4
         with:
           pattern: manju-art-${{ inputs.ma }}-s*
           path: work_art
@@ -172,7 +199,7 @@ jobs:
           if [ -z "$SAFE_NAME" ]; then SAFE_NAME="manju_tap"; fi
           python3 manju/merge_episode.py work_audio/timeline.json work_clips work_audio/master_audio.wav "output/${SAFE_NAME}.mp4" work_art
           ls -lh output/
-      - name: Dang GitHub Release
+      - name: Dang GitHub Release & Don Release tam
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -180,3 +207,6 @@ jobs:
           gh release delete "$TAG" --yes 2>/dev/null || true
           FILES=$(ls output/*.mp4 output/*.jpg 2>/dev/null || ls output/*.mp4)
           gh release create "$TAG" $FILES --title "$TAG" --notes "AI Man Kich 2.5D (1280x720 24fps CFR · FLUX.2-Klein Character-Locked · Depth-Anything-V2)"
+          if [ -n "${{ inputs.art_bundle_tag }}" ]; then
+            gh release delete "${{ inputs.art_bundle_tag }}" --yes --cleanup-tag 2>/dev/null || true
+          fi
