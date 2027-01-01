@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VSUB_ANIME2D_RIG_V3
+# VSUB_ANIME2D_RIG_V4
 """anime2d/merge_episode.py — Nối 24 FPS CFR mượt + Chuyển cảnh điện ảnh + Loudnorm Stereo Master."""
 
 from __future__ import annotations
