@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VSUB_ANIME2D_RIG_V2
+# VSUB_ANIME2D_RIG_V3
 """anime2d/merge_episode.py — Nối 24 FPS CFR mượt + Chuyển cảnh điện ảnh + Loudnorm Stereo Master."""
 
 from __future__ import annotations
@@ -50,6 +50,39 @@ def apply_trans(f_prev: np.ndarray, f_next: np.ndarray, kind: str, alpha: float)
         src = f_prev if alpha < 0.5 else f_next
         return np.clip(src.astype(np.float32) * g, 0, 255).astype(np.uint8)
     return cv2.addWeighted(f_prev, 1.0 - alpha, f_next, alpha, 0)
+
+
+def synth_score_bed(total_samples: int, timeline_shots: list[dict]) -> tuple[np.ndarray, np.ndarray]:
+    """Nhạc nền điện ảnh tối giản (cello trầm + xung nhịp chiến đấu + hợp âm skill) tự động duck dưới giọng Vina-TTS."""
+    t = np.arange(total_samples, dtype=np.float32) / float(SR_OUT)
+    # Dark D-minor cinematic chord progression (D2 - Bb1 - G1 - A1, 8s per chord)
+    roots = [73.42, 58.27, 49.00, 55.00]
+    chord_idx = (np.floor(t / 8.0).astype(np.int32)) % 4
+    f_root = np.take(np.array(roots, dtype=np.float32), chord_idx)
+    ph1 = np.cumsum(2.0 * math.pi * f_root / SR_OUT).astype(np.float32)
+    ph2 = np.cumsum(2.0 * math.pi * (f_root * 1.5) / SR_OUT).astype(np.float32)
+    ph3 = np.cumsum(2.0 * math.pi * (f_root * 2.378) / SR_OUT).astype(np.float32)  # minor third octave up
+    swell = (0.65 + 0.35 * np.sin(2.0 * math.pi * 0.125 * t)).astype(np.float32)
+    pad_L = (0.50 * np.sin(ph1) + 0.25 * np.sin(ph2 + 0.3) + 0.14 * np.sin(ph3)) * swell * 0.095
+    pad_R = (0.50 * np.sin(ph1 + 0.08) + 0.25 * np.sin(ph2) + 0.14 * np.sin(ph3 + 0.25)) * swell * 0.095
+
+    # Add subtle tense cinematic percussion pulse ONLY during combat & skill acts!
+    pulse = np.zeros(total_samples, dtype=np.float32)
+    for sh in timeline_shots:
+        act = str(sh.get("act") or "").lower()
+        if act in ("act2_combat", "skill_cutin", "skill_unleash", "act3_cliffhanger"):
+            i0 = int(round(float(sh.get("start_s", 0.0)) * SR_OUT))
+            i1 = min(total_samples, int(round(float(sh.get("end_s", 0.0)) * SR_OUT)))
+            beat_s = 0.48 if act == "skill_unleash" else 0.62
+            cur = i0
+            step = int(round(beat_s * SR_OUT))
+            hit_n = int(0.14 * SR_OUT)
+            ht = np.arange(hit_n, dtype=np.float32) / float(SR_OUT)
+            drum = (np.sin(2.0 * math.pi * (78.0 * np.exp(-ht * 16.0) + 32.0) * ht) * np.exp(-ht * 14.0) * 0.14).astype(np.float32)
+            while cur + hit_n < i1:
+                pulse[cur:cur + hit_n] += drum
+                cur += step
+    return (pad_L + pulse).astype(np.float32), (pad_R + pulse * 0.96).astype(np.float32)
 
 
 def main() -> None:
