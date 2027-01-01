@@ -1,4 +1,4 @@
-# VSUB_ANIME2D_RIG_V3
+# VSUB_ANIME2D_RIG_V4
 name: Dung phim Hoat Hoa 2D Xuong Khop (Anime2D)
 
 on:
@@ -98,7 +98,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p work_assets/bgs work_assets/refs work_assets/sprites
+          mkdir -p work_assets/bgs work_assets/refs work_assets/sprites work_assets/vfx
           ATAG="${{ inputs.assets_tag }}"
           if [ -n "$ATAG" ]; then
             gh release download "$ATAG" -p "assets.zip" -D work_assets --clobber
@@ -120,6 +120,7 @@ jobs:
           BGS="work_assets/bgs"
           REFS="work_assets/refs"
           SPR="work_assets/sprites"
+          VFX="work_assets/vfx"
           if [ -z "$(ls -A "$BGS" 2>/dev/null)" ] && [ -n "${{ inputs.map_bgs_dir }}" ] && [ -d "${{ inputs.map_bgs_dir }}" ]; then
             BGS="${{ inputs.map_bgs_dir }}"
           fi
@@ -127,7 +128,7 @@ jobs:
             REFS="${{ inputs.char_refs_dir }}"
           fi
           mkdir -p work_clips
-          node anime2d/render_scene.js work_audio/timeline.json "$BGS" "$REFS" work_clips ${{ matrix.shard }} 8 "$FFBIN" "$SPR"
+          node anime2d/render_scene.js work_audio/timeline.json "$BGS" "$REFS" work_clips ${{ matrix.shard }} 8 "$FFBIN" "$SPR" "$VFX"
       - uses: actions/upload-artifact@v4
         with:
           name: a2d-clips-${{ inputs.ma }}-s${{ matrix.shard }}
