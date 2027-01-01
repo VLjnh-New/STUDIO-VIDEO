@@ -8,8 +8,8 @@ import base64, glob, json, os, re, subprocess, sys, threading, time, traceback, 
 import numpy as np
 O = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(O, '..', 'ke_chuyen'))
 from playwright.sync_api import sync_playwright
-# VSUB_SPEED_V2
-FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = max(24, int(os.environ.get('ANIME_FPS', '24'))); KHUC = float(os.environ.get('GIAY_KHUC', '3'))
+# VSUB_SPEED_V4_SMOOTH24
+FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = int(os.environ.get('ANIME_FPS', '24')); KHUC = float(os.environ.get('GIAY_KHUC', '3'))
 log = lambda *a: print(*a, flush=True)
 def mo(p):
     a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb']; mt = dict(os.environ); mesa = glob.glob('/usr/share/vulkan/icd.d/lvp_icd*.json')
@@ -29,7 +29,7 @@ def giong(job, tam):
         b, pg, loi = mo(p); kb = pg.evaluate(DOC, [job['script'], tuy(job)]); log('Phim:', kb['ten'], len(kb['loi']), 'câu. Lưu ý:', kb['bao'], loi)
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem kịch bản mẫu.')
         G, kt = D.doc_giong(kb['loi'], tam)
-        if kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
+        # VSUB_NATURAL_SPEED: giữ nguyên nhịp giọng Vina-TTS tự nhiên (không ép atempo=1.08)
         dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb}))}}", dai)
         w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)
         subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=-15:TP=-1.5', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', f'{tam}/tieng.m4a'], check=True)
@@ -51,11 +51,11 @@ def phan(tam, k):
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); a, c = d['moc'][k], d['moc'][k + 1]; ra = f'{tam}/hinh_{k:03d}.mp4'; t0 = time.time()
     with sync_playwright() as p:
         b, pg, loi = mo(p); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e])=>{dungKB(kb,d);ENV_=e}', [d['dai'], d['env']])
-        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', ra + '.t.mp4'], stdin=subprocess.PIPE)
+        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-bf', '0', '-g', '24', '-keyint_min', '24', '-sc_threshold', '0', '-vsync', 'cfr', '-video_track_timescale', '24000', '-crf', '19', '-preset', 'veryfast', ra + '.t.mp4'], stdin=subprocess.PIPE)
         _B = 8
         for i0 in range(a, c, _B):
             _ts = [i / FPS for i in range(i0, min(c, i0 + _B))]
-            _imgs = pg.evaluate("ts=>ts.map(t=>veKB(t).toDataURL('image/jpeg',.90).split(',')[1])", _ts)
+            _imgs = pg.evaluate("ts=>ts.map(t=>veKB(t).toDataURL('image/jpeg',.92).split(',')[1])", _ts)
             for _b64 in _imgs:
                 f.stdin.write(base64.b64decode(_b64))
             nhip[:] = [time.time(), 60]
@@ -78,7 +78,7 @@ def xem(job, out):
         b, pg, loi = mo(p); k = pg.evaluate(XEM, [job['script'], tuy(job), 0])
         if not k: return ghi(out, {'ok': False, 'error': 'Kịch bản chưa có câu nào để đọc.'})
         for i in range(k['tong']): pg.evaluate(XEM1, i); nhip[:] = [time.time(), 60]
-        open(f'{out}/xem.jpg', 'wb').write(base64.b64decode(pg.evaluate("()=>XT.a.toDataURL('image/jpeg',.84)").split(',')[1])); assert not loi, loi
+        open(f'{out}/xem.jpg', 'wb').write(base64.b64decode(pg.evaluate("()=>XT.a.toDataURL('image/jpeg',.92)").split(',')[1])); assert not loi, loi
     ghi(out, {'ok': True, **k}); log(f"Vẽ thử {k['tong']} hình: {time.time() - t0:.0f}s")
 def ghi(out, info): os.makedirs(out, exist_ok=True); json.dump(info, open(f'{out}/info.json', 'w', encoding='utf-8'), ensure_ascii=False)
 def loi_(e): traceback.print_exc(); return {'ok': False, 'loai': 'anime', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy gửi dòng này cho Claude: ') + str(e)[:400]}
