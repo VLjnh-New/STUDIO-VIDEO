@@ -158,6 +158,7 @@ jobs:
   ghep_phim:
     name: "4. Ghep Chuyen Canh + Loudnorm + Phat Hanh MP4 720p"
     needs: [am_thanh, dung_25d]
+    if: ${{ always() && !cancelled() && needs.am_thanh.result == 'success' && needs.dung_25d.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
