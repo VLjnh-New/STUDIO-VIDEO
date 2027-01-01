@@ -157,10 +157,18 @@ def resolve_voice(raw_voice: str, vina_bin: str | None) -> str:
     return res
 
 
+def get_ffmpeg() -> str:
+    p = shutil.which("ffmpeg")
+    if p:
+        return p
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
 def read_wav_mono_48k(path: Path) -> np.ndarray:
     """Đọc mọi file WAV và resample sạch về mono float32 48kHz bằng ffmpeg."""
     cmd = [
-        "ffmpeg", "-v", "error", "-i", str(path),
+        get_ffmpeg(), "-v", "error", "-i", str(path),
         "-ac", "1", "-ar", str(SR_OUT), "-f", "f32le", "-"
     ]
     res = subprocess.run(cmd, capture_output=True, check=True)
