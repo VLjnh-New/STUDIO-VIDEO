@@ -694,7 +694,7 @@ def main() -> None:
             "-i", "-",
             "-c:v", "libx264", "-pix_fmt", "yuv420p",
             "-bf", "0", "-g", str(FPS), "-keyint_min", str(FPS), "-sc_threshold", "0",
-            "-vsync", "cfr", "-video_track_timescale", "24000",
+            "-fps_mode", "cfr", "-video_track_timescale", "24000",
             "-crf", "19", "-preset", "veryfast",
             str(clip_path),
         ]
