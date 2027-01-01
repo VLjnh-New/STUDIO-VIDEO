@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# VSUB_ANIME2D_RIG_V5
-"""anime2d/merge_episode.py — Nối 24 FPS CFR mượt + Chuyển cảnh điện ảnh + Loudnorm Stereo Master."""
+# VSUB_ANIME2D_RIG_V6_30FPS
+"""anime2d/merge_episode.py — Nối 30 FPS CFR mượt + Chuyển cảnh điện ảnh + Loudnorm Stereo Master."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-W, H, FPS = 1280, 720, 24
+W, H, FPS = 1280, 720, 30
 
 
 def get_ffmpeg() -> str:
@@ -102,7 +102,7 @@ def main() -> None:
         "-i", "-",
         "-c:v", "libx264", "-pix_fmt", "yuv420p",
         "-bf", "0", "-g", str(FPS), "-keyint_min", str(FPS), "-sc_threshold", "0",
-        "-fps_mode", "cfr", "-video_track_timescale", "24000",
+        "-fps_mode", "cfr", "-video_track_timescale", "30000",
         "-crf", "20", "-preset", "veryfast",
         str(raw_mp4),
     ], stdin=subprocess.PIPE)
