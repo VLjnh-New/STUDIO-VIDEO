@@ -43,7 +43,7 @@ def giong_bac(g):
         if k.lower() == g.lower(): return v
     return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
 
-# VSUB_VINATTS_ENGINE_V4
+# VSUB_VINATTS_ENGINE_V5
 _VSUB_MOOD_RE = __import__('re').compile(r'(?:\[|\()\s*(vui|buồn|giận|ngạc nhiên|dịu dàng|bình thường|happy|sad|angry|surprised|gentle)\s*(?:\]|\))', __import__('re').IGNORECASE)
 _VSUB_MOOD_TO_ASCII = {
     'vui': 'happy', 'happy': 'happy',
@@ -304,10 +304,176 @@ def _vsub_resolve_cast(loi, vina_bin=None):
             used.add(bname.lower())
     return narrator_voice, cast
 
+def _vsub_norm_ascii(raw):
+    import unicodedata
+    s = unicodedata.normalize('NFD', str(raw or '').lower())
+    return ''.join(ch for ch in s if unicodedata.category(ch) != 'Mn').replace('đ', 'd')
+
+def _vsub_phys_sfx_kind(raw):
+    t = _vsub_norm_ascii(raw)
+    if 'cong an' in t or 've phuong' in t or 'bo hung khi' in t:
+        return 'siren'
+    if 'xe may' in t or 'net po' in t or 'phong vut' in t or 'kep ba' in t:
+        return 'motorbike'
+    if 'phong lon' in t:
+        return 'metal_long'
+    if 'thanh kiem' in t or 'rut kiem' in t or 'vung kiem' in t:
+        return 'sword'
+    if 'cay gay' in t or 'go gay' in t or 'vung gay' in t or t.startswith('gay ') or ' gay nay' in t:
+        return 'stick'
+    if 'khoa cua' in t or 'dong cua' in t or 'mo cua' in t:
+        return 'door'
+    if 'chup anh' in t or 'chup me' in t or 'camera quan' in t:
+        return 'camera'
+    if 'dien thoai' in t or 'tin nhan' in t or 'gui vi tri' in t or 'alo' in t:
+        return 'phone'
+    if 'dam' in t or 'tum co ao' in t or 'gat tay' in t or 'bo tay ra' in t:
+        return 'punch'
+    if 'bien ban' in t or 'tuong trinh' in t or 'ky ' in t:
+        return 'paper'
+    if 'chay' in t or 'duoi theo' in t or 'buoc' in t or 'di bo' in t:
+        return 'steps'
+    return ''
+
+def _vsub_synth_phys_sfx(kind, sr):
+    """SFX vật lý học đường thuần NumPy: đấm/gậy/kiếm/phóng lợn/xe máy/cửa/bước chân/còi công an."""
+    import numpy as np
+    dur = {'motorbike': 1.6, 'siren': 1.5, 'steps': 1.1, 'metal_long': 1.1}.get(kind, 0.85)
+    n = max(1, int(sr * dur))
+    t = np.linspace(0.0, dur, n, dtype=np.float32)
+    rng = np.random.default_rng(abs(hash(kind)) % 999983)
+    noise = rng.standard_normal(n).astype(np.float32)
+    def _lp(sig, win=15):
+        k = np.ones(win, dtype=np.float32) / float(win)
+        return np.convolve(sig, k, mode='same')
+    def _hp(sig, win=7):
+        return sig - _lp(sig, win)
+    out = np.zeros(n, dtype=np.float32)
+    if kind == 'punch':
+        out = np.sin(2.0 * np.pi * (78.0 * np.exp(-t * 9.0) + 42.0) * t) * np.exp(-t * 13.0)
+        out += _hp(noise, 6) * np.exp(-t * 26.0) * 0.55
+    elif kind == 'stick':
+        for h0 in (0.02, 0.30):
+            dt = np.maximum(0.0, t - h0); m = (t >= h0).astype(np.float32)
+            out += (np.sin(2.0 * np.pi * 210.0 * dt) * 0.7 + _lp(noise, 9) * 0.8) * np.exp(-dt * 24.0) * m
+    elif kind in ('sword', 'metal_long'):
+        scrape = _hp(noise, 4) * np.exp(-np.abs(t - 0.18) * 7.0) * 0.8
+        ring = (np.sin(2.0 * np.pi * 2350.0 * t) * 0.42 + np.sin(2.0 * np.pi * 3520.0 * t) * 0.24) * np.exp(-t * 5.5)
+        knock = np.sin(2.0 * np.pi * 118.0 * np.maximum(0.0, t - 0.42)) * np.exp(-np.maximum(0.0, t - 0.42) * 16.0) * (t >= 0.42) * 0.8
+        out = scrape + ring + (knock if kind == 'metal_long' else knock * 0.35)
+    elif kind == 'motorbike':
+        f = 62.0 + 95.0 * np.maximum(0.0, np.sin(np.pi * np.minimum(1.0, t / dur))) ** 1.5 + 18.0 * np.sin(2.0 * np.pi * 9.0 * t)
+        phase = 2.0 * np.pi * np.cumsum(f) / sr
+        out = (np.sin(phase) * 0.72 + np.sin(2.0 * phase) * 0.34 + np.sin(3.0 * phase) * 0.16)
+        out *= np.maximum(0.0, np.sin(np.pi * np.minimum(1.0, t / dur))) ** 0.7
+        out += _lp(noise, 18) * np.sin(np.pi * np.minimum(1.0, t / dur)) * 0.42
+    elif kind == 'door':
+        out = np.sin(2.0 * np.pi * 86.0 * t) * np.exp(-t * 15.0)
+        out += _lp(noise, 12) * np.exp(-t * 20.0) * 0.7
+        dt = np.maximum(0.0, t - 0.24)
+        out += (np.sin(2.0 * np.pi * 1750.0 * dt) * 0.4) * np.exp(-dt * 28.0) * (t >= 0.24)
+    elif kind == 'steps':
+        for k in range(5):
+            h0 = 0.03 + k * 0.21
+            dt = np.maximum(0.0, t - h0); m = (t >= h0).astype(np.float32)
+            out += (_lp(noise, 14) * 0.9 + np.sin(2.0 * np.pi * 92.0 * dt) * 0.35) * np.exp(-dt * 30.0) * m
+    elif kind == 'phone':
+        for h0, fr in ((0.02, 1180.0), (0.20, 1560.0)):
+            dt = np.maximum(0.0, t - h0); m = (t >= h0).astype(np.float32)
+            out += np.sin(2.0 * np.pi * fr * dt) * np.exp(-dt * 14.0) * m * 0.55
+    elif kind == 'camera':
+        for h0 in (0.02, 0.13):
+            dt = np.maximum(0.0, t - h0); m = (t >= h0).astype(np.float32)
+            out += _hp(noise, 3) * np.exp(-dt * 42.0) * m * 0.9
+    elif kind == 'paper':
+        out = _hp(noise, 5) * np.sin(np.pi * np.minimum(1.0, t / dur)) * 0.55
+    elif kind == 'siren':
+        f = 760.0 + 260.0 * np.sin(2.0 * np.pi * 0.85 * t)
+        out = np.sin(2.0 * np.pi * np.cumsum(f) / sr) * np.sin(np.pi * np.minimum(1.0, t / dur)) * 0.52
+        out += _lp(noise, 22) * np.sin(np.pi * np.minimum(1.0, t / dur)) * 0.20
+    fi = min(int(sr * 0.01), n // 4); fo = min(int(sr * 0.10), n // 3)
+    if fi > 1: out[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)
+    if fo > 1: out[-fo:] *= np.linspace(1.0, 0.0, fo, dtype=np.float32)
+    peak = float(np.max(np.abs(out)) + 1e-6)
+    return (out / peak * 0.72).astype(np.float32)
+
+def _vsub_install_scene_music():
+    """Nhạc không lời đổi theo cảnh (amb): tắt nhạc toàn cục của tron_tieng rồi trộn từng cảnh."""
+    g = globals()
+    if g.get('_VSUB_SCENE_MUSIC_INSTALLED'):
+        return
+    orig = g.get('tron_tieng')
+    if not callable(orig):
+        return
+    def _wrapped(tl, giong, nhac, vol, work):
+        if str(nhac or '') in ('khong', 'tat', ''):
+            return orig(tl, giong, nhac, vol, work)
+        p, env = orig(tl, giong, 'tat', vol, work)
+        try:
+            import os as _os, subprocess as _sp
+            import numpy as _np
+            from scipy.io import wavfile as _wf
+            sr = int(g.get('SR') or 44100)
+            ff = g.get('FF') or 'ffmpeg'
+            goc = g.get('GOC') or ''
+            track_by_amb = {'dem': 'tram_lang', 'pho': 'tram_lang', 'que': 'tuoi_sang',
+                            'phong': 'tinh_nghich', 'mua': 'tinh_nghich', 'bep': 'nhe_nhang',
+                            'xuong': 'tram_lang', 'san_bay': 'nhe_nhang', 'may_bay': 'nhe_nhang'}
+            cache = {}
+            def _load(name):
+                if name in cache:
+                    return cache[name]
+                arr = None
+                for ext in ('.m4a', '.mp3', '.wav'):
+                    fp = _os.path.join(goc, 'engine', 'assets', 'nhac', name + ext)
+                    if _os.path.exists(fp):
+                        raw = _sp.run([ff, '-v', 'error', '-i', fp, '-f', 's16le', '-ac', '1', '-ar', str(sr), '-'],
+                                      capture_output=True).stdout
+                        if raw:
+                            arr = _np.frombuffer(raw, _np.int16).astype(_np.float64) / 32768.0
+                        break
+                if arr is not None and len(arr):
+                    arr = arr / ((_np.sqrt((arr ** 2).mean())) + 1e-9) * 0.17 * 10 ** ((-16.5 + (float(vol) - 50) * 0.24) / 20)
+                cache[name] = arr
+                return arr
+            rate, data = _wf.read(p)
+            y = data.astype(_np.float64) / 32768.0
+            if y.ndim > 1:
+                y = y.mean(1)
+            used = []
+            for c in (tl.get('canh') or []):
+                name = track_by_amb.get(str(c.get('amb') or ''), 'nhe_nhang')
+                m = _load(name)
+                if m is None or not len(m):
+                    continue
+                a = max(0, int(float(c.get('t0') or 0) * sr))
+                b = min(len(y), int(float(c.get('t1') or 0) * sr))
+                if b <= a:
+                    continue
+                seg = _np.tile(m, (b - a) // len(m) + 2)[a % len(m):a % len(m) + (b - a)]
+                fade = min(int(sr * 0.7), (b - a) // 3)
+                if fade > 1:
+                    seg = seg.copy()
+                    seg[:fade] *= _np.linspace(0.0, 1.0, fade)
+                    seg[-fade:] *= _np.linspace(1.0, 0.0, fade)
+                y[a:b] += seg
+                used.append(name)
+            peak = float(_np.max(_np.abs(y)) + 1e-9)
+            if peak > 0.92:
+                y = y / peak * 0.92
+            _wf.write(p, rate, (y * 32767).astype(_np.int16))
+            log('  [vina-tts V5] nhac theo canh:', used)
+        except Exception as e:
+            log('  [vina-tts V5] scene music fallback:', e)
+        return p, env
+    g['tron_tieng'] = _wrapped
+    g['_VSUB_SCENE_MUSIC_INSTALLED'] = 1
+
 def _vsub_doc_giong_vinatts(loi, work, rx, mp):
     """Pro V4: 25 giọng gốc Bắc-Trung-Nam + Auto Neural Voice Blending (không giới hạn NV) + 4 luồng + --mood thật + Combat SFX."""
     import shutil, subprocess
     from concurrent.futures import ThreadPoolExecutor
+    _vsub_install_scene_music()
     vina_bin = shutil.which("vina-tts") or os.path.expanduser("~/.local/bin/vina-tts")
     if not vina_bin or not os.path.isfile(vina_bin):
         return None
@@ -332,6 +498,11 @@ def _vsub_doc_giong_vinatts(loi, work, rx, mp):
 
         # Nhịp thuần hành động không thoại (chỉ có 3D đánh nhau + VFX + Combat SFX!)
         if not spoken:
+            phys_kind = _vsub_phys_sfx_kind(clean or raw_line)
+            if phys_kind and not skill_key:
+                sfx = _vsub_synth_phys_sfx(phys_kind, SR) * 0.9
+                log(f"  [vina-tts V5] nhip hanh dong {i + 1}/{n_total} [SFX:{phys_kind}]")
+                return i, sfx, {"cau": "", "nghe": "", "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts-phys-sfx"}
             if skill_key:
                 sfx = _vsub_synth_combat_sfx(skill_key, SR, dur=2.05) * 0.88
                 log(f"  [vina-tts V4] nhịp hành động {i + 1}/{n_total} [SKILL:{skill_key}] (2.05s SFX)")
@@ -361,7 +532,16 @@ def _vsub_doc_giong_vinatts(loi, work, rx, mp):
                 mix[lead:lead + len(w)] += w
                 mix[:len(sfx)] += sfx
                 w = np.tanh(mix * 1.05).astype(np.float32)
-            log(f"  [vina-tts V4] {i + 1}/{n_total} [{sp or 'KỂ'}→{gb}]{(' ['+mood+']') if mood else ''}{(' [SFX:'+skill_key+']') if skill_key else ''}: {spoken[:46]}")
+            phys_kind = _vsub_phys_sfx_kind(clean)
+            if phys_kind:
+                sfx = _vsub_synth_phys_sfx(phys_kind, SR) * 0.42
+                lead = int(SR * 0.04)
+                total_len = max(len(w), lead + len(sfx))
+                mix = np.zeros(total_len, dtype=np.float32)
+                mix[:len(w)] += w
+                mix[lead:lead + len(sfx)] += sfx
+                w = np.tanh(mix * 1.03).astype(np.float32)
+            log(f"  [vina-tts V5] {i + 1}/{n_total} [{sp or 'KỂ'}→{gb}]{(' ['+mood+']') if mood else ''}{(' [SFX:'+skill_key+']') if skill_key else ''}: {spoken[:46]}")
             return i, w, {"cau": clean, "nghe": spoken, "diem": 1.0, "mat_tieng": False, "chua_kiem": False, "engine": "vina-tts-v4"}
         except Exception as e:
             log("  [vina-tts V4] lỗi câu, tạo khoảng lặng an toàn:", i, e)
