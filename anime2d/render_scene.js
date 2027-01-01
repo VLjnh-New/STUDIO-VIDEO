@@ -1,4 +1,4 @@
-// VSUB_ANIME2D_RIG_V4
+// VSUB_ANIME2D_RIG_V5
 'use strict';
 
 const fs = require('fs');
@@ -101,7 +101,7 @@ function computeActorPose(actor, u, t, durS, lipOpen) {
     pose.handBX = 62 - dig * 22; pose.handBY = -10 - Math.max(0, -dig) * 18;
     pose.headTilt = -0.28;
   } else if (act === 'run' || act === 'sprint_escape') {
-    // Full 2-bone IK anime sprint cycle!
+    // Decoupled fine run cycle (FunnyAnimationAssitant preset_run_cycle_fine: legs sprint + front arm holds torch/weapon up if equipped!)
     const freq = act === 'sprint_escape' ? 13.5 : 10.5;
     const ph = t * freq + seed;
     pose.stridePhase = ph;
@@ -112,8 +112,14 @@ function computeActorPose(actor, u, t, durS, lipOpen) {
     pose.footLY = -Math.max(0, -Math.cos(ph)) * 28;
     pose.footRX = Math.sin(ph + Math.PI) * 48;
     pose.footRY = -Math.max(0, -Math.cos(ph + Math.PI)) * 28;
-    pose.handFX = Math.sin(ph + Math.PI) * 44;
-    pose.handFY = -132 + Math.cos(ph) * 16;
+    if (pose.prop) {
+      pose.handFX = 48 + Math.sin(ph) * 10;
+      pose.handFY = -152 + Math.cos(ph) * 12;
+      pose.propAng = 0.25 + Math.sin(ph) * 0.12;
+    } else {
+      pose.handFX = Math.sin(ph + Math.PI) * 44;
+      pose.handFY = -132 + Math.cos(ph) * 16;
+    }
     pose.handBX = Math.sin(ph) * 44;
     pose.handBY = -132 - Math.cos(ph) * 16;
   } else if (act === 'walk') {
@@ -201,23 +207,39 @@ function computeActorPose(actor, u, t, durS, lipOpen) {
     pose.handFX = 28; pose.handFY = -62;
     pose.handBX = -14; pose.handBY = -76;
   } else if (act === 'talk_intense') {
-    // Expressive anime dialogue acting (gesturing with hands + breathing + head emphasis with lipOpen!)
-    const g = Math.sin(t * 4.5 + seed) * (0.4 + lipOpen * 0.9);
-    pose.bodyRot = 0.06 + g * 0.04;
-    pose.headTilt = -0.05 + lipOpen * 0.10 * Math.sin(t * 7);
-    pose.handFX = 38 + g * 18; pose.handFY = -142 - lipOpen * 16;
-    pose.handBX = -22; pose.handBY = -118;
+    // Slot-Driven Expressive Acting (FunnyAnimationAssitant pattern: switches gesture & elastic bounce on every speech clause!)
+    const clauseIdx = actor.clauseIdx || 0;
+    const g = Math.sin(t * 5.0 + seed + clauseIdx * 1.7) * (0.45 + lipOpen * 0.95);
+    const gestureKind = (Math.abs(seed) + clauseIdx) % 4;
+    pose.bodyRot = 0.05 + g * 0.055 + lipOpen * 0.045;
+    pose.headTilt = -0.04 + lipOpen * 0.13 * Math.sin(t * 7.8 + seed);
+    pose.hipY = -108 + Math.sin(t * 3.4 + seed) * 3.0 - lipOpen * 5.0;
+    pose.squashAmt = actor.clausePulse || 0;
+    if (gestureKind === 0) {
+      pose.handFX = 52 + g * 24; pose.handFY = -152 - lipOpen * 22;
+      pose.handBX = -22 + Math.sin(t * 3) * 8; pose.handBY = -114;
+    } else if (gestureKind === 1) {
+      pose.handFX = 34 + g * 14; pose.handFY = -162 - lipOpen * 16;
+      pose.handBX = 54 - g * 12; pose.handBY = -148 - lipOpen * 12;
+      pose.footLX = -26; pose.footRX = 28;
+    } else if (gestureKind === 2) {
+      pose.handFX = 62 + g * 16; pose.handFY = -134 - lipOpen * 18;
+      pose.handBX = 22; pose.handBY = -138 + g * 10;
+    } else {
+      pose.handFX = 26 + g * 18; pose.handFY = -142 - lipOpen * 16;
+      pose.handBX = -28; pose.handBY = -126 + g * 12;
+    }
   } else if (act === 'hand_grab_drag') {
-    // Struggling wildly as giant robot hand clamps ankle and drags Luc Han downward into chasm!
+    // Struggling wildly as giant robot hand clamps ankle and drags Luc Han downward (stays visible in frame!)
     const strg = Math.sin(t * 24);
     const drag = clamp((u - 0.35) / 0.65, 0, 1);
-    pose.y = GROUND_Y + drag * 115;
-    pose.hipY = -78;
-    pose.bodyRot = -0.75 + strg * 0.08;
+    pose.y = GROUND_Y + drag * 54;
+    pose.hipY = -82;
+    pose.bodyRot = -0.62 + strg * 0.09;
     pose.handFX = 52 + strg * 16; pose.handFY = -155 + strg * 12;
     pose.handBX = 68 - strg * 14; pose.handBY = -130;
-    pose.footLX = -48; pose.footLY = -4;
-    pose.footRX = -24; pose.footRY = -12;
+    pose.footLX = -44; pose.footLY = -4;
+    pose.footRX = -22; pose.footRY = -12;
   } else if (act === 'wolf_prowl') {
     const ph = t * 5.4 + seed;
     pose.stridePhase = ph;
@@ -775,6 +797,16 @@ async function main() {
         const rImg = refImgs[primaryCid] || Object.values(refImgs)[0] || null;
         drawSakugaCutin(ctx, rImg, sh.skill_name || '', elemKey, u, tLocal, fontFam);
       } else {
+        // Slot-driven clause index & elastic pulse (from FunnyAnimationAssitant slot-splitting!)
+        let activeClauseIdx = 0;
+        let clausePulse = 0;
+        for (let ci = 0; ci < subChunks.length; ci++) {
+          if (tLocal >= subChunks[ci].start - 0.04) {
+            activeClauseIdx = ci;
+            const dtC = Math.max(0, tLocal - subChunks[ci].start);
+            if (dtC < 0.28) clausePulse = Math.sin((dtC / 0.28) * Math.PI) * Math.exp(-dtC * 5.0);
+          }
+        }
         // Compute all actor poses first so camera can track/closeup smoothly!
         const computed = actors.map((a, aIdx) => {
           const def = castDefs[a.id] || castDefs[String(a.id || '').toLowerCase()] || {};
@@ -782,7 +814,7 @@ async function main() {
           const isSpeaking = spLower && spLower !== 'kể' && spLower !== 'ke' && (aName.includes(spLower) || spLower.includes(aName) || (aIdx === 0 && spLower.includes('lục hàn')));
           const blinkCycle = (tLocal + (aIdx * 1.37) + idx * 0.6) % 3.4;
           const blink = (blinkCycle > 3.24) ? Math.sin(((blinkCycle - 3.24) / 0.16) * Math.PI) : 0;
-          const pose = computeActorPose({ ...a, seed: idx * 7 + aIdx * 3 }, u, tLocal, durS, isSpeaking ? lipVal : 0);
+          const pose = computeActorPose({ ...a, seed: idx * 7 + aIdx * 3, clauseIdx: activeClauseIdx, clausePulse: isSpeaking ? clausePulse : 0 }, u, tLocal, durS, isSpeaking ? lipVal : 0);
           return { actor: a, def, pose, lip: isSpeaking ? lipVal : 0, blink, isSpeaking };
         });
 
@@ -813,233 +845,205 @@ async function main() {
           shY += Math.cos(tLocal * 41) * 5;
         }
 
-        // === PRO V17 SPECIAL ANIME COMPOSITIONS: SPLIT-SCREEN CLASH / BUST DIALOGUE / OVER-THE-SHOULDER / EXTREME CLOSE-UP! ===
-        const useSplitClash = (camMode === 'split_clash' && computed.length >= 2);
-        const useBustMode = !useSplitClash && hasBust && (
-          camMode === 'bust_dialogue' || camMode === 'over_shoulder' || camMode === 'extreme_closeup' || camMode === 'closeup_actor'
-        );
+        // === PRO V18: 100% LIVE MOVING 2D SKELETAL STAGE (ZERO STATIC COMIC BUSTS OR SPLIT PANELS!) ===
+        // Camera zooms, pans, tilts & scrolls seamlessly on the REAL MOVING 24 FPS RIGS!
+        const isCloseupCam = (camMode === 'closeup_actor' || camMode === 'bust_dialogue' || camMode === 'over_shoulder' || camMode === 'extreme_closeup');
+        const isRunning = computed.some(c => ['run', 'sprint_escape', 'wolf_prowl', 'wolf_lunge'].includes(String(c.actor.action || '').toLowerCase()));
+        let camZoom = 1.06 + 0.04 * easeInOut(u);
+        let camX = W * 0.5;
+        let camY = H * 0.5;
+        let camRot = 0;
+        let bgScrollX = isRunning ? (tLocal * -240) : ((u - 0.5) * -75);
 
-        if (useSplitClash) {
-          const leftIt = computed[0], rightIt = computed[1];
-          const spL = spritesById[String(leftIt.actor.id || '').toLowerCase()] || {};
-          const spR = spritesById[String(rightIt.actor.id || '').toLowerCase()] || {};
-          const slam = 1 - (1 - clamp(u / 0.20, 0, 1)) ** 3;
-          // Left diagonal panel
-          ctx.save();
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W * 0.56, 0); ctx.lineTo(W * 0.44, H); ctx.lineTo(0, H); ctx.closePath();
-          ctx.clip();
-          if (bgImg) { ctx.filter = 'blur(4px) brightness(0.68)'; ctx.drawImage(bgImg, -60, -20, W + 120, H + 40); ctx.filter = 'none'; }
-          drawBustSprite(ctx, leftIt.def, W * 0.26 - (1 - slam) * 180 + shX, H + 30 + shY, H * 0.88, 1, leftIt.actor.emotion || 'angry', tLocal, leftIt.lip, leftIt.blink, spL, hasWarmLight, false);
-          ctx.restore();
-          // Right diagonal panel
-          ctx.save();
-          ctx.beginPath(); ctx.moveTo(W * 0.56, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(W * 0.44, H); ctx.closePath();
-          ctx.clip();
-          if (bgImg) { ctx.filter = 'blur(4px) brightness(0.58)'; ctx.drawImage(bgImg, -60, -20, W + 120, H + 40); ctx.filter = 'none'; }
-          drawBustSprite(ctx, rightIt.def, W * 0.74 + (1 - slam) * 180 - shX, H + 30 + shY, H * 0.88, -1, rightIt.actor.emotion || 'angry', tLocal, rightIt.lip, rightIt.blink, spR, hasWarmLight, false);
-          ctx.restore();
-          // Glowing diagonal Manga VS divider slash!
-          ctx.save();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
-          ctx.shadowColor = hasWarmLight ? '#ff7a1a' : '#38bdf8'; ctx.shadowBlur = 22;
-          ctx.beginPath(); ctx.moveTo(W * 0.56, -10); ctx.lineTo(W * 0.44, H + 10); ctx.stroke();
-          ctx.restore();
-        } else if (useBustMode) {
-          // 1. Blurred Multiplane Cinema Background (true Anime Depth-Of-Field bokeh!)
-          const pushZ = 1.12 + 0.08 * easeInOut(u);
-          ctx.save();
-          ctx.translate(W / 2 + shX * 0.3, H / 2 + shY * 0.3);
-          ctx.scale(pushZ, pushZ);
-          if (bgImg) {
-            ctx.filter = camMode === 'extreme_closeup' ? 'blur(7px) brightness(0.68)' : 'blur(5px) brightness(0.78)';
-            ctx.drawImage(bgImg, -W / 2, -H / 2, W, H);
-            ctx.filter = 'none';
+        if (camMode === 'extreme_closeup') {
+          camZoom = 2.05 + 0.12 * easeInOut(u);
+          camX = clamp(focusX, W * 0.24, W * 0.76);
+          camY = clamp(focusHeadY - 12, H * 0.22, H * 0.54);
+        } else if (isCloseupCam) {
+          camZoom = 1.62 + 0.10 * easeInOut(u);
+          camX = clamp(focusX, W * 0.26, W * 0.74);
+          camY = clamp(focusHeadY + 30, H * 0.28, H * 0.58);
+        } else if (camMode === 'follow_actor') {
+          camZoom = 1.24;
+          camX = clamp(focusX, W * 0.34, W * 0.66);
+          camY = H * 0.52;
+        } else if (camMode === 'action_clash' || camMode === 'split_clash') {
+          camZoom = 1.14 + 0.14 * Math.sin(u * Math.PI);
+          camX = W * 0.5;
+          camY = H * 0.52;
+          camRot = Math.sin(u * Math.PI) * 0.04;
+        } else if (camMode === 'low_angle_boss') {
+          const bossItem = computed[computed.length - 1] || focusItem;
+          camZoom = 1.34 + 0.08 * easeInOut(u);
+          camX = clamp(bossItem.pose.x, W * 0.28, W * 0.74);
+          camY = H * 0.52;
+        }
+
+        // 1. Layer 0: Seamless Mirrored-Tile Parallax AI Background (scrolls smoothly when running + subtle DOF blur on closeups!)
+        ctx.save();
+        ctx.translate(W / 2 + shX * 0.4, H / 2 + shY * 0.4);
+        ctx.rotate(camRot * 0.5);
+        const bgScale = Math.max(1.22, camZoom * 0.86);
+        ctx.scale(bgScale, bgScale);
+        if (bgImg) {
+          if (isCloseupCam) ctx.filter = 'blur(3px) brightness(0.84)';
+          if (isRunning) {
+            // Seamless infinite mirrored tile scrolling so characters truly travel across the snowfield!
+            const period = W * 2;
+            const sx = ((bgScrollX % period) + period) % period;
+            for (let tile = -1; tile <= 2; tile++) {
+              const tx = tile * W - sx + W * 0.5;
+              const flip = (Math.abs(tile) % 2) === 1;
+              ctx.save();
+              ctx.translate(tx, 0);
+              if (flip) ctx.scale(-1, 1);
+              ctx.drawImage(bgImg, -W / 2, -H / 2, W, H);
+              ctx.restore();
+            }
           } else {
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(-W / 2, -H / 2, W, H);
-          }
-          ctx.restore();
-
-          // Optional Over-The-Shoulder blurred listener in foreground edge!
-          const listener = (camMode === 'over_shoulder' && computed.length >= 2) ? computed.find(c => c !== focusItem) : null;
-          const spFacing = focusItem.actor.facing !== undefined ? focusItem.actor.facing : 1;
-          const speakerX = listener ? (spFacing >= 0 ? W * 0.36 : W * 0.64) : (W * 0.50 + (spFacing >= 0 ? -40 : 40));
-          const bustH = camMode === 'extreme_closeup' ? H * (1.10 + 0.08 * easeInOut(u)) : H * (0.82 + 0.05 * easeInOut(u));
-          const bustBottomY = camMode === 'extreme_closeup' ? H * 1.24 : H + 28;
-
-          if (listener) {
-            const spList = spritesById[String(listener.actor.id || '').toLowerCase()] || {};
-            const listX = spFacing >= 0 ? W * 0.80 : W * 0.20;
-            drawBustSprite(ctx, listener.def, listX + shX * 0.4, H + 48 + shY * 0.4, H * 0.90, -spFacing, listener.actor.emotion, tLocal, 0, listener.blink, spList, hasWarmLight, true);
-          }
-          // Crisp Pixel-Locked Talking/Blinking Hero Bust!
-          drawBustSprite(ctx, focusItem.def, speakerX + shX, bustBottomY + shY, bustH, spFacing, focusItem.actor.emotion || sh.emotion, tLocal, focusItem.lip, focusItem.blink, focusSp, hasWarmLight, false);
-
-          // Painted DNA aura over bust if healing in closeup!
-          if ((fxSet.has('dna_regen') || fxSet.has('blood_glow')) && vfxImgs.dna_aura) {
-            ctx.save();
-            ctx.globalCompositeOperation = 'screen';
-            ctx.globalAlpha = 0.72 + 0.18 * Math.sin(tLocal * 7);
-            const dh = H * 0.95, dw = dh * (vfxImgs.dna_aura.width / Math.max(1, vfxImgs.dna_aura.height));
-            ctx.drawImage(vfxImgs.dna_aura, speakerX - dw * 0.5, H - dh + Math.sin(tLocal * 3) * 18, dw, dh);
-            ctx.restore();
-          }
-        } else {
-          // === FULL-BODY ACTION STAGE WITH 100% PAINTED SPRITES & PAINTED ANIME VFX! ===
-          let camZoom = 1.04 + 0.04 * easeInOut(u);
-          let camX = W * 0.5;
-          let camY = H * 0.5;
-          let camRot = 0;
-          let bgParallaxX = (u - 0.5) * -90;
-
-          if (camMode === 'closeup_actor') {
-            camZoom = 1.46 + 0.08 * easeInOut(u);
-            camX = clamp(focusX, W * 0.28, W * 0.72);
-            camY = clamp(focusHeadY + 38, H * 0.34, H * 0.62);
-            bgParallaxX = (W * 0.5 - camX) * 0.25;
-          } else if (camMode === 'follow_actor') {
-            camZoom = 1.20;
-            camX = clamp(focusX, W * 0.35, W * 0.65);
-            camY = H * 0.52;
-            bgParallaxX = -(focusX - W * 0.3) * 0.42 - tLocal * 46;
-          } else if (camMode === 'action_clash') {
-            camZoom = 1.10 + 0.14 * Math.sin(u * Math.PI);
-            camX = W * 0.5;
-            camY = H * 0.52;
-            camRot = Math.sin(u * Math.PI) * 0.042;
-          } else if (camMode === 'low_angle_boss') {
-            const bossItem = computed[computed.length - 1] || focusItem;
-            camZoom = 1.28 + 0.08 * easeInOut(u);
-            camX = clamp(bossItem.pose.x, W * 0.30, W * 0.74);
-            camY = H * 0.54;
-          }
-
-          // 1. Layer 0: Parallax AI-Painted 2D Environment Background
-          ctx.save();
-          ctx.translate(W / 2 + shX * 0.4, H / 2 + shY * 0.4);
-          ctx.rotate(camRot * 0.5);
-          const bgScale = Math.max(1.22, camZoom * 0.90);
-          ctx.scale(bgScale, bgScale);
-          if (bgImg) {
-            const bx = clamp(bgParallaxX * 0.35, -130, 130);
+            const bx = clamp(bgScrollX * 0.45, -130, 130);
             ctx.drawImage(bgImg, -W / 2 + bx, -H / 2, W, H);
-          } else {
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(-W / 2, -H / 2, W, H);
           }
-          ctx.restore();
+          ctx.filter = 'none';
+        } else {
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-W / 2, -H / 2, W, H);
+        }
+        ctx.restore();
 
-          if (actType === 'skill_unleash') {
-            ctx.fillStyle = 'rgba(6, 12, 26, 0.24)';
-            ctx.fillRect(0, 0, W, H);
-          }
+        if (actType === 'skill_unleash') {
+          ctx.fillStyle = 'rgba(6, 12, 26, 0.22)';
+          ctx.fillRect(0, 0, W, H);
+        }
 
-          // 2. Layer 1 & 2: Camera-transformed interactive stage FX + 100% Painted Full-Body Actors!
+        // 2. Layer 1 & 2: Camera-transformed interactive stage FX + 100% ARTICULATED SPINE 2D SKELETAL ACTORS!
+        ctx.save();
+        ctx.translate(W / 2 + shX, H / 2 + shY);
+        ctx.rotate(camRot);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-camX, -camY);
+
+        // Back-stage ice cracks & AI-painted raging anime fire wall!
+        const fxCenter = fireActor ? fireActor.pose.x : focusX;
+        if (fxSet.has('ice_cracks')) drawStageBackFX(ctx, new Set(['ice_cracks']), u, tLocal, fxCenter, focusX);
+        if ((fxSet.has('fire_ring') || fxSet.has('campfire')) && vfxImgs.fire_wall) {
+          const fwImg = vfxImgs.fire_wall;
+          const fwW = fxSet.has('fire_ring') ? lerp(280, 760, clamp(u * 2.0, 0, 1)) : 280;
+          const fwH = fwW * (fwImg.height / Math.max(1, fwImg.width)) * (0.94 + 0.08 * Math.sin(tLocal * 18));
+          const fxPos = fxSet.has('campfire') ? (fxCenter + 120) : fxCenter;
           ctx.save();
-          ctx.translate(W / 2 + shX, H / 2 + shY);
-          ctx.rotate(camRot);
-          ctx.scale(camZoom, camZoom);
-          ctx.translate(-camX, -camY);
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = 0.88;
+          ctx.drawImage(fwImg, fxPos - fwW * 0.5, GROUND_Y - fwH + 22, fwW, fwH);
+          ctx.restore();
+        } else if (fxSet.has('fire_ring') || fxSet.has('campfire')) {
+          drawStageBackFX(ctx, fxSet, u, tLocal, fxCenter, focusX);
+        }
 
-          // Back-stage ice cracks & painted fire wall (NO more birthday-candle cones!)
-          const fxCenter = fireActor ? fireActor.pose.x : focusX;
-          if (fxSet.has('ice_cracks')) drawStageBackFX(ctx, new Set(['ice_cracks']), u, tLocal, fxCenter, focusX);
-          if ((fxSet.has('fire_ring') || fxSet.has('campfire')) && vfxImgs.fire_wall) {
-            const fwImg = vfxImgs.fire_wall;
-            const fwW = fxSet.has('fire_ring') ? lerp(280, 760, clamp(u * 2.0, 0, 1)) : 280;
-            const fwH = fwW * (fwImg.height / Math.max(1, fwImg.width)) * (0.94 + 0.08 * Math.sin(tLocal * 18));
-            const fxPos = fxSet.has('campfire') ? (fxCenter + 120) : fxCenter;
-            ctx.save();
-            ctx.globalCompositeOperation = 'screen';
-            ctx.globalAlpha = 0.88;
-            ctx.drawImage(fwImg, fxPos - fwW * 0.5, GROUND_Y - fwH + 22, fwW, fwH);
-            ctx.restore();
-          } else if (fxSet.has('fire_ring') || fxSet.has('campfire')) {
-            drawStageBackFX(ctx, fxSet, u, tLocal, fxCenter, focusX);
+        for (const item of computed) {
+          const { actor, def, pose, lip, blink } = item;
+          const cid = String(actor.id || '').toLowerCase();
+          const sp = spritesById[cid] || spritesById[String(actor.ref_id || '').toLowerCase()] || null;
+          const rig = String(def.rig || actor.rig || 'human').toLowerCase();
+          const facing = actor.facing !== undefined ? actor.facing : (pose.vx < -10 ? -1 : 1);
+          const cfgWithEnv = isIndoor ? { ...def, coldBreath: false } : def;
+          if (rig === 'wolf' || rig === 'beast') {
+            drawWolfRig(ctx, cfgWithEnv, pose.x, pose.y, facing, pose, tLocal, lip, blink, sp);
+          } else if (rig === 'robot_boiler' || rig === 'robot') {
+            drawRobotBoilerRig(ctx, cfgWithEnv, pose.x, pose.y, facing, pose, tLocal, lip, sp);
+          } else if (rig === 'hologram') {
+            drawHologramRig(ctx, cfgWithEnv, pose.x, pose.y, facing, pose, tLocal, lip, blink, sp);
+          } else {
+            drawHumanRig(ctx, cfgWithEnv, pose.x, pose.y, facing, pose, tLocal, lip, blink, sp);
           }
+        }
 
-          for (const item of computed) {
-            const { actor, def, pose, lip, blink } = item;
-            const cid = String(actor.id || '').toLowerCase();
-            const sp = spritesById[cid] || spritesById[String(actor.ref_id || '').toLowerCase()] || null;
-            const rig = String(def.rig || actor.rig || 'human').toLowerCase();
-            const facing = actor.facing !== undefined ? actor.facing : (pose.vx < -10 ? -1 : 1);
-            const cfgWithEnv = isIndoor ? { ...def, coldBreath: false } : def;
-            if (sp && sp.idle) {
-              drawFullSpriteActor(ctx, { ...cfgWithEnv, rig }, pose.x, pose.y, facing, { ...pose, action: actor.action }, tLocal, u, lip, blink, sp, hasWarmLight);
-            } else if (rig === 'wolf' || rig === 'beast') {
-              drawWolfRig(ctx, cfgWithEnv, pose.x, pose.y, facing, pose, tLocal, lip, blink, sp);
-            } else if (rig === 'robot_boiler' || rig === 'robot') {
-              drawRobotBoilerRig(ctx, cfgWithEnv, pose.x, pose.y, facing, pose, tLocal, lip, sp);
-            } else if (rig === 'hologram') {
-              drawHologramRig(ctx, cfgWithEnv, pose.x, pose.y, facing, pose, tLocal, lip, blink, sp);
-            } else {
-              drawHumanRig(ctx, cfgWithEnv, pose.x, pose.y, facing, pose, tLocal, lip, blink, sp);
-            }
-          }
-
-          // Foreground painted fire rim wrapping in front of hero's boots during fire_ring!
-          if (fxSet.has('fire_ring') && vfxImgs.fire_wall) {
-            const fwImg = vfxImgs.fire_wall;
-            const fwW = lerp(310, 820, clamp(u * 2.0, 0, 1));
-            const fwH = fwW * (fwImg.height / Math.max(1, fwImg.width)) * 0.52 * (0.94 + 0.08 * Math.cos(tLocal * 21));
-            ctx.save();
-            ctx.globalCompositeOperation = 'screen';
-            ctx.globalAlpha = 0.85;
-            ctx.drawImage(fwImg, fxCenter - fwW * 0.5 + Math.sin(tLocal * 9) * 8, GROUND_Y - fwH + 34, fwW, fwH);
-            ctx.restore();
-          }
-
-          // Painted Emerald DNA Healing Aura (NO ugly sticks!)
-          if (fxSet.has('dna_regen') || fxSet.has('blood_glow')) {
-            const dx = dnaActor ? dnaActor.pose.x : focusX;
-            const dy = dnaActor ? dnaActor.pose.y : GROUND_Y;
-            if (vfxImgs.dna_aura) {
-              ctx.save();
-              ctx.globalCompositeOperation = 'screen';
-              ctx.globalAlpha = 0.85 + 0.12 * Math.sin(tLocal * 8);
-              const dh = 390, dw = dh * (vfxImgs.dna_aura.width / Math.max(1, vfxImgs.dna_aura.height));
-              ctx.drawImage(vfxImgs.dna_aura, dx - dw * 0.5, dy - dh + 16 + Math.sin(tLocal * 4) * 10, dw, dh);
-              ctx.restore();
-            } else {
-              drawWorldDNAHelix(ctx, dx, dy, tLocal);
-            }
-          }
-
-          // Painted Sakuga Explosion Burst right at impactU!
-          if (impactU !== null && u >= impactU && u <= impactU + 0.36) {
-            const ip = (u - impactU) / 0.36;
-            const ix = fxCenter + 70, iy = GROUND_Y - 150;
-            if (vfxImgs.explosion) {
-              ctx.save();
-              ctx.globalCompositeOperation = 'screen';
-              ctx.globalAlpha = Math.sin(ip * Math.PI);
-              const es = lerp(180, 620, clamp(ip * 1.4, 0, 1));
-              ctx.translate(ix, iy);
-              ctx.rotate(ip * 0.45);
-              ctx.drawImage(vfxImgs.explosion, -es * 0.5, -es * 0.5, es, es);
-              ctx.restore();
-            }
-          }
-
-          // Painted Giant Rusted Steel Robot Claw smashing up out of ice chasm!
-          if (fxSet.has('chasm_grab')) {
-            const rise = clamp(u / 0.35, 0, 1);
-            const gx = grabActor ? grabActor.pose.x : focusX;
-            if (vfxImgs.robot_hand) {
-              const rh = vfxImgs.robot_hand;
-              const hh = 380, hw = hh * (rh.width / Math.max(1, rh.height));
-              ctx.save();
-              ctx.translate(gx - 24, GROUND_Y + 70 + (1 - rise) * 280);
-              ctx.rotate(-0.14 + Math.sin(tLocal * 10) * 0.03);
-              ctx.shadowColor = 'rgba(255, 140, 30, 0.72)'; ctx.shadowBlur = 18;
-              ctx.drawImage(rh, -hw * 0.5, -hh + 30, hw, hh);
-              ctx.restore();
-            } else {
-              drawGiantRobotHand(ctx, gx - 34, GROUND_Y + 42, rise, clamp((u - 0.25) / 0.25, 0, 1), tLocal);
-            }
-          }
+        // Foreground painted fire rim wrapping in front of hero's boots during fire_ring!
+        if (fxSet.has('fire_ring') && vfxImgs.fire_wall) {
+          const fwImg = vfxImgs.fire_wall;
+          const fwW = lerp(310, 820, clamp(u * 2.0, 0, 1));
+          const fwH = fwW * (fwImg.height / Math.max(1, fwImg.width)) * 0.52 * (0.94 + 0.08 * Math.cos(tLocal * 21));
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(fwImg, fxCenter - fwW * 0.5 + Math.sin(tLocal * 9) * 8, GROUND_Y - fwH + 34, fwW, fwH);
           ctx.restore();
         }
+
+        // Painted Emerald DNA Healing Aura (kept subtle on closeups so face stays 100% clear!)
+        if (fxSet.has('dna_regen') || fxSet.has('blood_glow')) {
+          const dx = dnaActor ? dnaActor.pose.x : focusX;
+          const dy = dnaActor ? dnaActor.pose.y : GROUND_Y;
+          if (vfxImgs.dna_aura) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = (isCloseupCam ? 0.42 : 0.78) + 0.10 * Math.sin(tLocal * 8);
+            const dh = 370, dw = dh * (vfxImgs.dna_aura.width / Math.max(1, vfxImgs.dna_aura.height));
+            ctx.drawImage(vfxImgs.dna_aura, dx - dw * 0.5, dy - dh + 20 + Math.sin(tLocal * 4) * 10, dw, dh);
+            ctx.restore();
+          } else {
+            drawWorldDNAHelix(ctx, dx, dy, tLocal);
+          }
+        }
+
+        // Painted Sakuga Explosion Burst right at impactU!
+        if (impactU !== null && u >= impactU && u <= impactU + 0.36) {
+          const ip = (u - impactU) / 0.36;
+          const ix = fxCenter + 70, iy = GROUND_Y - 150;
+          if (vfxImgs.explosion) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = Math.sin(ip * Math.PI);
+            const es = lerp(180, 620, clamp(ip * 1.4, 0, 1));
+            ctx.translate(ix, iy);
+            ctx.rotate(ip * 0.45);
+            ctx.drawImage(vfxImgs.explosion, -es * 0.5, -es * 0.5, es, es);
+            ctx.restore();
+          }
+        }
+
+        // Painted Giant Rusted Steel Robot Claw smashing up out of ice chasm!
+        if (fxSet.has('chasm_grab')) {
+          const rise = clamp(u / 0.35, 0, 1);
+          const gx = grabActor ? grabActor.pose.x : focusX;
+          if (vfxImgs.robot_hand) {
+            const rh = vfxImgs.robot_hand;
+            const hh = 380, hw = hh * (rh.width / Math.max(1, rh.height));
+            ctx.save();
+            ctx.translate(gx - 24, GROUND_Y + 70 + (1 - rise) * 280);
+            ctx.rotate(-0.14 + Math.sin(tLocal * 10) * 0.03);
+            ctx.shadowColor = 'rgba(255, 140, 30, 0.72)'; ctx.shadowBlur = 18;
+            ctx.drawImage(rh, -hw * 0.5, -hh + 30, hw, hh);
+            ctx.restore();
+          } else {
+            drawGiantRobotHand(ctx, gx - 34, GROUND_Y + 42, rise, clamp((u - 0.25) / 0.25, 0, 1), tLocal);
+          }
+        }
+
+        // Unified 2D Scene Point Lighting Pass (FunnyAnimationAssitant LightingFilter.ts model: dynamic warm point lights piercing cold ambient!)
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const item of computed) {
+          const rig = String(item.def.rig || 'human').toLowerCase();
+          if (rig === 'human' && item.def.chestCore) {
+            const lx = item.pose.x, ly = item.pose.y - 165;
+            const g = ctx.createRadialGradient(lx, ly, 8, lx, ly, 165 + Math.sin(tLocal * 9) * 14);
+            g.addColorStop(0, 'rgba(255, 160, 45, 0.24)');
+            g.addColorStop(0.5, 'rgba(255, 110, 20, 0.09)');
+            g.addColorStop(1, 'rgba(255, 80, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(lx, ly, 180, 0, Math.PI * 2); ctx.fill();
+          } else if (rig === 'hologram') {
+            const lx = item.pose.x, ly = item.pose.y - 170;
+            const g = ctx.createRadialGradient(lx, ly, 12, lx, ly, 210);
+            g.addColorStop(0, 'rgba(255, 175, 55, 0.28)');
+            g.addColorStop(1, 'rgba(255, 110, 15, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(lx, ly, 210, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+        ctx.restore();
 
         // 3. Layer 3: Painted Slash Arcs + Foreground Snow/Embers + Speedlines + TRUE 2-Frame B&W Inverted Sakuga Hitstop!
         if ((fxSet.has('ice_slash') || fxSet.has('claw_slash')) && u >= 0.20 && u <= 0.62) {
