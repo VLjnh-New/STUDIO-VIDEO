@@ -37,6 +37,15 @@ def log(*args) -> None:
     print(*args, flush=True)
 
 
+def get_ffmpeg() -> str:
+    import shutil
+    p = shutil.which("ffmpeg")
+    if p:
+        return p
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
 def find_vn_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     cache_dir = os.environ.get("VSUB_MANJU_CACHE", str(Path.home() / ".cache" / "vsub_manju"))
     candidates = [
@@ -680,7 +689,7 @@ def main() -> None:
         cliff_txt = str(tl.get("cliffhanger") or "") if idx == len(shots) - 1 else ""
 
         ff_cmd = [
-            "ffmpeg", "-y", "-v", "error",
+            get_ffmpeg(), "-y", "-v", "error",
             "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
             "-i", "-",
             "-c:v", "libx264", "-pix_fmt", "yuv420p",
