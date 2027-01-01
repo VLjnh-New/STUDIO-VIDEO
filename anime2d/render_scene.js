@@ -1,4 +1,4 @@
-// VSUB_ANIME2D_RIG_V2
+// VSUB_ANIME2D_RIG_V3
 'use strict';
 
 const fs = require('fs');
@@ -6,7 +6,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 const {
-  clamp, lerp, drawHumanRig, drawWolfRig, drawRobotBoilerRig, drawHologramRig, drawGiantRobotHand,
+  clamp, lerp, drawCelFlame, drawHumanRig, drawWolfRig, drawRobotBoilerRig, drawHologramRig, drawGiantRobotHand,
 } = require('./rigs');
 
 const W = 1280, H = 720, FPS = 24;
@@ -264,38 +264,40 @@ function computeActorPose(actor, u, t, durS, lipOpen) {
   return pose;
 }
 
-/** Draw soft glowing anime flame plume (no ugly hard triangles!). */
+/** Draw vibrant cel-shaded anime flame + dark smoke curl (pops crisply even on white snow!). */
 function drawAnimeFlamePlume(ctx, fx, fy, w, h, t, seed) {
-  const sway = Math.sin(t * 17 + seed * 2.1) * (w * 0.35);
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(fx + sway * 0.3, fy - h * 0.35, w * 0.15, fx, fy - h * 0.45, Math.max(w, h) * 0.95);
-  g.addColorStop(0, 'rgba(255, 248, 196, 0.92)');
-  g.addColorStop(0.32, 'rgba(255, 145, 24, 0.72)');
-  g.addColorStop(0.68, 'rgba(234, 65, 12, 0.34)');
-  g.addColorStop(1, 'rgba(220, 38, 12, 0)');
-  ctx.fillStyle = g;
+  // Subtle dark smoke wisp rising above flame tip
+  const sm = (t * 0.9 + seed * 0.23) % 1;
+  ctx.fillStyle = `rgba(30, 24, 22, ${(1 - sm) * 0.22})`;
   ctx.beginPath();
-  ctx.moveTo(fx - w, fy + 6);
-  ctx.bezierCurveTo(fx - w * 1.1, fy - h * 0.45, fx - w * 0.3 + sway, fy - h * 0.85, fx + sway, fy - h);
-  ctx.bezierCurveTo(fx + w * 0.35 + sway, fy - h * 0.82, fx + w * 1.1, fy - h * 0.45, fx + w, fy + 6);
-  ctx.closePath();
+  ctx.arc(fx + Math.sin(t * 4 + seed) * 16 * sm, fy - h - sm * 58, 10 + sm * 18, 0, Math.PI * 2);
   ctx.fill();
-  ctx.restore();
+  drawCelFlame(ctx, fx, fy, w, h, t, seed);
 }
 
-/** Draw live animated stage VFX: ice cracks, blazing fire ring, cave campfire, DNA helix! */
+/** Draw live animated stage VFX: ice cracks, blazing cel-shaded fire ring, cave campfire! */
 function drawStageBackFX(ctx, fxSet, u, t, fireX, iceX) {
   if (fxSet.has('ice_cracks')) {
     const grow = clamp(u * 2.5, 0.25, 1.0);
     ctx.save();
     ctx.translate(iceX, GROUND_Y + 4);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = 'rgba(56, 224, 255, 0.92)';
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = 'rgba(12, 74, 110, 0.78)';
+    ctx.lineWidth = 5.0;
     for (let i = 0; i < 8; i++) {
       const ang = (i / 8) * Math.PI * 2 + 0.2;
-      const len = (110 + (i % 3) * 55) * grow;
+      const len = (120 + (i % 3) * 60) * grow;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang) * len * 0.55, Math.sin(ang) * len * 0.14);
+      ctx.lineTo(Math.cos(ang + 0.12) * len, Math.sin(ang + 0.12) * len * 0.22);
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.92)';
+    ctx.lineWidth = 2.6;
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2 + 0.2;
+      const len = (120 + (i % 3) * 60) * grow;
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(Math.cos(ang) * len * 0.55, Math.sin(ang) * len * 0.14);
@@ -309,63 +311,84 @@ function drawStageBackFX(ctx, fxSet, u, t, fireX, iceX) {
     const cx = fireX + 125, cy = GROUND_Y + 4;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const rg = ctx.createRadialGradient(cx, cy - 28, 12, cx, cy - 28, 210 + Math.sin(t * 16) * 20);
-    rg.addColorStop(0, 'rgba(255, 225, 130, 0.72)');
-    rg.addColorStop(0.45, 'rgba(255, 110, 20, 0.34)');
+    const rg = ctx.createRadialGradient(cx, cy - 28, 12, cx, cy - 28, 225 + Math.sin(t * 16) * 20);
+    rg.addColorStop(0, 'rgba(255, 210, 110, 0.55)');
+    rg.addColorStop(0.45, 'rgba(255, 100, 18, 0.28)');
     rg.addColorStop(1, 'rgba(255, 80, 0, 0)');
     ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.arc(cx, cy - 28, 220, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy - 28, 235, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#0a0e16'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.roundRect(cx - 42, cy - 8, 84, 14, 5); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(cx - 44, cy - 8, 88, 14, 5); ctx.fill(); ctx.stroke();
     for (let k = -2; k <= 2; k++) {
-      drawAnimeFlamePlume(ctx, cx + k * 14, cy - 2, 22 - Math.abs(k) * 3, 72 - Math.abs(k) * 14 + Math.sin(t * 20 + k) * 12, t, k + 5);
+      drawAnimeFlamePlume(ctx, cx + k * 14, cy - 2, 20 - Math.abs(k) * 3, 74 - Math.abs(k) * 14 + Math.sin(t * 20 + k) * 12, t, k + 5);
     }
   }
 
   if (fxSet.has('fire_ring')) {
-    const rad = lerp(60, 265, clamp(u * 2.2, 0, 1));
+    const rad = lerp(65, 275, clamp(u * 2.2, 0, 1));
+    // Dark charred snow-melt ring under flames so cel fire pops with HUGE contrast!
     ctx.save();
+    ctx.strokeStyle = 'rgba(67, 20, 7, 0.62)';
+    ctx.lineWidth = 26;
+    ctx.beginPath();
+    ctx.ellipse(fireX, GROUND_Y + 4, rad, rad * 0.22, 0, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.globalCompositeOperation = 'lighter';
-    const rg = ctx.createRadialGradient(fireX, GROUND_Y - 12, rad * 0.35, fireX, GROUND_Y - 12, rad * 1.48);
-    rg.addColorStop(0, 'rgba(255, 170, 50, 0.42)');
-    rg.addColorStop(0.65, 'rgba(255, 90, 10, 0.35)');
-    rg.addColorStop(1, 'rgba(255, 60, 0, 0)');
+    const rg = ctx.createRadialGradient(fireX, GROUND_Y - 10, rad * 0.35, fireX, GROUND_Y - 10, rad * 1.48);
+    rg.addColorStop(0, 'rgba(255, 140, 28, 0.32)');
+    rg.addColorStop(0.65, 'rgba(234, 88, 12, 0.28)');
+    rg.addColorStop(1, 'rgba(220, 38, 12, 0)');
     ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.ellipse(fireX, GROUND_Y - 8, rad * 1.48, rad * 0.50, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(fireX, GROUND_Y - 6, rad * 1.48, rad * 0.50, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     for (let i = 0; i < 18; i++) {
-      const a = (i / 18) * Math.PI * 2 + t * 1.6;
+      const a = (i / 18) * Math.PI * 2 + t * 1.5;
       const fx = fireX + Math.cos(a) * rad;
       const fy = GROUND_Y + Math.sin(a) * rad * 0.22;
-      const fh = 68 + Math.sin(t * 22 + i * 1.7) * 24;
-      drawAnimeFlamePlume(ctx, fx, fy + 4, 24, fh, t, i);
+      const fh = 64 + Math.sin(t * 22 + i * 1.7) * 22;
+      drawAnimeFlamePlume(ctx, fx, fy + 4, 21, fh, t, i);
     }
   }
 }
 
+/** Curved glowing emerald anime bio-energy ribbons + rising DNA spores (NO ugly straight sticks!). */
 function drawWorldDNAHelix(ctx, dnaX, dnaY, t) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const rg = ctx.createRadialGradient(dnaX, dnaY - 140, 10, dnaX, dnaY - 140, 130);
-  rg.addColorStop(0, 'rgba(74, 222, 128, 0.34)');
-  rg.addColorStop(1, 'rgba(74, 222, 128, 0)');
+  const rg = ctx.createRadialGradient(dnaX, dnaY - 150, 12, dnaX, dnaY - 150, 155);
+  rg.addColorStop(0, 'rgba(52, 211, 153, 0.36)');
+  rg.addColorStop(0.55, 'rgba(16, 185, 129, 0.14)');
+  rg.addColorStop(1, 'rgba(16, 185, 129, 0)');
   ctx.fillStyle = rg;
-  ctx.beginPath(); ctx.arc(dnaX, dnaY - 140, 130, 0, Math.PI * 2); ctx.fill();
-  for (let s = 0; s < 18; s++) {
-    const yy = dnaY - 12 - s * 16;
-    const ang = s * 0.55 - t * 6.5;
-    const x1 = dnaX + Math.sin(ang) * 76;
-    const x2 = dnaX - Math.sin(ang) * 76;
-    ctx.strokeStyle = 'rgba(74, 222, 128, 0.72)';
-    ctx.lineWidth = 2.4;
-    if (s % 2 === 0) {
-      ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x2, yy); ctx.stroke();
+  ctx.beginPath(); ctx.arc(dnaX, dnaY - 150, 155, 0, Math.PI * 2); ctx.fill();
+
+  // Two smooth spiraling sine-wave energy ribbons curving gracefully around hero!
+  for (const [phaseOff, col, lw] of [[0, 'rgba(74, 222, 128, 0.78)', 5.5], [Math.PI, 'rgba(45, 212, 191, 0.72)', 4.5]]) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let s = 0; s <= 32; s++) {
+      const yy = dnaY - 6 - s * 10;
+      const ang = s * 0.32 - t * 5.2 + phaseOff;
+      const rx = 86 * (0.75 + 0.25 * Math.sin((s / 32) * Math.PI));
+      const xx = dnaX + Math.sin(ang) * rx;
+      if (s === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
     }
-    ctx.fillStyle = '#86efac';
-    ctx.beginPath(); ctx.arc(x1, yy, 5.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#5eead4';
-    ctx.beginPath(); ctx.arc(x2, yy, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.stroke();
+  }
+  // Floating bio-luminescent emerald cells spiraling upward!
+  for (let k = 0; k < 22; k++) {
+    const p = ((t * 0.55 + k * 0.13) % 1);
+    const yy = dnaY - p * 310;
+    const ang = p * 9.5 + k * 1.4 - t * 3.5;
+    const xx = dnaX + Math.cos(ang) * (58 + (k % 3) * 24);
+    const r = (2.2 + (k % 4) * 1.2) * Math.sin(p * Math.PI);
+    ctx.fillStyle = k % 2 ? 'rgba(134, 239, 172, 0.90)' : 'rgba(94, 234, 212, 0.85)';
+    ctx.beginPath();
+    ctx.arc(xx, yy, Math.max(0.8, r), 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.restore();
 }
@@ -819,6 +842,12 @@ async function main() {
         }
         ctx.restore();
 
+        // Atmospheric depth separation on closeups & combat so characters pop sharply off the background!
+        if (camMode === 'closeup_actor' || actType === 'skill_unleash') {
+          ctx.fillStyle = 'rgba(6, 12, 26, 0.24)';
+          ctx.fillRect(0, 0, W, H);
+        }
+
         // 2. Layer 1 & 2: Camera-transformed interactive stage FX + Hybrid AI-Sprite 2D Skeletal Actors!
         ctx.save();
         ctx.translate(W / 2 + shX, H / 2 + shY);
@@ -846,11 +875,34 @@ async function main() {
           }
         }
 
-        // World-space actor-anchored DNA regeneration helix!
+        // World-space actor-anchored DNA regeneration ribbons!
         if (fxSet.has('dna_regen') || fxSet.has('blood_glow')) {
           const dx = dnaActor ? dnaActor.pose.x : focusX;
           const dy = dnaActor ? dnaActor.pose.y : GROUND_Y;
           drawWorldDNAHelix(ctx, dx, dy, tLocal);
+        }
+
+        // Expanding anime shockwave ring + flying debris shards right at skill impact!
+        if (impactU !== null && u >= impactU && u <= impactU + 0.32) {
+          const ip = (u - impactU) / 0.32;
+          const ix = fireActor ? fireActor.pose.x : focusX;
+          const iy = GROUND_Y - 120;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - ip) * 0.85})`;
+          ctx.lineWidth = Math.max(2, (1 - ip) * 14);
+          ctx.beginPath();
+          ctx.ellipse(ix, iy, 40 + ip * 380, 26 + ip * 220, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let d = 0; d < 12; d++) {
+            const da = (d / 12) * Math.PI * 2 + 0.3;
+            const dr = 30 + ip * (180 + (d % 3) * 90);
+            ctx.fillStyle = d % 2 ? `rgba(255, 235, 160, ${1 - ip})` : `rgba(125, 211, 252, ${1 - ip})`;
+            ctx.beginPath();
+            ctx.arc(ix + Math.cos(da) * dr, iy + Math.sin(da) * dr * 0.65, Math.max(1.5, (1 - ip) * 6), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
         }
 
         // Massive R-01 Steel Hand smashing up out of ice chasm right under grabActor's ankle!
@@ -863,8 +915,26 @@ async function main() {
 
         ctx.restore();
 
-        // 3. Layer 3: Foreground Snowstorm (outdoor only), Fire Embers, Slash Arcs, Speedlines & Sakuga Impact!
+        // 3. Layer 3: Foreground Snowstorm, Fire Embers, Slash Arcs, Speedlines & Sakuga Impact!
         drawFrontVFX(ctx, fxSet, elemKey, u, tLocal, impactU, isIndoor);
+
+        // 3b. Cinematic Atmospheric Color Grade + Edge Vignette + 2.35:1 Sakuga Letterbox on Skill Unleash!
+        const hasWarmLight = fxSet.has('fire_ring') || fxSet.has('campfire') || fxSet.has('fire') || isIndoor;
+        ctx.save();
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, W * 0.28, W * 0.5, H * 0.5, W * 0.72);
+        vig.addColorStop(0, hasWarmLight ? 'rgba(255, 140, 40, 0.05)' : 'rgba(56, 189, 248, 0.03)');
+        vig.addColorStop(1, 'rgba(4, 8, 18, 0.44)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+        if (actType === 'skill_unleash') {
+          const barH = Math.round(38 * Math.sin(clamp(u, 0, 1) * Math.PI));
+          if (barH > 2) {
+            ctx.fillStyle = '#05070d';
+            ctx.fillRect(0, 0, W, barH);
+            ctx.fillRect(0, H - barH, W, barH);
+          }
+        }
+        ctx.restore();
       }
 
       // 4. Timed Vietnamese Subtitles & Title/Cliffhanger Cards
