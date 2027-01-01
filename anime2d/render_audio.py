@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VSUB_ANIME2D_RIG_V2
+# VSUB_ANIME2D_RIG_V3
 """anime2d/render_audio.py — Fixed Vina-TTS Multi-Voice (English --mood + Fail-Loud Guard) + 24Hz Lip-Sync RMS + Cinema Audio."""
 
 from __future__ import annotations
@@ -301,6 +301,39 @@ def compute_lip_rms_24fps(v_buf: np.ndarray, n_frames: int) -> list[float]:
     return vals
 
 
+def synth_score_bed(total_samples: int, timeline_shots: list[dict]) -> tuple[np.ndarray, np.ndarray]:
+    """Nhạc nền điện ảnh tối giản (cello trầm + xung nhịp chiến đấu + hợp âm skill) tự động duck dưới giọng Vina-TTS."""
+    t = np.arange(total_samples, dtype=np.float32) / float(SR_OUT)
+    # Dark D-minor cinematic chord progression (D2 - Bb1 - G1 - A1, 8s per chord)
+    roots = [73.42, 58.27, 49.00, 55.00]
+    chord_idx = (np.floor(t / 8.0).astype(np.int32)) % 4
+    f_root = np.take(np.array(roots, dtype=np.float32), chord_idx)
+    ph1 = np.cumsum(2.0 * math.pi * f_root / SR_OUT).astype(np.float32)
+    ph2 = np.cumsum(2.0 * math.pi * (f_root * 1.5) / SR_OUT).astype(np.float32)
+    ph3 = np.cumsum(2.0 * math.pi * (f_root * 2.378) / SR_OUT).astype(np.float32)  # minor third octave up
+    swell = (0.65 + 0.35 * np.sin(2.0 * math.pi * 0.125 * t)).astype(np.float32)
+    pad_L = (0.50 * np.sin(ph1) + 0.25 * np.sin(ph2 + 0.3) + 0.14 * np.sin(ph3)) * swell * 0.095
+    pad_R = (0.50 * np.sin(ph1 + 0.08) + 0.25 * np.sin(ph2) + 0.14 * np.sin(ph3 + 0.25)) * swell * 0.095
+
+    # Add subtle tense cinematic percussion pulse ONLY during combat & skill acts!
+    pulse = np.zeros(total_samples, dtype=np.float32)
+    for sh in timeline_shots:
+        act = str(sh.get("act") or "").lower()
+        if act in ("act2_combat", "skill_cutin", "skill_unleash", "act3_cliffhanger"):
+            i0 = int(round(float(sh.get("start_s", 0.0)) * SR_OUT))
+            i1 = min(total_samples, int(round(float(sh.get("end_s", 0.0)) * SR_OUT)))
+            beat_s = 0.48 if act == "skill_unleash" else 0.62
+            cur = i0
+            step = int(round(beat_s * SR_OUT))
+            hit_n = int(0.14 * SR_OUT)
+            ht = np.arange(hit_n, dtype=np.float32) / float(SR_OUT)
+            drum = (np.sin(2.0 * math.pi * (78.0 * np.exp(-ht * 16.0) + 32.0) * ht) * np.exp(-ht * 14.0) * 0.14).astype(np.float32)
+            while cur + hit_n < i1:
+                pulse[cur:cur + hit_n] += drum
+                cur += step
+    return (pad_L + pulse).astype(np.float32), (pad_R + pulse * 0.96).astype(np.float32)
+
+
 def main() -> None:
     if len(sys.argv) < 3:
         print("Usage: render_audio.py <episode_plan.json> <work_dir>")
@@ -419,7 +452,9 @@ def main() -> None:
 
         for s_idx, sk in enumerate(list(sh.get("sfx") or [])[:2]):
             off_s = 0.08 if s_idx == 0 else min(dur_s * 0.50, 0.35)
-            sfx_events.append((cursor_s + off_s, str(sk), 0.58 if s_idx == 0 else 0.42))
+            is_silent_action = not (str(sh.get("tts_text") or sh.get("text") or "").strip())
+            base_g = 0.86 if is_silent_action else (0.60 if s_idx == 0 else 0.44)
+            sfx_events.append((cursor_s + off_s, str(sk), base_g))
 
         entry = dict(sh)
         entry.update({
@@ -437,11 +472,14 @@ def main() -> None:
     voice_full = np.concatenate(voice_chunks)
     amb_L = np.concatenate(amb_L_chunks)[:len(voice_full)]
     amb_R = np.concatenate(amb_R_chunks)[:len(voice_full)]
+    score_L, score_R = synth_score_bed(len(voice_full), timeline_shots)
     # Strong clean ducking under speech so Vina-TTS voice is crystal clear!
     speech_env = _lp(np.abs(voice_full), 8.0)
     duck = np.clip(1.0 - speech_env * 6.5, 0.24, 1.0).astype(np.float32)
     amb_L *= duck
     amb_R *= duck
+    score_L *= np.clip(1.0 - speech_env * 5.2, 0.30, 1.0).astype(np.float32)
+    score_R *= np.clip(1.0 - speech_env * 5.2, 0.30, 1.0).astype(np.float32)
 
     sfx_full = np.zeros(len(voice_full), dtype=np.float32)
     for ev_i, (t_s, sk, gain) in enumerate(sfx_events):
@@ -451,8 +489,8 @@ def main() -> None:
         if i1 > i0:
             sfx_full[i0:i1] += w_sfx[:i1 - i0]
 
-    master_L = np.tanh(voice_full * 1.0 + amb_L * 0.55 + sfx_full * 0.48).astype(np.float32)
-    master_R = np.tanh(voice_full * 1.0 + amb_R * 0.55 + sfx_full * 0.48).astype(np.float32)
+    master_L = np.tanh(voice_full * 1.0 + amb_L * 0.48 + score_L * 0.85 + sfx_full * 0.50).astype(np.float32)
+    master_R = np.tanh(voice_full * 1.0 + amb_R * 0.48 + score_R * 0.85 + sfx_full * 0.50).astype(np.float32)
     write_wav_stereo(work_dir / "master_audio.wav", master_L, master_R, SR_OUT)
 
     tl = {
